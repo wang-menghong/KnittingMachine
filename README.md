@@ -1,220 +1,190 @@
-# A 3D-printable flatbed knitting machine
+# MkIII Modular 3D-Printable Flatbed Knitting Machine (`v3.0.0-beta.1`)
 
-## Contents
-[Before you start](#before-you-start)
+> **语言切换 / Language:** [**中文说明**](#中文) | [**English**](#english)  
+> **版本状态 / Status:** `v3.0.0-beta.1`（公测预览版 · 待完整打印实测验证后转为正式稳定版 / Beta Pre-Release — pending full physical print testing before promoting to stable）
 
-[How to use this code](#how-to-use-this-code)
+![MkIII Carriage v2.5 Dual Handles & Spiral Wire Guide](./docs/images/p2_v5_dual_handles_and_wire_guide.png)
 
-[How to build the machine](#how-to-build-the-machine)
+---
 
-[Basic use and tips](#basic-use)
+<a id="中文"></a>
 
-[Table of 3D printed parts and slicer settings](#3d-printed-parts-and-slicer-settings)
+## 中文
 
-## Before you start
+### 项目来源、协作方式与设计理念
 
-If you are interested in the background, motivations, research, and design process for this project, and especially if you'd like to contribute, please check out the [video series](https://www.youtube.com/playlist?list=PLWDnfcUpk7PLQRvfuGytMauK_sR6CEwI9).
+本项目（**MkIII**）基于 **[Scarlett Sparks](https://github.com/ScarlettSparks/KnittingMachine)** 的开源 3D 打印手摇横机设计（原版 README 完整保留于 [`docs/README_ScarlettSparks_Original.md`](./docs/README_ScarlettSparks_Original.md)），由 **AI 完成参数化 OpenSCAD 重构与运动学建模**，并由 **人类作者（`@wang-menghong`）全程审核（Audit）、提出实机改装反馈与工程约束**共同迭代而成。
 
-Please keep in mind that this is a passion project and a work-in-progress, not a finished product. You may find bugs or imperfections and if you do I hope you will report them, kindly and patiently. This machine probably won't do everything you could possibly want a knitting machine to do; I am open to hearing your cool feature ideas but I can't promise if or when I'll implement them. 
+整体重构严格遵循 **DFM（面向制造的设计）** 与 **DFR（面向可靠性与可维修性的设计）** 两大核心原则：
+- **面向 PLA/FDM 3D 打印的 DFM**：全部零件 100% **零支撑（Zero-Support）**平印/倒扣打印，所有承力件（连接键、凸轮、摇臂、把手、桌夹）均按受力方向排布连续 XY 打印纤维，关键悬空孔内置 `0.2 mm` 单层牺牲桥与 `45°` 倒角，消除层间撕裂与毛线勾挂。
+- **面向长期编织的 DFR**：淘汰易断 T 型榫与英制杂项螺丝，全面统一为北美易购的 **公制 DIN 912 M3 内六角螺丝 + DIN 934 六角螺母暗槽** 与 **M8 桌夹螺栓**；凸轮盒完全模块化可单件替换；所有推针斜面严格控制 `≤ 37.4°` 并做圆角平滑过渡；**100% 向后兼容用户已打印的 4.5 mm 标准针距 Scarlet 旧针床**（Brother KR830 / KR838 / KR850 织针）。
 
-**IMPORTANT: knitting machine needles are not all interchangeable**, and this machine has been designed to work with a specific model: when sourcing your needles please look for those intended to work with Brother models KR830 / KR838 / KR850.  
+> ⚠️ **Beta 版提示**：当前版本（`v3.0.0-beta.1`）已完成全部 OpenSCAD 水密检查（`Simple: yes`）、3D 布尔零干涉校验与 2D/3D 运动学仿真，但尚未完成全机实打验证。**强烈建议先打印下方三组极简测试件（Kit A / B / C）上机调试公差后再打印完整大件！**
 
-## How to use this code
+---
 
-In this project, you will find several types of file:
+### 核心功能一览（Phase 1 – Phase 4）
 
-1. In the **STL** directory you can find pre-compiled models of parts with the default settings, ready to be sliced for 3D printing. If you're not interested in customizing or tinkering and just want to start printing parts, open this folder and skip to the next section, [How to build the machine](#how-to-build-the-machine).
+| 模块阶段 | 核心改动与新增功能 | STL 目录 | 详细改动文档 & 3D/运动轨迹预览 |
+| :--- | :--- | :--- | :--- |
+| **Phase 1 · 针床与连接体系 (v1.2)** | 蝴蝶 H 型强力连接键、新老床混合过渡键、原生 20 mm 针床背面双 45° 燕尾导轨、跨缝后盖、全前梳防勾圆角、M8 侧卧零支撑桌夹 | [`STL/mk3_phase1/`](./STL/mk3_phase1/) | [Phase 1 改动说明](./docs/phase1_design_changes.md) · [3D 预览 (HTML)](./docs/previews/phase1_3d_preview.html) |
+| **Phase 2 · MkIII 模块化机头 (v2.5)** | 纯数学平滑 W-Cambox（`≤35.5°` 防卡针）、单旋钮 1–10 阿基米德螺旋同步密度 + 11× 加强 U 型轭、独立 `SLIP`/`TUCK`/`CR` 90° 旋升开关 + `N/H` 休止翻板、免五金双燕尾导纱罩、**v2.5 圆环无直角 PLA 快换纱嘴（1.5 g）**、前端螺旋钢丝防转座、后置/前置分体双选把手 | [`STL/mk3_phase2/`](./STL/mk3_phase2/) | [MkIII 机头使用说明书](./docs/mk3_carriage_manual.md) · [Phase 2 改动说明](./docs/phase2_design_changes.md) · [3D 预览 (HTML)](./docs/previews/phase2_carriage_3d_preview.html) |
+| **Phase 3 · 半自动花样选针 (v3.7.1)** | **PatternRunner**（4N / 6N / 8N 半自动花样复制滑块，7.6× 全行程直摆分流舌，支持弹簧/橡皮筋双模回位，可快拆换花样尺）+ **FlexPusher**（8N/16N 零五金弹性卡扣可调推针器） | [`STL/mk3_phase3/`](./STL/mk3_phase3/) | [Phase 3 改动说明](./docs/phase3_design_changes.md) · [**2D 运动轨迹交互仿真 (HTML)**](./docs/previews/mk3_kinematics_simulator.html) · [3D 预览 (HTML)](./docs/previews/phase3_patternrunner_3d_preview.html) |
+| **Phase 4 · 后置扩展生态 (v4.1)** | 通用 54 mm 后轨快夹鞋、双色张力导纱架（Yarn Mast，支持 5/16" 或 1/4" 圆杆）、**DIGITEN 5 位磁感应行计数器专属支架**（与机头磁铁 0.0 mm 对轴）、后置工具收纳盒、机头防脱轨止挡与织片挂重爪 | [`STL/mk3_phase4/`](./STL/mk3_phase4/) | [Phase 4 改动说明](./docs/phase4_design_changes.md) · [3D 预览 (HTML)](./docs/previews/phase4_rear_accessories_3d_preview.html) |
+| **Stretch Goal · 电子选针路线图** | 电磁铁（Solenoid）+ 霍尔传感器（Hall-Effect）3D 打印电子选针架构规划（纯方案，暂未建模） | — | [电子选针规划方案](./docs/stretch_goal_electronic_selection_plan.md) |
 
-1. The **SCAD** directory contains the modelling code, which can be viewed and edited in [OpenSCAD](https://openscad.org/). This code is divided into:
-    - **parts** files, each of which can render and export a single component (or in some cases, pairs of components which are meant to be printed together);
-    - **assemblies**, which help visualize how the components will fit together; and
-    - **modules**, utility code and parameters which are shared across multiple parts and assemblies.
+> 💡 **查看离线交互文件**：[`docs/previews/`](./docs/previews/) 中的 5 个独立 HTML 文件（含**2D 针踵运动轨迹动画仿真**与 4 阶段**纯 Canvas 2D 免 WebGL 3D 预览**）下载后直接用手机或电脑浏览器双击即可打开，无需安装任何软件。
 
-        - If you want or need to make changes, the key parameters are in **modules/params.scad**. Values that are open to tweaking are named in ```camelCase```; for example, you may want to change the number of needles in a bed, set a custom spacing between needles, adjust the size of screw holes, or fine-tune the tolerances. (Note that you will also need to open individual parts files to view and export your updated models after saving the changes in **params.scad**.) However, you should avoid changing values marked as constants in ```SCREAMING_SNAKE_CASE```. These are carefully calibrated to the needle dimensions and should generally not be changed without also adjusting the cam design and associated SVG assets to compensate. I DO NOT recommend you make changes to the cam layout unless you are very familiar with the project and committed to doing A LOT of testing.
+![MkIII Carriage Mode Guide](./docs/images/p2_v7_carriage_manual_modes.png)
 
-1. The **SVG** directory contains 2D shape assets exported from the technical drawings, which are imported by the SCAD files and extruded into 3D parts such as cams, etc. You shouldn't need to access or modify these files directly.
+---
 
-1. The **Technical Sketches** directory contains design drawings which can be opened in Adobe Illustrator; these can be used to inspect the cam layout, obtain precise measurements and coordinates, and export SVG assets. These are provided for reference, I DO NOT recommend you make changes to the cam layout unless you are very familiar with the project and committed to doing A LOT of testing.
+### 打印前必做：三组最小测试调试件（低耗材零浪费）
 
-## How to build the machine
+详细测试方法与 `params.scad` 公差微调说明见 [**MkIII 使用说明书 · 第五节**](./docs/mk3_carriage_manual.md#%E4%BA%94-%E5%85%A8%E6%9C%BA%E6%94%B9%E5%8A%A8%E6%9C%80%E5%B0%8F%E6%B5%8B%E8%AF%95%E8%B0%83%E8%AF%95%E5%A5%97%E4%BB%B6%E6%89%93%E5%8D%B0%E5%A4%A7%E4%BB%B6%E5%89%8D%E5%BF%85%E7%9C%8B)：
+1. **Kit A（Phase 1 & 4 针床/后轨公差件，~18 g）**：[`STL/mk3_phase1/calibrationKit.stl`](./STL/mk3_phase1/calibrationKit.stl)
+2. **Kit B（Phase 2 机头全功能迷你调试块，~50–60 g，直接复用正式小件零浪费）**：[`STL/mk3_phase2/mk3_test_carriage_all_in_one.stl`](./STL/mk3_phase2/mk3_test_carriage_all_in_one.stl)
+3. **Kit C（Phase 3 花样选针与推针器迷你验证件，~47 g，复用正式摇臂/分流舌）**：[`STL/mk3_phase3/mk3_test_patternrunner_4n_open.stl`](./STL/mk3_phase3/mk3_test_patternrunner_4n_open.stl) + [`mk3_test_pr_return_bridge.stl`](./STL/mk3_phase3/mk3_test_pr_return_bridge.stl) + [`mk3_test_flexpusher_3n_kit.stl`](./STL/mk3_phase3/mk3_test_flexpusher_3n_kit.stl)
 
-[A video demonstration is also available](https://youtu.be/eFesPhYR8KI).
+---
 
-### Printing and supplies
+### 各模块五金件与非 3D 打印件 BOM 清单（中文）
 
-A table of printable parts along with suggested slicer settings can be found below, based on my own tests slicing in Cura and printing with PLA/PLA Pro filament on an Ender 3 V2; note that times and filament weights given are estimates and your experience may vary depending on your printer and slicer. A list of other required hardware, supplies and tools is also provided below.
+> **统一螺丝标准**：全机所有 M3 紧固件均采用标准 **DIN 912 M3 内六角圆柱头螺丝（SHCS）** + **DIN 934 M3 六角螺母（对边 5.5 mm）**，全部内置六角暗槽/侧插槽，**零热熔螺母**。
 
-The needlebed in the provided STL files holds 25 needles at a standard (4.5mm) gauge; if you want a bed with a different number or spacing of needles, these parameters can be changed in **SCAD/modules/params.scad**; you will then need to export the updated models from **needlebed.scad**, **backCover.scad**, and **spongeBar.scad** in **SCAD/parts/**. Multiple needlebeds can be connected in series to create a wider work area. 
+#### 1. Phase 1 · 针床、压针条、搁机板与 M8 桌夹
+| 零件 / 耗材 | 规格 | 数量 | 用途说明 |
+| :--- | :--- | :---: | :--- |
+| **横机织针** | Brother **KR830 / KR838 / KR850** 专用织针 | 每块针床 25 根（200 针需 200 根） | 必须选用 Brother 4.5 mm 针距对应型号 |
+| **背胶海绵压针条** | `1/4"–3/8"` 宽高密度背胶防撞海绵条 | 与总针床等长（200 针约 1 m） | 贴于 `spongeBar` 底面压稳织针 |
+| **M3 × 20 mm 螺丝** | DIN 912 内六角 | 每块针床 4 颗 + 桌夹 8 颗 | 后盖固定（每床 4 颗）+ 左右搁机板锁 M8 桌夹（各 4 颗） |
+| **M3 × 25 mm 螺丝** | DIN 912 内六角 | 每块针床 2 颗 | 压针条（Sponge Bar）贯通锁紧 |
+| **M3 六角螺母** | DIN 934 | 与以上 M3 螺丝等量 | 放入针床底面及桌夹六角暗槽（旧 Scarlet 床可直接自攻） |
+| **M8 六角螺栓 + 螺母** | DIN 933 `M8 × 80–100 mm` + DIN 934 M8 螺母 | 各 2 套 | 左右 M8 桌夹夹紧桌面（配打印手拧旋钮与万向压头） |
+| **后轨连接配件（可选）** | `M3 × 16 mm` + DIN 934 M3 螺母 | 每套 20/36 mm 鞋 1 组；54 mm 接缝夹 2 组 | 锁紧后置快夹附件鞋与后轨跨缝夹 |
 
-**Please note** that knitting machine needles are not all interchangeable, and this machine has been designed to work with a specific model: when sourcing your needles please look for those intended to work with Brother models KR830 / KR838 / KR850.
+#### 2. Phase 2 · MkIII 模块化机头（v2.5 免五金双燕尾版）
+| 零件 / 耗材 | 规格 | 数量 | 用途说明 |
+| :--- | :--- | :---: | :--- |
+| **M3 × 10 mm 螺丝** | DIN 912 内六角 | **9 颗** | 前防脱导壁（3）、左右脱圈板（4）、同步轭传动销加强芯（1）、前端螺旋钢丝导纱器压紧（1，可加 1 片 M3 平垫片） |
+| **M3 × 16 mm 螺丝** | DIN 912 内六角 | **7 颗** | 后防脱导壁（3）、任选一版把手（后置高拱把 或 前置分体双把，均用 4 颗） |
+| **M3 × 20 mm 螺丝** | DIN 912 内六角 | **5 颗** | 左右线性针距凸轮 ↔ 同步连杆轭（4）、中央 1–10 密度旋钮中心轴（1） |
+| **M3 × 25 mm 螺丝** | DIN 912 内六角 | **4 颗** | `SLIP` / `TUCK` 举针门钢芯（2）、左右 `Hold N/H` 翻板转轴（2） |
+| **M3 六角螺母** | DIN 934 | **24 颗** | 全部暗槽 / 侧插槽装入（免五金双燕尾纱罩与 v2.5 卡舌纱嘴已省去 5 组螺丝！） |
+| **螺旋钢丝导纱器** | `Ø1.0–1.4 mm` 琴钢丝/弹簧钢丝自弯或现成件 | 1 个 | 卡入底盘前端正中防转马蹄槽，单颗 M3×10 压紧 |
+| **顺滑胶带（强烈推荐）** | `1/4"`（6 mm）宽 **PTFE / UHMW** 顺滑胶带 | ~0.5 m | 贴入机头前后导轨 `0.25 mm` 让位槽，跨针床接缝极顺滑 |
+| **增寿加强件（可选）** | ① `Ø3 × 12 mm` 不锈钢销（2 颗）；② `Ø3 × 100 mm` 钢棒或 M3×100 全牙螺杆（1 根） | 按需 | ① 插入针距凸轮脱圈顶点耐磨孔；② 卡入同步轭背面零蠕变钢芯槽 |
+| **计数磁铁（配合 Phase 4）** | DIGITEN 随附 `Ø12 mm` 圆磁铁（或自配 `Ø12×3 mm` 钕磁铁） | 1 颗 | 装入机头背面红色 `mk3_magnet_shuttle` 滑块 |
 
-I recommend sourcing all your hardware before printing your parts.
+#### 3. Phase 3 · PatternRunner v3.7.1 & FlexPusher
+| 模块 | 零件 / 耗材 | 规格与数量 | 用途说明 |
+| :--- | :--- | :--- | :--- |
+| **FlexPusher（8N / 16N / 3N 测试片）** | **无需任何五金** | **0 件** | 100% 纯 3D 打印免五金弹性卡扣设计 |
+| **PatternRunner v3.7.1（完整版）** | DIN 912 M3 螺丝 + DIN 934 螺母 | `6× M3×16` + `1× M3×10/12` + `7× M3` 螺母 | 4 颗顶罩 + 2 颗主枢轴（`P1/P2`）+ 1 颗 `K1` 锁紧 1A 摇臂与 1B 花样尺 |
+| **PatternRunner（无导轨测试块）** | DIN 912 M3 螺丝 + DIN 934 螺母 | `4× M3×16` + `1× M3×10/12` + `5× M3` 螺母 | 2 颗迷你回位桥 + 2 颗主枢轴 + 1 颗 `K1` |
+| **PatternRunner 回位弹性件** | 拉簧 **或** 橡皮筋（二选一） | ① 普通圆珠笔/小拉簧（`OD 4–5 mm × L 15–20 mm`）**或** ② 普通文具 #16/#18 橡皮筋 1 根 | 均已原生支持双模式安装 |
 
-### Assembling the needlebeds
+#### 4. Phase 4 · 后置扩展配件（输线架、计数器支架、收纳盒与工具）
+| 模块 | 零件 / 耗材 | 规格与数量 | 用途说明 |
+| :--- | :--- | :--- | :--- |
+| **54 mm 后轨快拆底座（每套）** | DIN 912 `M3×16` + DIN 934 M3 螺母 | 每套 `4× M3×16` + `4× M3` 螺母 | 2 颗夹紧后轨楔块 + 2 颗锁定上方配件（3 大配件共需 3 套） |
+| **双色输线架（Yarn Mast）** | ① 立杆；② M3 紧固件；③ 弹簧与耐磨过线柱；④ 可选挑线钢丝 | ① **`5/16"`（8 mm）或 `1/4"`（6.35 mm）木圆棒/铝杆**（长 40–45 cm，Home Depot 现货）；② `2× M3×16` + `2× M3×25` + `4× M3` 螺母；③ `2×` 圆珠笔压簧 + 2 段剪直金属回形针/不锈钢丝；④ 可选 K&S `0.047"`（1.2 mm）琴钢丝（或用附赠 PLA 挑线臂） | 双通道可调张力盘 + 钢丝防锯槽过线柱 |
+| **DIGITEN 磁感应计数器支架** | ① 计数器本体；② M3 紧固件 | ① **DIGITEN 5 位 LCD 磁感应计数器**（面板 `64×38 mm`，含 `M12` 霍尔接近探头与磁铁）；② `2× M3×12` + `2× M3` 螺母 | 25° 仰角高位直读，`M12` 探头与机头磁铁精准同轴 |
+| **后置工具收纳盒** | 仅需底座快拆鞋的 M3 螺丝 | 复用 54 mm 快拆鞋 | 无需额外五金 |
+| **防脱轨安全止挡 + 挂重爪（可选）** | ① M3 紧固件；② 挂重配重 | ① 左右止挡共 `2× M3×14` + `2× M3` 螺母；② Home Depot **`1/2"` 大钢垫片（Fender Washers）**按需套挂 | 防机头滑脱掉针；低成本调节织片下垂拉力 |
 
-You will need to print:
+---
+---
 
-- left and right carriage rests
-- 2x carriage rest clamp
-- 2x clamp head
-- 2x clamp bolt (omit if using metal clamp hardware, see note)
-- 2x clamp nut (omit if using metal clamp hardware, see note)
-- one or more needlebeds (I recommend starting with one and testing before printing additional bed)
-- one back cover per needlebed
-- one sponge bar per needlebed
+<a id="english"></a>
 
-You will also need:
-
-- latch-hook knitting machine needles (KR830 / KR838 / KR850), one per  needlebed slot for each bed
-- self-adhesive foam weatherstrip (or similar; for sponge bar), 1/4" - 3/8" wide, enough length to span all connected needlebeds, plus a small trimming allowance
-- round head machine screws: 
-    * #4-40 x 1/2", 4 per needlebed (for back cover)
-    * #4-40 x 3/4", 2 per needlebed (for sponge bar)
-    * #6-32 x 1/2", 8 (for carriage rests/clamps)
-- screwdriver
-- scissors or utility knife (to cut foam weatherstrip)
-- NOTE: I have been using a 5/16" x 3.5" metal eyebolt in the clamp; the eye is easy to grab and turn without a tool, but not essential. You will need a longer bolt if you choose the "deep" clamp option. If you choose to generate 3D printed bolts for your clamp with an external library, a bolt with an 8mm OD and 12mm nut (between flats) should fit the other connected parts.
-
-For each needlebed:
-
-1. Insert a needle into each slot with the hook end towards the angled edge of the bed; ensure needles are sliding smoothly (sand any imperfections if necessary).
-2. Screw back cover to rear of needlebed with #4-40 x 1/2" screws (in any orientation; it's symmetrical). Ensure screw heads are sunk in the well below the surface of the cover but be careful not to overtighten.
-3. Cut and apply foam strip to fit the flat underside of the sponge bar; make a cut through the foam strip at the position of each screw hole for the screw to pass through.
-4. Screw sponge bar into place with #4-40 x 3/4" screws, taking care that the foam strip doesn't get caught between the spacer and the cover; once in place, the sponge bar should be flush with the surface of the rest of the needlebed. Once again, ensure the screw heads do not protrude, but avoid overtightening.
-
-For each carriage rest:
-
-1. Remove 3D printing supports, sanding any resulting rough surfaces if needed. 
-2. Screw the clamp to the bottom of the carriage rest with #6-32 x 1/2" screws, ensuring that the surfaces are flush.
-3. Insert the clamp nut into the hexagonal cutout in the clamp, and the bolt from the opposite side; once the bolt has cleared the nut, insert the tip of the bolt into the clamp head, and (when all beds are connected) tighten to the table. (You may choose to glue or otherwise permanently affix the nut and the clamp head; I keep mine separate since they are a tight fit around my table.)
-
-To connect the carriage rests and beds:
-1. Slide the slots on the left-hand edge of the unit over the pegs on the right-hand edge of its neighbour. 
-2. Repeat until the desired number of beds have been connected and add the right carriage rest.
-
-### Assembling the MkII carriage
-
-You will need to print:
-
-- back plate
-- 2x tension cams, mirrored
-- 2x tension pointers
-- yarn carrier
-- yarn feeder 
-- stripper plate (2pc.)
-- round head machine screws:
-    * 4x #6-32 x 1/2"
-    * 6x #4-40 x 1/2"
-    * 6x #4-40 x 1/4"
-    * 2x #4-40 nuts
-    * 2x #4 washers
-
-You will also need:
-- pliable jewelry wire, approx. 6-7" (15-18cm)
-- sandpaper
-- screwdriver
-- pliers
-- side cutters/nippers (if cutting the wire)
-- safety goggles (if cutting the wire)
-
-
-1. Remove any 3D printing supports and sand any resulting rough surfaces, if needed. 
-2. For each tension cam: with the flat side of the back plate down, insert the tension cam's pivot point into the hole; the nut side of the cam will be against the plate in the region of the arc-shaped cutout. Holding the cam in place, flip the assembly over (flat side facing you) and screw the round end of a tension pointer to the underside of the cam pivot, with a #4-40 x 1/4" screw. Insert a washer between the pointer and the plate, and connect the pointer, washer, plate and tension cam with a #4-40 x 1/2" screw.
-3. With the angled face of the yarn carrier cover facing down and the cone-shaped side of the yarn feeder facing up, screw the two parts together using #4-40 x 1/4" screws. Flip the yarn carrier assembly over and align the stripper plate pieces under the opposite edge, so that the points of the stripper plate form a small gap under the yarn feeder hole; screw into place with #4-40 x 1/2" screws. 
-12. With the flat side of the camplate facing up, align the yarn carrier assembly with the screw holes at the front edge of the camplate (closest to the hold position). Screw into place with #6-32 screws.
-13. Create a yarn guide with the jewelry wire by coiling around a small cylinder 3 times; form one end of the coil into a small loop (or otherwise finish the cut edge according to your preference). Form the other end into a flat loop or coil, and wrap around a #6-32 screw; secure the yarn guide with the screw in the middle hole at the back of the carriage, and bend into your preferred position to guide the yarn towards the yarn feeder.
-
-## Basic use
-
-Machine knitting is a skilled craft that takes time and patience to learn. If you've never knit by machine before, be prepared to spend some (maybe a lot of) time practicing techniques. 
-
-A full introduction to machine knitting is beyond the scope of this guide, but there are many approachable lessons elsewhere online; for the most relevant information to this style of machine, I recommend looking for techniques demonstrated on simple, single-bed machines such as the Bond Ultimate Sweater Machine (there are a few differences between those machines and this one but they have a lot of the basics in common). 
-
-Instead, this overview will focus on the peculiarities of this machine and the essentials you'll need to get set up.
-
-### Yarn
-
-This machine uses needles which can knit a range of yarn from ultrafine lace or fingering weights (on the 4.5mm gauge bed) to some lighter worsted weights (on every-other needle or on a 9mm gauge bed), but in my experience the heavier side of that range has behaved unpredictably. Beginners may reduce frustration by looking for smooth, consistent wool or quality acrylic yarns in fingering, sport, or DK weight (best on a 6.5mm bed) for their first projects; avoid bulky or heavily textured "art" yarns, slippery fibers, or very inelastic cotton yarns, at least until you are comfortable with the machine. Yarns must be wound into a ball/cake which feeds smoothly from the centre.
-
-### Weight
-
-Weight must be applied to the knitting as it is created in order to maintain the proper tension and help pull the old stitches over the new ones. I use a weighted hem/cast-on rag with a built-in pocket or channel to hold a metal rod or bar, but you could also use a cast-on rag with claw weights if you already have them. For my weighted hem, I use a flat (rather than tubular) version of the cast-on bonnet with split rings in this [Dean & Bean tutorial](https://www.deanandbean.com/setup-bonnet-pattern-20), but there are many other options to get started: the key features are pre-existing loops to hang onto your needles, and something to attach your weight to so that it is distributed evenly across the width of your project. Experiment with different amounts of weight (you might need more than you expect!) and keep in mind that different projects might require different amounts of weight, too.
-
-Problems that might occur due to insufficient weight include: dropped stitches, unintentional tucked stitches, split stitches.
-
-### Casting on
-
-Push the desired number of needles into a working position (tips of hooks at or just past the edge of the bed). Hang a loop from your cast-on rag/hem onto (at least) every other needle, then add your weights. 
-
-Set the carriage onto the carriage rest, aligning the needlebed's rails with the corresponding channels in the underside of the carriage; the stripper plate will hook under the angled front edge of the needledbed. 
-
-Before knitting with your project yarn, establish several rows of "waste" yarn (this can be reused many times, so it doesn't really need to go to waste). Set the yarn into the carriage by feeding it through the wire coil, over the top of the carriage, and into the slot in the yarn feeder's funnel. Pass the yarn through the gap in the stripper plate and lay it over the stripper plate, away from the direction of knitting. Pull some slack in the yarn out of the ball so that it will feed freely when the carriage is moved.
-
-Ensure the latches of all the working needles are open so that they can receive yarn as the carriage passes over them. Using gentle downward pressure, slide the carriage towards the needles, starting slowly to watch that the first needle catches the yarn; you may need to hold the loose end of the yarn to add a little bit of tension as these first few stitches form. Continue sliding the carriage across the needlebed until all working needles have been cleared. 
-
-Check that new stitches have been formed successfully through every loop and that every needle now holds yarn. If not, you can correct the missed stitches manually (for a few misses) or remove the knitting and rehang the cast-on rag and start again again (for a lot). If stitches are consistently not forming correctly, double-check that: 
-- all latches are open
-- enough weight has been added
-- yarn is feeding through the wire coil guide and into the feeder.
-
-Between rows, pull more yarn out of the ball if necessary so that it will feed freely. Gently tension the yarn with one hand as you slide the carriage back towards the first needle, removing any excessive slack from the yarn feeder so that the loop formed around the first needle is snug, then drop the yarn and let it feed freely once the first couple of stitches have formed.
-
-Once you have established a few rows of waste yarn and stitches are consistently knitting correctly, you can switch to project yarn and cast on using whatever technique is called for in your pattern. For ease of removal later, I recommend separating the waste yarn from the project yarn with a single row of "ravel cord": a thin, smooth, contrasting colour yarn which will easily slide out when pulled, allowing the adjoining pieces to pull apart without cutting the waste yarn.
-
-### Carriage settings and needle positions
-
-Tension can be adjusted by loosening the screws at the sharp end of the tension pointers and pivoting the tension cams to a new position; re-tighten the screws to set the new tension. Pointers set more towards the top edge of the carriage will loosen the tension, while settings towards the side edge of the carriage will tighten the tension. 
-
-Needles with butts aligned all the way to the back of the bed are **out of work**; these needles will not be actuated by any cams in any setting, will not form stitches, and should not hold any yarn. Latches should be closed before placing needles in this position.
-
-The "home" position for needles exiting the carriage is the standard **working position**. Between the working position and the hold position is the **forward working position**, at the point where latches have just pushed forward past the old loop on the needle. With the MkII carriage, needles in both these positions will always knit. The forward working position can be used when returning needles to work from the hold position or other manipulations that leave the live stitch behind the latch. If the stitches are behind the latches in this position, it is important to ensure latches are open before knitting the next row, otherwise the hook will not be able to catch a new loop of yarn before the old loop is dropped.
-
-Needles with their butts aligned all the way to the front of their slots are in **hold position**. These needles will not be actuated and will not knit but can hold live stitches, which is useful for tuck stitches and short rows. Because the stitches are behind the latches in this position, it is particularly important to ensure latches are open before returning the needles to work, or the hook will not be able to catch a new loop of yarn before the old loop is dropped.
-
-### Troubleshooting
-
-As mentioned above, common causes of issues include insufficient weight, improperly closed latches, or yarn not having been properly fed into the yarn guide and yarn feeder; these can cause dropped stitches, skipped/tucked stitches, or split stitches.
-
-Other issues may include:
-
-#### Tension problems
-
-Generally poor tension that can't be fixed within the available range of the tension cams or by changing to a different gauge of needlebed could be a problem if the yarn you have chosen is inappropriate, for example, too thick or too textured for one stitch to pull smoothly through another. Previously good tension can be suddenly affected if the yarn is not flowing freely out of the ball, if it catches on another object, if it gets knotted, or if it gets wrapped around the yarn coil; to correct these problems, pause and check for impediments before re-knitting any problem stitches if necessary.
-
-#### Carriage jams
-
-Sometimes the carriage may jam due to one of its edges catching on part of the needlebed, usually where a connection between two beds is not completely flush; in this case, the jam can usually be cleared by gently lifting the leading edge of the carriage 1-2mm and gently sliding forward. Check that your work surface is flat and smooth, that there are no unexpected objects under any part of the bed, and that your beds haven't warped or deformed.
-
-In some cases the cause of a jam is a needle which has hit an unexpected obstacle due to being out of position: for example, if a needle which should be out of work has slipped forward slightly. Needles can also jam due to tension problems, knots in the yarn, or malformed stitches, which can all prevent needles from actuating through their full range.
-
-Sometimes these needle jams may occur while the needle is underneath the carriage, in which case it is difficult to see the source of the problem. If you can't see or reach the needle to diagnose the problem, I recommend removing the carriage: lift the carriage off the rails, tilt forward to clear the needles, and set aside. Unknit any worked stitches from the unsuccessful pass and reset to start the row again.
-
-Regardless of the cause of the jam, it is important to stop moving the carriage. DO NOT try to push through sudden, unexpected resistance. Sometimes a needle jam can be cleared by *gently* wiggling the carriage back and forth by a centimetre or two, but attempting to force it may damage your machine.
-
-#### Maintenance and storage conditions
-
-Some plastics used for 3D printing are more vulnerable to heat than others. When not in use, store your knitting machine components in dry conditions, at room temperature, and out of direct sunlight. Do not leave the parts in a hot car or near other sources of heat.
-
-Parts which contact the needles, especially the cams, may benefit from a wax or plastic-friendly lubricant in between projects.
-
-When storing the needlebeds, be cautious of the needle hooks and latches; they can be damaged if they get caught on foreign objects or otherwise treated roughly.
-
-
-## 3D printed parts and slicer settings
-
-|Part              |#  |Mirroring  |Orientation              |Layer height          |Supports?                  |Infill|Z-seam alignment|Initial layer horizontal expansion  |Print time (est.)|Weight (est., g)|Metres (est.)|
-|------------------|---|-----------|-------------------------|----------------------|---------------------------|------|----------------|------------------------------------|-----------------|----------------|-------------|
-|backPlate         |1  |n/a        |Flat top aligned to plate|.2mm / adaptive layers|None                       |20%   |Sharpest corner |-0.1mm to -0.2mm                    |12h33            |119             |39.93        |
-|tCam              |2  |Mirror one |Hex nut up               |.2mm                  |Normal, touching buildplate|100%  |Sharpest corner |-0.1mm to -0.2mm                    |TBC              |TBC             |TBC          |
-|stripperPlate     |1  |None       |Lay flat                 |.2mm / adaptive layers|None                       |100%  |Sharpest corner |-0.1mm to -0.2mm                    |5h42             |35              |11.84        |
-|Yarn feeder       |1  |n/a        |Lay flat                 |.12mm / adaptive      |None                       |20%   |Default         |-0.1mm to -0.2mm                    |4h02             |25              |8.49         |
-|Yarn carrier cover|1  |n/a        |Lay flat                 |.2mm                  |Below overhang             |20%   |Default         |-0.1mm to -0.2mm                    |6h57             |                |             |
-|Needlebed         |1  |n/a        |Lay flat                 |.2mm                  |None                       |15%   |Sharpest corner |-0.1mm to -0.2mm                    |14h12            |111             |37.35        |
-|Back cover *      |1  |n/a        |Lay flat                 |.2mm                  |None                       |20%   |Sharpest corner |-0.1mm to -0.2mm                    |2h53             |23              |7.57         |
-|Sponge cover *    |1  |n/a        |Lay flat                 |.2mm                  |None                       |20%   |Sharpest corner |-0.1mm to -0.2mm                    |see backCover    |see backCover   |see backCover|
-|Carriage rest L   |1  |n/a        |TBC                      |TBC                   |TBC                        |TBC   |TBC             |TBC                                 |TBC              |TBC             |TBC          |
-|Carriage rest R   |1  |n/a        |TBC                      |TBC                   |TBC                        |TBC   |TBC             |TBC                                 |TBC              |TBC             |TBC          |
-|Clamps            |2  |TBC        |TBC                      |TBC                   |TBC                        |TBC   |TBC             |TBC                                 |TBC              |TBC             |TBC          |
-|Clamp heads       |2  |TBC        |TBC                      |TBC                   |TBC                        |TBC   |TBC             |TBC                                 |TBC              |TBC             |TBC          |
-
-\* Back cover and sponge bar were sliced and printed in the same job; a combined time/weight estimate is provided
+## English
+
+### Attribution, Human-AI Workflow & Engineering Philosophy
+
+**MkIII** is an extensive modular overhaul built upon **[Scarlett Sparks](https://github.com/ScarlettSparks/KnittingMachine)**'s open-source 3D-printable flatbed knitting machine (the complete original upstream README is preserved at [`docs/README_ScarlettSparks_Original.md`](./docs/README_ScarlettSparks_Original.md)).
+
+This version was **iteratively redesigned in parametric OpenSCAD by AI** and **continuously audited, directed, and refined by a human maker (`@wang-menghong`)** using real-world MkII knitting experience, with strict emphasis on **DFM (Design for Manufacturing)** and **DFR (Design for Reliability & Repairability)**:
+- **DFM (FDM PLA Optimization)**: 100% **support-free** print orientations across all modules; continuous in-plane XY filament paths along load-bearing connectors, cams, rockers, handles, and clamps; `0.2 mm` single-layer sacrificial bridges and `45°` chamfers on all recessed holes; anti-snag rounded comb tips and smooth toroidal yarn paths.
+- **DFR (Reliability, Modularity & Backwards Compatibility)**: Replaces fragile printed T-pegs and mixed imperial screws with unified **metric DIN 912 M3 socket head cap screws + captive DIN 934 hex nut traps** and **M8 table clamp bolts**; replaces SVG cams with pure-math smooth curves (`≤ 37.4°` max ramp angle) and individually replaceable modular cams; preserves **100% backwards compatibility with existing 4.5 mm standard-gauge Scarlet needlebeds** (Brother KR830 / KR838 / KR850 needles).
+
+> ⚠️ **Beta Pre-Release (`v3.0.0-beta.1`)**: All STLs pass OpenSCAD CGAL manifold validation (`Simple: yes`, `Z0 = 0.00`, 0 warnings), 3D boolean zero-interference audits, and 2D kinematics simulation, and are now ready for physical print testing before promoting to a stable release. **Please print the 3 minimal low-filament test kits (Kit A / B / C) first to verify fit and tolerances on your printer!**
+
+---
+
+### Module Overview, Documentation & Interactive Previews
+
+| Phase / Module | Highlights | STL Folder | Docs & Offline Interactive Viewers |
+| :--- | :--- | :--- | :--- |
+| **Phase 1 · Bed, Joints & Rear Rail (v1.2)** | Heavy-duty Bowtie H-Keys, Bowtie-to-Legacy hybrid keys, native 20 mm rear dovetail rail on new beds, seam-bridging back covers, anti-snag rounded comb, side-printed support-free M8 table clamps | [`STL/mk3_phase1/`](./STL/mk3_phase1/) | [Phase 1 Design Changes](./docs/phase1_design_changes.md) · [3D Preview (HTML)](./docs/previews/phase1_3d_preview.html) |
+| **Phase 2 · MkIII Modular Carriage (v2.5)** | Pure-math smooth W-Cambox (`≤35.5°` anti-jam), synchronized single 1–10 Archimedean-spiral tension dial + 11× stiffer U-yoke, independent `SLIP` / `TUCK` / `CR` 90° helical cam lifters + `N/H` hold flippers, zero-hardware twin-dovetail fairing, **v2.5 toroidal zero-sharp-turn PLA yarn feeder (1.5 g)**, front-center spiral wire guide mount, dual-choice rear & front-split handles | [`STL/mk3_phase2/`](./STL/mk3_phase2/) | [MkIII Carriage User Manual](./docs/mk3_carriage_manual.md) · [Phase 2 Design Changes](./docs/phase2_design_changes.md) · [3D Preview (HTML)](./docs/previews/phase2_carriage_3d_preview.html) |
+| **Phase 3 · Semi-Auto Patterning (v3.7.1)** | **PatternRunner** (4N / 6N / 8N mechanical pattern-copying sled with 7.6× full-throw straight switch tongue, dual spring/rubber-band return, quick-swap pattern cam bars) + **FlexPusher** (zero-hardware snap-in 8N/16N adjustable needle pusher) | [`STL/mk3_phase3/`](./STL/mk3_phase3/) | [Phase 3 Design Changes](./docs/phase3_design_changes.md) · [**2D Kinematics Trajectory Simulator (HTML)**](./docs/previews/mk3_kinematics_simulator.html) · [3D Preview (HTML)](./docs/previews/phase3_patternrunner_3d_preview.html) |
+| **Phase 4 · Rear Ecosystem & Tools (v4.1)** | Drop-on 54 mm quick-clamp rear dock shoe, dual-yarn tension mast (5/16" or 1/4" dowel), **DIGITEN 5-digit magnetic row counter mount** (0.0 mm coaxial alignment with carriage magnet), rear tool storage box, rail end stops & claw weight hangers | [`STL/mk3_phase4/`](./STL/mk3_phase4/) | [Phase 4 Design Changes](./docs/phase4_design_changes.md) · [3D Preview (HTML)](./docs/previews/phase4_rear_accessories_3d_preview.html) |
+| **Stretch Goal · Electronic Selection** | Solenoid + Hall-effect 3D-printable electronic patterning architecture plan (plan only, no CAD yet) | — | [Electronic Selection Plan](./docs/stretch_goal_electronic_selection_plan.md) |
+
+> 💡 **Offline Interactive Tools**: All 5 HTML files in [`docs/previews/`](./docs/previews/) (including the **2D needle-butt kinematics & pattern-selection animator** and **4 pure-Canvas-2D WebGL-free 3D viewers**) work directly in any desktop or mobile browser with zero dependencies.
+
+![PatternRunner v3.7.1 Underside](./docs/images/p3_v10_patternrunner_v371_underside.png)
+![Phase 4 Rear Ecosystem](./docs/images/phase4/p4_v2_full_rear_ecosystem.png)
+
+---
+
+### Recommended First Prints: Minimal Calibration & Mechanism Test Kits
+
+Before printing large parts, verify all joints, moving cams, and needle pushing directly on your existing Scarlet beds using these 3 compact support-free kits (full instructions in [`docs/mk3_carriage_manual.md`](./docs/mk3_carriage_manual.md)):
+1. **Kit A (Phase 1 & 4 Bed/Rail Fit Coupon, ~18 g)**: [`STL/mk3_phase1/calibrationKit.stl`](./STL/mk3_phase1/calibrationKit.stl)
+2. **Kit B (Phase 2 All-in-One Carriage Debug Coupon, ~50–60 g — reuses production cams & v2.5 feeder with zero waste)**: [`STL/mk3_phase2/mk3_test_carriage_all_in_one.stl`](./STL/mk3_phase2/mk3_test_carriage_all_in_one.stl)
+3. **Kit C (Phase 3 Rail-Free PatternRunner 4N + FlexPusher 3N Test Kit, ~47 g — reuses production coupler/cam/tongue)**: [`STL/mk3_phase3/mk3_test_patternrunner_4n_open.stl`](./STL/mk3_phase3/mk3_test_patternrunner_4n_open.stl) + [`mk3_test_pr_return_bridge.stl`](./STL/mk3_phase3/mk3_test_pr_return_bridge.stl) + [`mk3_test_flexpusher_3n_kit.stl`](./STL/mk3_phase3/mk3_test_flexpusher_3n_kit.stl)
+
+---
+
+### Hardware & Non-3D-Printed BOM by Module (English)
+
+> **Unified Fastener Standard**: All M3 fasteners use standard **DIN 912 M3 Socket Head Cap Screws (SHCS)** + **DIN 934 M3 Hex Nuts (5.5 mm AF)** seated in captive hex pockets/slots — **zero heat-set inserts required**.
+
+#### 1. Phase 1 · Needlebeds, Back Covers, Sponge Bars, Carriage Rests & M8 Table Clamps
+| Item | Specification | Quantity | Purpose |
+| :--- | :--- | :---: | :--- |
+| **Knitting Needles** | **Brother KR830 / KR838 / KR850** latch-hook needles | 25 per bed (200 for 8-bed setup) | Exact 4.5 mm standard gauge fit |
+| **Foam Sponge Strip** | `1/4"–3/8"` wide high-density self-adhesive foam weatherstrip | Full bed length (~1 m for 200 needles) | Cushions and holds needles down under `spongeBar` |
+| **M3 × 20 mm SHCS** | DIN 912 | 4 per bed + 8 for clamps | Back cover mounting (4/bed) + Left/Right carriage rests to M8 clamps (4/side) |
+| **M3 × 25 mm SHCS** | DIN 912 | 2 per bed | Sponge bar through-bolts to bottom nut traps |
+| **M3 Hex Nuts** | DIN 934 | Matching M3 count | Captive underside pockets (existing Scarlet beds can self-tap directly) |
+| **M8 Hex Bolt + Nut** | DIN 933 `M8 × 80–100 mm` + DIN 934 M8 nut | 2 sets | Left & Right M8 table C-clamps (with printed knob & swivel pad) |
+| **Rear Dock Clamps (Optional)** | `M3 × 16 mm` + DIN 934 M3 nut | 1 set per 20/36 mm shoe; 2 sets per 54 mm splice | Clamps quick-mount rear shoes / seam splices onto 20 mm rear rail |
+
+#### 2. Phase 2 · MkIII Modular Carriage (`v2.5` Zero-Hardware Fairing & Feeder)
+| Item | Specification | Quantity | Purpose |
+| :--- | :--- | :---: | :--- |
+| **M3 × 10 mm SHCS** | DIN 912 | **9** | Front guard cam (3), Stripper plate halves (4), Tension yoke drive-pin steel core (1), Front-center spiral wire yarn guide clamp (1 + optional M3 flat washer) |
+| **M3 × 16 mm SHCS** | DIN 912 | **7** | Rear guard cam (3), Either handle option (Rear bridge OR Front-split pair — both use 4× M3×16) |
+| **M3 × 20 mm SHCS** | DIN 912 | **5** | Left & Right stitch cams ↔ Tension yoke (4), Central 1–10 Tension Dial pivot (1) |
+| **M3 × 25 mm SHCS** | DIN 912 | **4** | `SLIP` & `TUCK` retractable cam steel cores (2), Left & Right `Hold N/H` flipper pivots (2) |
+| **M3 Hex Nuts** | DIN 934 | **24** | Captive pockets & side-entry slots (5 sets saved via zero-hardware dovetail Fairing & snap-latch v2.5 Feeder!) |
+| **Spiral Steel Wire Yarn Guide** | `Ø1.0–1.4 mm` music/spring wire (bent or store-bought) | 1 | Seats into front-center anti-rotation horseshoe groove (`X=91, Y=-117.5`) |
+| **Low-Friction Tape (Recommended)** | `1/4"` (6 mm) **PTFE / UHMW** slick tape | ~0.5 m | Fits `0.25 mm` recesses in carriage guide channels for silky seam crossing |
+| **Optional Wear Upgrades** | ① `Ø3 × 12 mm` stainless dowel pins (2); ② `Ø3 × 100 mm` steel rod or M3×100 threaded rod (1) | Optional | ① Stitch cam knock-over apex wear pins; ② Snap-in zero-creep steel spine in Tension Yoke |
+| **Counter Magnet (for Phase 4)** | `Ø12 mm` magnet included with DIGITEN counter (or `Ø12×3 mm` neodymium) | 1 | Drops into rear `mk3_magnet_shuttle` (`COUNT / SKIP`) |
+
+#### 3. Phase 3 · PatternRunner (`v3.7.1`) & FlexPusher
+| Module | Item | Specification & Quantity | Purpose |
+| :--- | :--- | :--- | :--- |
+| **FlexPusher (8N / 16N / 3N Test)** | **Zero Hardware** | **0 parts** | 100% 3D-printed compliant snap-in teeth |
+| **PatternRunner v3.7.1 (Full)** | DIN 912 M3 + DIN 934 M3 Nuts | `6× M3×16` + `1× M3×10/12` + `7× M3` nuts | Top grip cover (4) + Main pivots `P1/P2` (2) + Coupler-to-Cam-Bar bolt `K1` (1) |
+| **PatternRunner (Rail-Free Test Puck)** | DIN 912 M3 + DIN 934 M3 Nuts | `4× M3×16` + `1× M3×10/12` + `5× M3` nuts | Mini return bridge (2) + Main pivots `P1/P2` (2) + `K1` (1) |
+| **Return Element (Dual-Mode)** | Extension Spring **OR** Rubber Band | ① Light spring (`OD 4–5 mm × L 15–20 mm`) **or** ② Standard #16/#18 rubber band (1) | Both modes supported natively on cover & mini test bridge |
+
+#### 4. Phase 4 · Rear Accessories (Yarn Mast, DIGITEN Counter Mount, Storage Box & Tools)
+| Module | Item | Specification & Quantity | Purpose |
+| :--- | :--- | :--- | :--- |
+| **54 mm Rear Dock Shoe (per module)** | DIN 912 `M3×16` + DIN 934 M3 nuts | `4× M3×16` + `4× M3` nuts per shoe | 2× wedge rail clamp + 2× accessory lock (3 shoes total for Mast + Counter + Box) |
+| **Dual-Color Yarn Mast** | ① Rod; ② M3 hardware; ③ Springs & wear pins; ④ Optional wire arm | ① **`5/16"` (8 mm) or `1/4"` (6.35 mm) wood dowel / aluminum rod** (40–45 cm, Home Depot); ② `2× M3×16` + `2× M3×25` + `4× M3` nuts; ③ `2×` ballpoint pen springs + 2 straightened steel paperclips/wires; ④ Optional K&S `0.047"` (1.2 mm) music wire (or use included 3D-printed PLA arm) | Dual tension discs with metal anti-groove yarn guide pins |
+| **DIGITEN Row Counter Mount** | ① Counter unit; ② M3 hardware | ① **DIGITEN 5-Digit LCD Magnetic Counter** (`64×38 mm` bezel, includes `M12` Hall sensor & magnet); ② `2× M3×12` + `2× M3` nuts | Elevated 25° angled display; `M12` probe aligns 0.0 mm coaxially with carriage magnet |
+| **Rear Storage Box** | Uses 54 mm dock shoe hardware only | 0 extra parts | Stores FlexPusher, 4N/6N/8N cam bars, spare needles & tools |
+| **Rail End Stops & Claw Weights (Optional)** | ① M3 hardware; ② Weights | ① `2× M3×14` + `2× M3` nuts (pair of end stops); ② Home Depot **`1/2"` Fender Washers** (as needed) | Prevents carriage derailment; inexpensive modular fabric weights |
+
+---
+
+## License
+
+This project retains the original **GNU General Public License v3.0 (GPL-3.0)** from Scarlett Sparks's repository. See [`LICENSE`](./LICENSE).

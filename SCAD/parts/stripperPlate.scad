@@ -1,105 +1,108 @@
-include<../modules/params.scad>;
-use<../modules/carriageScrews.scad>;
+/*
+ * MkIII Reinforced Anti-Snag Stripper Plate (Left & Right Pair)
+ *
+ * Major upgrades over Scarlet MkII (`stripperPlate.scad`):
+ *   1. Unified DIN 912 M3x12 bolts + DIN 934 M3 captive hex nuts (completely
+ *      replaces Scarlet's tiny fragile #4-40 screws!)
+ *   2. Thickened 3.8mm rigid sweeping wings with R2.5 bullnose anti-snag edges
+ *      so knitted loops are gently held down below the needle hooks without ever
+ *      catching yarn or colliding with the MkIII rounded comb teeth!
+ *   3. Clean 45-degree climbing mounting boss -> prints flat on its front nose
+ *      face with ZERO supports!
+ */
 
-module stripperPlate(col = "blue") {
-    $fn = 50;
-    color(col)
-    hull() {
-        // outer L
-        translate([-CAM_PLATE_WIDTH/2,NEEDLE_EXTENSION-4,-camPlateHeight])
-         sphere(d = camPlateHeight/2);
-        
-        // mid L
-         translate([-camPlateHeight * 2.5,NEEDLE_EXTENSION-camPlateHeight/2,-camPlateHeight])
-         sphere(d = camPlateHeight/2);
-        
-        // inner L
-        translate([-camPlateHeight * 1.5 - 0.5,NEEDLE_EXTENSION-camPlateHeight * 1.5 -2,-camPlateHeight])
-         cylinder(h = camPlateHeight/2, d = camPlateHeight*3, center = true);
-        
-//        front rounded edge
-        translate([-CAM_PLATE_WIDTH/2 + 55/2, -(camPlateHeight)/2, -(camPlateHeight + 1)/2])
-    rotate([0,90,0])
-        cylinder(55, d = camPlateHeight + 1, center = true, $fn = 30);
-    }
-}
+include <../modules/params.scad>;
+include <../modules/camCurves.scad>;
+use <../modules/utils.scad>;
+use <../modules/hardware.scad>;
+include <../modules/carriageScrews.scad>;
 
-//stripperPlate("lime");
+partMode = "all_print"; // "left_print" | "right_print" | "all_print" | "assembled"
 
-module stripperPlateNose() {
-    color("blue")
-    hull () {
-//        translate([0, -(camPlateHeight)/2, -(camPlateHeight + 1)/2])
-//        rotate([0,90,0])
-//        cylinder(CAM_PLATE_WIDTH, d = camPlateHeight + 1, center = true, $fn = 30);
-        
-        translate([-CAM_PLATE_WIDTH/2 + 55/2, -(camPlateHeight)/2, -(camPlateHeight + 1)/2])
-    rotate([0,90,0])
-        cylinder(55, d = camPlateHeight + 1, center = true, $fn = 30);
-    
-        
-        // line up with front edge of yarn carrier
-        translate([-CAM_PLATE_WIDTH/2 + 55/2,-(camPlateHeight + 1.5),needleSlotHeight + 2])
-        rotate([0,90,0])
-        cylinder(55, d = needleSlotHeight + 2.5, center = true, $fn = 50);
-    }
-}
+STRIPPER_TOP_Z   = 5.0;   // Mates flush against underside of Fairing front apron (Z=5.0)
+STRIPPER_SHOE_Z  = -6.4;  // Holds fabric loops cleanly below needle hooks (Z=-3.15)
+STRIPPER_FRONT_Y = -(NEEDLE_BED_DEPTH + NEEDLE_EXTENSION + 5.5); // -184.0mm
 
-module yarnCarrierCutout() {
-        hull() {
-//            translate([CAM_PLATE_WIDTH/2,0,0])
-//            yarnFeeder();
-            
-            // back
-            translate([CAM_PLATE_WIDTH/2,YARN_DEPOSIT_Y,(camHeight + camPlateHeight*2)])
-            cylinder(h = 40, r = 29, center = true);
-             
-         // wide cone front   
-            translate([CAM_PLATE_WIDTH/2,YARN_DEPOSIT_Y - 35,(camHeight + camPlateHeight)/2])
-            cylinder(h = camHeight + camPlateHeight, r = (CAM_PLATE_WIDTH - 55*2)/2, center = true);
-                
-//            // small frontmost
-//            translate([CAM_PLATE_WIDTH/2,YARN_DEPOSIT_Y - 35,-camPlateHeight])
-//            cylinder(h = camHeight + camPlateHeight*2, r = 10, center = true);
+// ============================================================================
+// 1. SINGLE STRIPPER PLATE HALF (side = "left" spans X in [4..66], "right" [116..178])
+// ============================================================================
+module mk3StripperHalf(side = "left") {
+    bolts = (side == "left") ? [STRIPPER_BOLTS[0], STRIPPER_BOLTS[1]]
+                             : [STRIPPER_BOLTS[2], STRIPPER_BOLTS[3]];
+
+    module leftBody() {
+        union() {
+            // (a) Upper M3 Mounting Flange resting against Fairing underside (Z = 0.2 .. 5.0)
+            //     Spans X in [4, 62], Y in [-184.0, -176.5]
+            translate([33.0, -180.25, 0.2])
+            chamferBox(w = 58.0, d = 7.5, h = 4.8, r = 2.0, cBot = 0.5, cTop = 0);
+
+            // (b) Rigid curved vertical front lip descending smoothly from Z=5.0 to Z=-6.4
+            hull() {
+                translate([33.0, -180.25, 0.2])
+                chamferBox(w = 58.0, d = 7.5, h = 2.0, r = 2.0, cBot = 0, cTop = 0);
+
+                translate([34.5, -178.0, STRIPPER_SHOE_Z])
+                chamferBox(w = 61.0, d = 8.0, h = 3.8, r = 2.5, cBot = 0.8, cTop = 0.6);
+            }
+
+            // (c) Anti-Snag Swept Loop-Holding Wing extending smoothly back toward comb (-148.5)
+            //     Tapers cleanly inward to X = 70.0 near yarn feeder without touching hooks or comb!
+            translate([0, 0, STRIPPER_SHOE_Z])
+            chamferExtrude(h = 3.6, cBot = 0.6, cTop = 0.8, steps = 3)
+            smoothPoly2D([
+                [ 4.0,  -181.5],
+                [64.0,  -181.5],
+                [72.5,  -164.0], // Gentle anti-snag curve around yarn deposit zone
+                [66.0,  -148.5], // Stops 4.5mm clear of comb tips (-144.0)!
+                [ 8.0,  -148.5],
+                [ 4.0,  -156.0]
+            ], r = 3.5);
         }
-}
-
+    }
 
     difference() {
-        translate([CAM_PLATE_WIDTH/2,-NEEDLE_BED_DEPTH - NEEDLE_EXTENSION - tolerance * 2,-needleSlotHeight]) {
-            union() {
-                stripperPlate();
-                stripperPlateNose();
-            }
+        if (side == "left") {
+            leftBody();
+        } else {
+            translate([CAM_PLATE_WIDTH, 0, 0])
+            mirror([1, 0, 0])
+            leftBody();
         }
-        translate([-1,-tolerance, -tolerance])
-        // flat edge
-        translate([0,-(NEEDLE_BED_DEPTH + NEEDLE_EXTENSION + camPlateHeight + 2), 2])
-        cube([CAM_PLATE_WIDTH + 4, camPlateHeight + 2, camPlateHeight + 2], center = false);
-        
-        
-        yarnCarrierCutout();
-        
-        carriageScrews();
-    }
-    
-    translate([CAM_PLATE_WIDTH, 0, 0])
-    mirror([1,0,0])
-    difference() {
-        translate([CAM_PLATE_WIDTH/2,-NEEDLE_BED_DEPTH - NEEDLE_EXTENSION - tolerance * 2,-needleSlotHeight]) {
-            union() {
-                stripperPlate();
-                stripperPlateNose();
-            }
-        }
-        translate([-1,-tolerance, -tolerance])
-        // flat edge
-        translate([0,-(NEEDLE_BED_DEPTH + NEEDLE_EXTENSION + camPlateHeight + 2), 2])
-        cube([CAM_PLATE_WIDTH + 4, camPlateHeight + 2, camPlateHeight + 2], center = false);
-        
-        
-        yarnCarrierCutout();
-        
-        carriageScrews();
-    }
 
+        // 2x DIN 912 M3x10 blind bolt holes (stopping at Z=-2.0 -> 100% smooth anti-snag underside!)
+        for (p = bolts) {
+            translate([p[0], p[1], -2.0])
+            cylinder(h = STRIPPER_TOP_Z + 3.0, d = M3_CLEAR, $fn = 24);
+            // Captive M3 hex nut trap at Z = 0.6 .. 3.4 (slide nut in from front edge!)
+            translate([p[0], p[1], 2.0])
+            rotate([0, 0, -90])
+            sideEntryNutSlot(af = M3_NUT_AF, h = M3_NUT_H + 0.1, slotLen = 8.0, rot = 30);
+        }
+    }
+}
+
+// ============================================================================
+// 2. STANDALONE PRINT-READY EXPORT ROUTING (FLAT ON FRONT FACE -> ZERO SUPPORTS!)
+// ============================================================================
+if (partMode == "left_print") {
+    // Rotate +90 around X so front lip (Y = -184.0) maps cleanly to Z = 0.00 (wing grows UP)!
+    translate([-35, 0, -STRIPPER_FRONT_Y])
+    rotate([90, 0, 0])
+    mk3StripperHalf("left");
+} else if (partMode == "right_print") {
+    translate([-145, 0, -STRIPPER_FRONT_Y])
+    rotate([90, 0, 0])
+    mk3StripperHalf("right");
+} else if (partMode == "all_print") {
+    translate([-75, 0, -STRIPPER_FRONT_Y])
+    rotate([90, 0, 0])
+    mk3StripperHalf("left");
+
+    translate([-107, 0, -STRIPPER_FRONT_Y])
+    rotate([90, 0, 0])
+    mk3StripperHalf("right");
+} else if (partMode == "assembled") {
+    color("#0284c7") mk3StripperHalf("left");
+    color("#0284c7") mk3StripperHalf("right");
+}

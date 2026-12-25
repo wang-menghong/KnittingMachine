@@ -1,95 +1,166 @@
 /*
-
-Values in `camelCase` are user-variable (within reason); 
-values like numNeedles and screwDiam, etc.,  can be modified to
-accommodate user preference or hardware subsitution. 
-
-Values in `ALL_CAPS` should be considered CONSTANTS and should
-only be modified with *extreme caution* as they will affect the 
-relationship between the needles and the cams, which could
-prevent stitches from forming correctly.
-
-I recommend only modifying these constants if you are also 
-making changes to the cam design in the technical sketch.
-*/
+ * MkIII Modular Flatbed Knitting Machine — Central Parameters
+ *
+ * Conventions:
+ *   - `SCREAMING_SNAKE_CASE`: Architectural constants calibrated to Brother
+ *     KR830/KR838/KR850 needles and 100% backwards-compatible with existing
+ *     printed Scarlet 4.5mm standard-gauge needlebeds (`needlebed_std.stl`).
+ *     Do NOT change unless redesigning the entire needlebed & cam geometry.
+ *   - `camelCase`: User-tunable configuration, tolerances, and module options.
+ */
 
 $fn = 50;
 
+// ============================================================================
+// 1. GAUGE & BED CONFIGURATION
+// ============================================================================
 STANDARD_GAUGE = 4.5;
-MID_GAUGE = 6.5;
-BULKY_GAUGE = 9.0;
+MID_GAUGE      = 6.5;
+BULKY_GAUGE    = 9.0;
 
-gauge = STANDARD_GAUGE; // I recommend using one of the predefined gauges above
-numNeedles = 25;
-tolerance = 0.2; // allows a bit of room for parts that have to fit together; adjust according to your printer's precision
+gauge      = STANDARD_GAUGE; // Confirmed default: 4.5mm standard gauge
+numNeedles = 25;             // 25 needles -> 112.5mm bed width (matches existing beds)
 
-// ---
-// Hardware dimensions 
-// (actual measurements, no tolerances)
+// ============================================================================
+// 2. GRANULAR 3D-PRINTING (PLA) TOLERANCES & DFM SETTINGS
+// ============================================================================
+tolerance       = 0.20; // Legacy alias kept for compatibility with existing modules
+tolTight        = 0.15; // Captive hex nut traps, press-fits
+tolSlide        = 0.25; // Bowtie keys, rear dock shoes, sliding mechanisms
+tolLoose        = 0.35; // Free-running clearances, carriage rail clearance
+elephantChamfer = 0.40; // 45-deg bottom chamfer to eliminate first-layer elephant's foot
+layerHeight     = 0.20; // Used for 1-layer sacrificial bridge membranes in counterbores
 
-// - pan head 6-32 machine screws
-screwDiam = 3.45;
-screwHeight = 18;
-screwHeadDiam = 6.75 + tolerance * 2; 
-screwHeadHeight = 2.55 + tolerance * 2;
-nutWidth = 7.9;
+// ============================================================================
+// 3. UNIFIED METRIC HARDWARE (DIN 912 SHCS + DIN 934 HEX NUTS, US-AVAILABLE)
+// ============================================================================
+// Nut retention style for newly printed MkIII parts:
+//   "hex"     -> DIN 934 M3 hex nut captive traps (confirmed default, zero special tools)
+//   "heatset" -> M3 brass heat-set inserts (optional toggle)
+nutStyle = "hex";
 
-// - pan head 4-40 machine screws (M3 should also work where these are used)
-screwDiamSm = 2.79;
-screwHeightSm = 14.62;
-screwHeadHeightSm = 2.41 + tolerance * 2;
-screwHeadDiamSm = 5.21 + tolerance * 2;
-nutHeight = 2.8;
+// --- M3 Standard Metric (replaces all #4-40 and #6-32 imperial screws) ---
+M3_DIAM         = 3.0;
+M3_CLEAR        = 3.40; // Free-fit through-hole (printed)
+M3_TAP          = 2.75; // Self-tapping hole in PLA (matches legacy 2.79mm bed holes!)
+M3_HEAD_DIAM    = 5.5 + 0.6; // DIN 912 SHCS head (5.5mm nominal + 0.6mm print clearance)
+M3_HEAD_H       = 3.0 + 0.2; // DIN 912 SHCS head height
+M3_NUT_AF       = 5.5 + 0.25; // DIN 934 M3 hex nut across flats
+M3_NUT_H        = 2.4 + 0.30; // DIN 934 M3 hex nut thickness
+M3_HEATSET_D    = 4.6;
+M3_HEATSET_H    = 5.0;
 
-// ---
-// Needle dimensions
-// - Brother needles
-BUTT_HEIGHT = 15;
-NEEDLE_WIDTH = 1.25;
+// --- M8 Standard Metric (replaces 5/16" eyebolt & imperial HexNut.svg on table clamp) ---
+M8_DIAM         = 8.0;
+M8_CLEAR        = 8.5;
+M8_HEAD_AF      = 13.0 + 0.35; // DIN 933 M8 hex bolt head across flats
+M8_HEAD_H       = 5.3 + 0.3;
+M8_NUT_AF       = 13.0 + 0.35; // DIN 934 M8 hex nut across flats
+M8_NUT_H        = 6.5 + 0.35;
+
+// --- Legacy parameter aliases (mapped safely to metric so older assemblies don't break) ---
+screwDiam         = M3_CLEAR;
+screwHeight       = 18;
+screwHeadDiam     = M3_HEAD_DIAM;
+screwHeadHeight   = M3_HEAD_H;
+nutWidth          = M3_NUT_AF;
+screwDiamSm       = M3_TAP;
+screwHeightSm     = 16;
+screwHeadDiamSm   = M3_HEAD_DIAM;
+screwHeadHeightSm = M3_HEAD_H;
+nutHeight         = M3_NUT_H;
+
+// ============================================================================
+// 4. BROTHER KR830/KR838/KR850 NEEDLE CONSTANTS (DO NOT CHANGE)
+// ============================================================================
+BUTT_HEIGHT       = 15.0;
+NEEDLE_WIDTH      = 1.25;
 NEEDLE_LEG_HEIGHT = 1.85;
-HOOK_DIAM = 3.5;
+HOOK_DIAM         = 3.5;
 
-// ---
-// Needle Bed Zones
-BACK_COVER = 45;
-OOW_TRACK = 8;
-B_TRACK = 42; // will divvy up working tracks (B & C position) later
-C_TRACK = 0;
-WORKING_TRACK = B_TRACK + C_TRACK;
-HOLD_TRACK = 8;
-SPONGE_BAR = 12;
-COMB = 29;
+// ============================================================================
+// 5. NEEDLEBED GEOMETRIC CONSTANTS (LOCKED TO EXISTING PRINTED BEDS!)
+// ============================================================================
+BACK_COVER       = 45;
+OOW_TRACK        = 8;
+B_TRACK          = 42;
+C_TRACK          = 0;
+WORKING_TRACK    = B_TRACK + C_TRACK;
+HOLD_TRACK       = 8;
+SPONGE_BAR       = 12;
+COMB             = 29;
 NEEDLE_EXTENSION = 34.5;
 
-// ---
-// Needle bed dimensions
-NEEDLE_BED_DEPTH = BACK_COVER + OOW_TRACK + WORKING_TRACK + HOLD_TRACK + SPONGE_BAR + COMB;
-needleBedHeight = screwHeight + 2;
-needleSlotHeight = NEEDLE_LEG_HEIGHT * 2 + screwHeadHeight;
-needleSlotWidth = NEEDLE_WIDTH + 0.25; // add a small amount of clearance
-combWidth = gauge*2/3; // width of cutouts for stitch formation; this gives room for the thickness of the yarn looped around the needle when it pulls back into the slot, but has to balance leaving enough material for the remaining "teeth" to not be too fragile
-spongeThickness = 2.5;
+NEEDLE_BED_DEPTH   = BACK_COVER + OOW_TRACK + WORKING_TRACK + HOLD_TRACK + SPONGE_BAR + COMB; // 144.0mm
+NEEDLE_BED_HEIGHT  = 20.0; // Decoupled from screwHeight so metric switch never alters bed height!
+NEEDLE_SLOT_HEIGHT = 6.65; // Locked to original 1.85*2 + 2.95 = 6.65mm
+BACK_COVER_RECESS  = 3.95; // Locked to original (2.95 + 1.0) = 3.95mm
+
+needleBedHeight    = NEEDLE_BED_HEIGHT;
+needleSlotHeight   = NEEDLE_SLOT_HEIGHT;
+needleSlotWidth    = NEEDLE_WIDTH + 0.25; // 1.50mm
+combWidth          = gauge * 2 / 3;       // 3.00mm on 4.5mm gauge
+spongeThickness    = 2.5;
 spongeBarThickness = needleSlotHeight - NEEDLE_LEG_HEIGHT - spongeThickness;
-YARN_DEPOSIT_Y = -155.1;
-YARN_DEPOSIT_Z = -needleSlotHeight + HOOK_DIAM;
-connectorOffset = 20;
+YARN_DEPOSIT_Y     = -155.1;
+YARN_DEPOSIT_Z     = -needleSlotHeight + HOOK_DIAM;
 
-screwPlacement = 3; // how many needles from edge of bed; min 2, max floor(numNeedles/2)
+screwPlacement     = 3;    // Screw column index (gives X = 11.25mm & 96.75mm on 25-needle 4.5mm bed)
+connectorOffset    = 20.0; // Y offset from rear/front edges (-20mm and -124mm)
 
-// ---
-// Carriage dimensions
-// refer to technical sketch
-camHeight = BUTT_HEIGHT; // thickness of the tracks the needles ride along
-camPlateHeight = 4; // plate behind the cams
-CAM_PLATE_WIDTH = 91 * 2; 
-CAM_PLATE_DEPTH = NEEDLE_BED_DEPTH - COMB + 6;
+// ============================================================================
+// 6. CONNECTOR & BACKWARDS COMPATIBILITY OPTIONS
+// ============================================================================
+// Modes: "bowtie" (MkIII heavy-duty removable H-key), "legacy_female", "legacy_male",
+//        "legacy_male_reinforced", "none"
+leftConnector  = "bowtie";
+rightConnector = "bowtie";
+
+// Bowtie / H-Key dimensions (flat-printed in XY for continuous tension fibers)
+BOWTIE_HEIGHT      = 7.5;  // Z height from -20mm up to -12.5mm -> leaves 5.85mm solid beam below needle slots!
+BOWTIE_HALF_LEN    = 9.5;  // Penetration into each bed (clears 13.5mm screw column by 4mm)
+BOWTIE_NECK_W      = 6.5;  // Thick neck across seam (vs. original 2.4mm -> 2.7x wider!)
+BOWTIE_HEAD_W      = 12.5; // Flared dovetail end width
+BOWTIE_FILLET_R    = 1.8;  // Corner & neck fillet radius to eliminate stress risers
+
+// ============================================================================
+// 7. REAR MODULAR ACCESSORY DOCK (Y >= +3.5mm, CLEARS CARRIAGE AT Y <= 0)
+// ============================================================================
+REAR_DOCK_GAP      = 3.5;  // Clearance behind Y=0 carriage sweep plane
+REAR_DOCK_DEPTH    = 8.0;  // Rail depth from Y=+3.5 to Y=+11.5
+REAR_DOCK_TOP_Z    = 8.0;  // Matches backRail top Z=+8.0
+REAR_DOCK_BOT_Z    = -(BACK_COVER_RECESS - 0.15); // Coplanar with backCover underside (-3.80mm) -> 100% flat print!
+REAR_DOCK_BEVEL    = 3.5;  // 45-degree dual opposing dovetail bevel (zero supports!)
+
+// ============================================================================
+// 8. CARRIAGE & RAIL DIMENSIONS
+// ============================================================================
+camHeight       = BUTT_HEIGHT; // 15mm
+camPlateHeight  = 4;           // Legacy MkII reference (MkIII uses reinforced chassis)
+CAM_PLATE_WIDTH = 91 * 2;      // 182mm
+CAM_PLATE_DEPTH = NEEDLE_BED_DEPTH - COMB + 6; // 121mm
 
 railDepth = 8;
-railHeight = 8; // ???
+railHeight = 8;
 xOffset = 16.5;
-//vCamScrews = [[34-xOffset, -90.25, 0],[58-xOffset, -74.25, 0],[86-xOffset,-90.25, 0]];
 
-echo(needleSlotHeight);
+// ============================================================================
+// 9. DIGITEN 5-DIGIT MAGNETIC ROW COUNTER DIMENSIONS (FROM USER PHOTO)
+// ============================================================================
+COUNTER_BEZEL_W    = 64.0; // Outer bezel width
+COUNTER_BEZEL_H    = 38.0; // Outer bezel height
+COUNTER_CUTOUT_W   = 61.0; // Snap-in panel cutout width (add +0.4mm print clearance)
+COUNTER_CUTOUT_H   = 36.0; // Snap-in panel cutout height (add +0.4mm print clearance)
+COUNTER_BODY_D     = 38.0; // Total front-to-back depth
+COUNTER_SENSOR_D   = 12.0; // M12 proximity switch cylinder OD
+COUNTER_SENSOR_L   = 57.0; // Proximity switch length
+COUNTER_MAGNET_D   = 12.0; // Included neodymium magnet OD
+COUNTER_MAGNET_H   = 3.5;  // Magnet pocket depth
 
-
-
+// ============================================================================
+// 10. TABLE CLAMP PARAMETERS (M8 METRIC, SIDE-PRINTED SUPPORT-FREE)
+// ============================================================================
+clampWidth     = 46.0;
+clampDepth     = 90.0; // Rearward extent under carriage rest
+clampThickness = 8.0;  // Thickened from 6mm to 8mm for PLA rigidity
+clampHollow    = 65.0; // Max table thickness (adjust up to 85mm for thick desks)
