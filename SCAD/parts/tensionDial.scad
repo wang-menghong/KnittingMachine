@@ -39,8 +39,8 @@ module mk3TensionYoke(shift = STITCH_STROKE) {
     barY   = YOKE_BAR_Y_TIGHT + dy; // -38.0mm (Tight) .. -43.5mm (Loose)
     pinH   = 4.4;                   // Drive pin rises Z = 28.75 .. 33.15 into Dial spiral!
 
-    // Crossbar Y-span: rear = barY + 5.0, front = barY - 11.0 (total width = 16.0mm!)
-    barRearY  = barY + 5.0;
+    // Crossbar Y-span: rear = barY + 6.2, front = barY - 11.0 (total width = 17.2mm -> >=1.8mm wall between rod groove & M3 bore!)
+    barRearY  = barY + 6.2;
     barFrontY = barY - 11.0;
 
     difference() {
@@ -49,9 +49,9 @@ module mk3TensionYoke(shift = STITCH_STROKE) {
             translate([0, 0, yokeZ0])
             chamferExtrude(h = yokeH, cBot = elephantChamfer, cTop = 0.5) {
                 union() {
-                    // (a) Widened 16mm horizontal crossbar spanning X in [32, 150]
+                    // (a) Widened 17.2mm horizontal crossbar spanning X in [32, 150]
                     translate([MK3_CX, (barRearY + barFrontY) / 2])
-                    roundedRect2D(STITCH_BOSS_R1[0] - STITCH_BOSS_L1[0] + 14.0, 16.0, r = 3.5);
+                    roundedRect2D(STITCH_BOSS_R1[0] - STITCH_BOSS_L1[0] + 14.0, barRearY - barFrontY, r = 3.5);
 
                     // (b) Thickened 14mm Right Arm + 45-deg structural corner gusset!
                     hull() {
@@ -105,10 +105,10 @@ module mk3TensionYoke(shift = STITCH_STROKE) {
 
         // Optional hidden rear snap-in steel stiffening rod groove (Ø3.2mm x 102mm along rear face)
         // Drop in a standard M3x100 threaded rod or 3mm stainless steel rod for zero-creep heavy wool knitting!
-        translate([MK3_CX, barRearY - 1.6, yokeZ0 + yokeH / 2]) {
+        translate([MK3_CX, barRearY - 1.5, yokeZ0 + yokeH / 2]) {
             rotate([0, 90, 0])
-            cylinder(h = 102.0, d = 3.25, center = true, $fn = 20);
-            // Rear 2.7mm snap-in mouth (0.55mm retention lip snaps 3mm rod firmly in place!)
+            cylinder(h = 102.0, d = 3.2, center = true, $fn = 20);
+            // Rear 2.7mm snap-in mouth (0.5mm retention lip snaps 3mm rod firmly in place!)
             translate([0, 1.4, 0])
             cube([102.0, 2.4, 2.65], center = true);
         }
@@ -119,7 +119,7 @@ module mk3TensionYoke(shift = STITCH_STROKE) {
 // 2. CENTRAL ARCHIMEDEAN-SPIRAL TENSION DIAL (1 .. 10 SCALE + CLICK DETENTS)
 // ============================================================================
 // Seated at (DIAL_CX=91, DIAL_CY=-24):
-//   - Integral center bearing hub (Ø14.5mm, Z=23.0..28.95) clears 5.5mm Yoke by 1.75mm radially
+//   - Integral center bearing hub (Ø13.4mm, Z=23.0..28.95) clears 5.5mm Yoke by 1.10mm radially
 //   - Main knurled wheel (Ø48mm, Z=28.95..39.15) clears Yoke top (28.75mm) by 0.20mm
 //   - Underside Archimedean spiral slot (Z=28.95..33.75): r(t) = 14.0 + 5.5*t over 216 deg
 module mk3TensionDial(dialNum = 5) {
@@ -133,9 +133,9 @@ module mk3TensionDial(dialNum = 5) {
     rotate([0, 0, angRot])
     difference() {
         union() {
-            // (a) Central bearing hub sitting directly on flat chassis Z=23.0 (1.75mm clear of Yoke!)
+            // (a) Central bearing hub sitting directly on flat chassis Z=23.0 (1.10mm clear of Yoke!)
             translate([0, 0, hubZ0])
-            cylinder(h = wheelZ0 - hubZ0 + 0.5, d = 14.5, $fn = 40);
+            cylinder(h = wheelZ0 - hubZ0 + 0.5, d = 13.4, $fn = 40);
 
             // Tactile detent bump on hub bottom at R=5.8mm engaging chassis 1..10 dimples!
             translate([0, -5.8, hubZ0])

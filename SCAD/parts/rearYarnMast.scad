@@ -39,9 +39,9 @@ module rearYarnMastBase() {
 
     difference() {
         union() {
-            // (a) Broad tabletop-resting anchor block (Z = -20.0 .. +4.0mm)
+            // (a) Broad tabletop-resting anchor block (Z = -20.0 .. +8.0mm -> solid 4.0mm bridge over dovetail!)
             translate([0, baseCY, -NEEDLE_BED_HEIGHT])
-            chamferBox(w = baseW, d = baseY1 - baseY0, h = NEEDLE_BED_HEIGHT + 4.0, r = 3.0, cBot = elephantChamfer, cTop = 1.0);
+            chamferBox(w = baseW, d = baseY1 - baseY0, h = NEEDLE_BED_HEIGHT + 8.0, r = 3.0, cBot = elephantChamfer, cTop = 1.0);
 
             // (b) Reinforced vertical mast socket boss (Z = -20.0 .. +34.0mm, 54mm rod engagement!)
             translate([0, MAST_CENTER_Y, -NEEDLE_BED_HEIGHT])
@@ -98,7 +98,7 @@ module rearYarnMastBase() {
 // ============================================================================
 // Prints FLAT ON ITS BOTTOM FACE (Z_local = 0) with ZERO supports!
 module rearYarnMastHead() {
-    headW = 76.0; // Wide symmetric dual-color wings (Color A Left, Color B Right!)
+    headW = 84.0; // v4.1: widened 76 -> 84mm so Take-Up Arm sockets (±34.5) clear wire wear pins (±28.0) by 3.5mm!
     headD = 26.0;
     headH = 22.0;
 
@@ -107,12 +107,12 @@ module rearYarnMastHead() {
             // (a) Central rod clamp hub (Ø19mm x 22mm tall)
             cylinder(h = headH, d = 19.0, $fn = 36);
 
-            // (b) Symmetric Dual-Color Wing Bar (X in [-38, +38], Y in [-8, +8], Z in [0, 14])
+            // (b) Symmetric Dual-Color Wing Bar (X in [-42, +42], Y in [-8, +8], Z in [0, 14])
             translate([0, 0, 0])
             chamferBox(w = headW, d = 16.0, h = 14.0, r = 3.5, cBot = elephantChamfer, cTop = 0.8);
 
-            // (c) Twin raised Take-Up Arm Sockets at X = ±28mm (angled 25° forward-up!)
-            for (sx = [-28.0, 28.0]) {
+            // (c) Twin raised Take-Up Arm Sockets at X = ±34.5mm (well clear of wear-pin bores at ±28.0!)
+            for (sx = [-34.5, 34.5]) {
                 translate([sx, -5.0, 10.0])
                 chamferBox(w = 12.0, d = 12.0, h = 14.0, r = 2.0, cBot = 0, cTop = 0.6);
             }
@@ -143,14 +143,14 @@ module rearYarnMastHead() {
 
             // Vertical Ø1.5mm stainless wire / paperclip wear-guide pin holes flanking tension discs!
             // Yarn slides against smooth steel wire (ZERO yarn grooving in PLA!)
-            for (dx = [-7.5, 7.5]) {
+            for (dx = [-6.0, 6.0]) {
                 translate([sx + dx, -4.5, -1])
                 cylinder(h = 16.0, d = 1.55, $fn = 14);
             }
         }
 
         // 3. Twin Take-Up Arm Sockets (accepts BOTH 1.2mm K&S music wire AND 3D-printed PLA arm!)
-        for (sx = [-28.0, 28.0]) {
+        for (sx = [-34.5, 34.5]) {
             // Vertical 1.5mm hole for K&S 0.047" music wire
             translate([sx, -5.0, 6.0])
             cylinder(h = 20.0, d = 1.55, $fn = 14);

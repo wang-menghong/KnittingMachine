@@ -14,45 +14,55 @@ use <../modules/hardware.scad>;
 partMode = "both"; // "both" | "pad" | "knob"
 
 module clampSwivelPad() {
-    $fn = 50;
+    $fn = 48;
     boltD = M8_DIAM + 0.25; // snug slip fit onto M8 bolt tip (8.25mm)
-    ballD = boltD + 4.0;    // 12.25mm ball
+    ballD = 13.6;           // stout Ø13.6mm swivel ball
     padD  = 34.0;           // wide non-marring pressure face
-    padH  = 11.5;
+    cupH  = 12.2;           // solid socket cup with 4 compliant snap-in petals!
 
-    // Orient flat on pad base at Z = 0 so it prints cleanly with ZERO supports!
-    // Outer socket cup
+    // Piece 1 (Left, X = -20): Non-marring Swivel Cup with 4 compliant snap petals (Z0 = 0.00!)
+    translate([-20, 0, 0])
     difference() {
-        union() {
-            // Flat base ring with elephant-foot chamfer
-            hull() {
-                cylinder(h = 0.01, d = padD - 1.2);
-                translate([0, 0, 0.8])
-                cylinder(h = 2.2, d = padD);
-                translate([0, 0, padH])
-                cylinder(h = 0.01, d = ballD + 6.5);
-            }
+        hull() {
+            cylinder(h = 0.4, d = padD - 1.2);
+            translate([0, 0, 0.8])
+            cylinder(h = 2.6, d = padD);
+            translate([0, 0, cupH - 0.5])
+            cylinder(h = 0.5, d = ballD + 7.6); // Ø21.2mm top rim -> 3.5mm solid petal wall!
         }
-        // Captive spherical socket cavity
-        translate([0, 0, padH - ballD / 2 + 2.2])
-        sphere(d = ballD + tolSlide * 2.5);
+        // Spherical ball cavity centered at Z = 8.4 (3.0mm solid floor below ball!)
+        translate([0, 0, 8.4])
+        sphere(d = ballD + tolSlide * 1.4);
 
-        // Top opening cone so the ball tilts ±15 deg freely
-        translate([0, 0, padH - 3.5])
-        cylinder(h = 5.0, d1 = ballD - 1.5, d2 = ballD + 4.0);
+        // Top entry taper slightly narrower than ballD (12.6mm) so petals snap & retain ball!
+        translate([0, 0, 10.6])
+        cylinder(h = 3.0, d1 = ballD - 1.0, d2 = ballD + 1.2);
+
+        // 4 orthogonal flex relief slots (2.2mm wide, Z = 5.5 .. 13.0) so cup snaps onto ball cleanly!
+        for (a = [0, 90]) {
+            rotate([0, 0, a])
+            translate([0, 0, 9.5])
+            cube([ballD + 12, 2.2, 8.0], center = true);
+        }
     }
 
-    // Captive inner ball (print-in-place inside socket!)
-    translate([0, 0, padH - ballD / 2 + 2.2])
+    // Piece 2 (Right, X = +14): Reinforced M8 Bolt-Tip Ball Post printed UPSIDE-DOWN flat on Z0 = 0.00!
+    // Neck OD = boltD + 4.4 = 12.65mm -> 2.20mm solid PLA wall around M8 bolt tip!
+    translate([14, 0, 0])
     difference() {
         union() {
+            // Flat-bottomed M8 receiver sleeve (Z = 0 .. 11.5)
+            cylinder(h = 11.5, d = boltD + 4.4);
+            // Smooth Ø13.6mm swivel ball at top (Z_ctr = 14.5 -> 0° overhang above Z=11.5!)
+            translate([0, 0, 14.5])
             sphere(d = ballD);
-            // Neck extending upward to receive M8 bolt tip cleanly
-            cylinder(h = ballD / 2 + 4.5, d = boltD + 3.2);
+            // Gentle 45° fillet collar blending sleeve into ball
+            translate([0, 0, 8.5])
+            cylinder(h = 3.5, d1 = boltD + 4.4, d2 = ballD - 0.4);
         }
-        // M8 bolt tip bore (starts 2.5mm above ball bottom for solid bearing floor)
-        translate([0, 0, -ballD / 2 + 2.8])
-        cylinder(h = ballD + 6, d = boltD);
+        // M8 bolt tip bore entering from Z = 0 bottom (stops 3.0mm below ball center -> solid bearing cap!)
+        translate([0, 0, -0.5])
+        cylinder(h = 12.5, d = boltD);
     }
 }
 

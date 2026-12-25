@@ -91,8 +91,8 @@ module mk3TestChassisCoupon() {
         translate([TEST_TUCK_XY[0], TEST_TUCK_XY[1], MK3_DECK_Z0 - 1])
         linear_extrude(MK3_DECK_H + 2)
         intersection() {
-            circle(d = 6.8 + 2 * tolSlide, $fn = 28);
-            square([8.0, 5.2 + 2 * tolSlide], center = true);
+            circle(d = 9.2 + 2 * tolSlide, $fn = 32);
+            square([10.5, 7.6 + 2 * tolSlide], center = true);
         }
 
         // --- Embedded Test Feature C: Spiral Steel Wire Anti-Rotation Horseshoe Groove (+Y toward Dial) at [126.0, -115.0] ---
@@ -200,7 +200,24 @@ module mk3TestMiniYoke(shift = STITCH_STROKE) {
 }
 
 // ============================================================================
-// 4. PRINT-READY & ASSEMBLED EXPORT ROUTING (100% ZERO SUPPORTS!)
+// 3B. RIGHT-END TEST SLICES OF REAR GUARD & FRONT GUARD (MATCHES 68mm COUPON!)
+// ============================================================================
+module mk3TestRearGuardSlice() {
+    intersection() {
+        mk3RearGuardCam();
+        translate([TEST_X0, -70, 0]) cube([75, 40, 25]);
+    }
+}
+
+module mk3TestFrontGuardSlice() {
+    intersection() {
+        mk3FrontGuardCam();
+        translate([TEST_X0, -110, 0]) cube([50, 30, 25]);
+    }
+}
+
+// ============================================================================
+// 4. PRINT-READY & ASSEMBLED EXPORT ROUTING (ALL 14 PARTS ON ONE PLATE, Z0=0!)
 // ============================================================================
 if (partMode == "chassis_coupon") {
     // Print UPSIDE-DOWN (Z_world = 23.0 flat on build plate -> 0° dovetail & retract pocket!)
@@ -217,22 +234,87 @@ if (partMode == "chassis_coupon") {
     translate([-142.0, 58.0, -(MK3_DECK_Z1 + 0.25)])
     mk3TestMiniYoke(STITCH_STROKE);
 } else if (partMode == "all_print") {
-    // Single compact build plate (~125 x 135mm, ~36g PLA total, ZERO supports!)
-    translate([-24, 0, MK3_DECK_Z1])
+    // COMPLETE 14-PART ALL-IN-ONE BUILD PLATE (~176 x 170mm, ~55g PLA, ZERO SUPPORTS!)
+    // Includes 5 compact test coupons + ALL 9 real reusable production cams/levers/dial/feeder!
+
+    // 1. Test Chassis Coupon (68mm right-end slice) -> X=[-85..-17], Y=[-58..74]
+    translate([-51, 8, MK3_DECK_Z1])
     rotate([180, 0, 0])
     translate([-(TEST_X0 + TEST_X1) / 2, CAM_PLATE_DEPTH / 2, 0])
     mk3TestChassisCoupon();
 
-    translate([36, 20, -FAIRING_APRON_Z0])
+    // 2. Fairing + Feeder Test Coupon -> X=[-11..21], Y=[18..61]
+    translate([5, 34, -FAIRING_APRON_Z0])
     translate([-FAIRING_DOVE_XS[1], 142.0, 0])
     mk3TestFairingFeederCoupon();
 
-    translate([36, -38, -(MK3_DECK_Z1 + 0.25)])
+    // 3. Mini Test Yoke -> X=[-10..17], Y=[-54..-1]
+    translate([4, -27, -(MK3_DECK_Z1 + 0.25)])
     translate([-142.0, 58.0, 0])
     mk3TestMiniYoke(STITCH_STROKE);
+
+    // 4. Right Rear Guard Test Slice (bolted @ [170,-50.25] + dowel @ [130,-48.5]) -> X=[-85..-22], Y=[-78..-64]
+    translate([-54, -71, -MK3_CAM_Z0])
+    translate([-145.0, 50.0, 0])
+    mk3TestRearGuardSlice();
+
+    // 5. Right Front Guard Test Slice (upside-down, bolted @ [140,-97.4]) -> X=[-14..26], Y=[-78..-61]
+    translate([6, -70, MK3_CAM_Z1 + 5.4])
+    rotate([180, 0, 0])
+    translate([-134.0, 94.0, 0])
+    mk3TestFrontGuardSlice();
+
+    // 6. REAL Production Right Stitch Cam -> X=[27..76], Y=[36..64]
+    translate([52, 50, -MK3_CAM_Z0])
+    translate([-142.0, 74.0, 0])
+    mk3StitchCam("right", STITCH_STROKE);
+
+    // 7. REAL Production Tension Dial (1-10) -> X=[31..80], Y=[-18..31]
+    translate([56, 6, MK3_DECK_Z1 + 5.95 + 10.2])
+    rotate([180, 0, 0])
+    translate([-DIAL_CX, -DIAL_CY, 0])
+    mk3TensionDial(1);
+
+    // 8. REAL Production TUCK Raising Lower Tip -> X=[30..52], Y=[-38..-24]
+    translate([41, -31, -MK3_CAM_Z0])
+    translate([-MK3_CX, 82.0, 0])
+    mk3RaisingLowerTip(0);
+
+    // 9. REAL Production TUCK Lift-Cam Lever ("T") -> X=[57..86], Y=[-41..-23]
+    translate([67, -32, 0])
+    mk3LiftCamLever("T", 1, 0);
+
+    // 10. REAL Production Lift Cap -> X=[30..48], Y=[-54..-43]
+    translate([39, -49, 0])
+    mk3LiftCap();
+
+    // 11. REAL Production Right Hold Flipper -> X=[56..77], Y=[-53..-44]
+    translate([62, -49, -MK3_CAM_Z0])
+    translate([-HOLD_PIVOT_R[0], -HOLD_PIVOT_R[1], 0])
+    mk3HoldFlipper("right", 0);
+
+    // 12. REAL Production Right Hold Thumb Lever -> X=[56..82], Y=[-68..-57]
+    translate([64, -63, 5.6])
+    rotate([180, 0, 0])
+    translate([-HOLD_PIVOT_R[0], -HOLD_PIVOT_R[1], -(MK3_DECK_Z1 + 0.2)])
+    mk3HoldLever("right", 0);
+
+    // 13. REAL Production Magnet Shuttle (FIXED 1-piece!) -> X=[31..50], Y=[-77..-57]
+    translate([40, -68, 0])
+    rotate([-90, 0, 0])
+    translate([-MAGNET_DOCK_X, 0, -15.0])
+    mk3MagnetShuttle();
+
+    // 14. REAL Production v2.5 Toroidal Yarn Feeder Insert -> X=[-4..17], Y=[67..92] (cleanly above FairingCoupon!)
+    translate([6, 80, 10.5])
+    rotate([180, 0, 0])
+    translate([-MK3_CX, -YARN_DEPOSIT_Y, 0])
+    mk3YarnFeederInsert();
 } else if (partMode == "assembled") {
     // Showcase assembled test rig with REAL production small moving parts plugged in!
     color("#334155") mk3TestChassisCoupon();
+    color("#64748b") mk3TestRearGuardSlice();
+    color("#475569") mk3TestFrontGuardSlice();
     color("#ef4444") mk3MagnetShuttle();
     color("#f97316") mk3StitchCam("right", dialToShift(5));
     color("#14b8a6") mk3TestMiniYoke(dialToShift(5));

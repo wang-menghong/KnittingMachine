@@ -235,6 +235,9 @@ module flexPusherSpine(n = 8) {
 // ============================================================================
 // 3. ZERO-HARDWARE SNAP-IN D/E DEPTH STOP BAR (INTEGRAL 45° CONICAL TRUNNIONS!)
 // ============================================================================
+// v3.3: Preserves a solid 8.0mm center R5.05mm cam hub (X = cx ± 4.0) carrying
+//       BOTH 90° V-detents (0° D-Stop & -125° E-Hold) cleanly with >= 2.4mm walls,
+//       flanked by twin rear flex-relief notches so the outer arms pinch inward to snap!
 module flexPusherDepthStop(n = 8, engaged = true) {
     workW = n * FP_PITCH;
     cx    = workW / 2;
@@ -244,19 +247,32 @@ module flexPusherDepthStop(n = 8, engaged = true) {
     rotate([engaged ? 0 : 125, 0, 0])
     union() {
         difference() {
-            // Hinge barrel + downward rail-stop paddle
-            translate([cx, -4.5, -10.0])
-            chamferBox(w = barW, d = 13.0, h = 13.5, r = 1.8, cBot = 0.5, cTop = 0.5);
+            union() {
+                // (a) Main rail-stop paddle + outer flexing hinge arms (Y_local in [-6.4, +2.6] -> Y_world >= 29.6, +0.85mm clear of Spine!)
+                translate([cx, -1.9, -10.0])
+                chamferBox(w = barW, d = 9.0, h = 14.8, r = 1.6, cBot = 0.5, cTop = 0.5);
 
-            // Center U-yoke relief (lets left/right arms pinch inward 1.2mm to snap into Spine!)
-            translate([cx, -1.0, -5.0])
-            cube([barW - 12.0, 12.0, 12.0], center = true);
+                // (b) Solid 8.0mm center cylindrical cam hub (R = 5.05mm) engaging Spine's leaf-spring clicker!
+                translate([cx, 0, 0])
+                rotate([0, 90, 0])
+                cylinder(h = 8.0, r = 5.05, center = true, $fn = 36);
+            }
 
-            // Twin 90° V-detents on center cam hub (0° D-Stop & -125° E-Hold)
+            // Twin flanking flex relief notches (left & right of 8.0mm center cam hub -> >=2.6mm solid wall!)
+            // Leaves solid front rail-stop beam (Y_local in [-6.4, -3.4], 3.0mm thick) + flexing side arms (5.5mm wide)!
+            slotW = (barW - 11.0 - 8.4) / 2;
+            if (slotW > 1.5) {
+                for (s = [-1, 1]) {
+                    translate([cx + s * (4.2 + slotW / 2), 0.1, -2.5])
+                    cube([slotW, 7.0, 18.0], center = true);
+                }
+            }
+
+            // Twin 90° V-detents cutting cleanly across full 8.0mm width of solid center cam hub (ZERO slivers!)
             translate([cx, 0, 0])
             rotate([0, 90, 0])
             rotate([0, 0, 90])
-            linear_extrude(5.0, center = true) {
+            linear_extrude(8.4, center = true) {
                 translate([0, -5.05]) polygon([[-1.2, -0.5], [1.2, -0.5], [0, 1.0]]);
                 rotate([0, 0, -125])
                 translate([0, -5.05]) polygon([[-1.2, -0.5], [1.2, -0.5], [0, 1.0]]);
@@ -264,7 +280,6 @@ module flexPusherDepthStop(n = 8, engaged = true) {
         }
 
         // Twin Integral 45°-Conical Snap Trunnions (protrude 1.55mm outward -> ZERO supports!)
-        // Pinch the two U-yoke arms slightly and click straight into Spine rear ear sockets!
         translate([cx - barW / 2 + 0.1, 0, 0])
         rotate([0, -90, 0])
         cylinder(h = 1.65, d1 = 3.5, d2 = 1.8, $fn = 20);

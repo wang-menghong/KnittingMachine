@@ -117,9 +117,10 @@ PR_SPRING_PIN_Z  = PR_CPL_Z0 + 2.4;  // 13.8 mm (inside Z=11.4..16.2 return laye
 PR_BAND_POST_X   = PR_TAIL_X;        // 14.0
 PR_BAND_POST_Y   = -53.5;            // Thickened Ø6.0mm + Ø9.0mm filleted anchor -> 14.5 -> 16.6 mm (+14% gentle!)
 
-// Grip Cover & E-Booster M3x16 Bolt Coordinates
-PR_GRIP_BOLTS   = [[10.0, -34.0], [122.0, -34.0], [10.0, -96.0], [122.0, -96.0]];
-PR_EBOOST_BOLTS = [[20.0, -91.5], [30.0, -84.0]];
+// Grip Cover & E-Booster M3x16 / M3x12 Bolt Coordinates (v3.9: >= 2.20mm walls everywhere!)
+PR_GRIP_BOLTS   = [[12.0, -39.5], [120.0, -39.5], [12.0, -98.5], [120.0, -98.5]];
+PR_EBOOST_BOLTS = [[28.5, -83.4], [28.5, -91.8]];
+PR_EBOOST_TOP_Z = 16.6; // Seats +1.6mm into Body underside alignment recess (Z=15.0..16.7)!
 
 // ============================================================================
 // 2. SHARED 2D PROFILES, RAIL CHANNEL & DFM SELF-SUPPORTING HOLE HELPERS
@@ -361,13 +362,13 @@ module patternRunnerBody() {
 
         // 2. Carve Swept Upper Coupler Arch, K1 Relief & Return Bay Recess (Z = 11.0 .. 16.6)
         prSweptUpperCouplerPocket(clear = 0.75);
-        // Captive Return Bay Channel at X = 14 (Y = -91 .. -50 -> 5.6 mm guiding sidewalls around pen spring!)
-        translate([PR_TAIL_X, -70.5, PR_CPL_Z0 - 0.2])
-        chamferBox(w = 13.0, d = 42.0, h = PR_CEIL_Z - PR_CPL_Z0 + 0.3, r = 2.5, cBot = 0, cTop = 0);
+        // Captive Return Bay Channel at X = 14 (Y = -93.8 .. -49.5 -> clears Spring Stop -93.3 & >=2.8mm to Grip Bolt!)
+        translate([PR_TAIL_X, -71.65, PR_CPL_Z0 - 0.2])
+        chamferBox(w = 13.0, d = 44.3, h = PR_CEIL_Z - PR_CPL_Z0 + 0.3, r = 2.5, cBot = 0, cTop = 0);
 
-        // 3. Top-Deck 3-Second Access Window over Return Bay (X=14, Y=-91..-49.5)
-        translate([PR_TAIL_X, -70.5, PR_CEIL_Z - 0.5])
-        chamferBox(w = 12.0, d = 41.0, h = PR_DECK_Z1 - PR_CEIL_Z + 1.5, r = 2.5, cBot = 0, cTop = 0);
+        // 3. Top-Deck 3-Second Access Window over Return Bay (X=14, Y=-93.8..-49.5)
+        translate([PR_TAIL_X, -71.65, PR_CEIL_Z - 0.5])
+        chamferBox(w = 12.0, d = 44.3, h = PR_DECK_Z1 - PR_CEIL_Z + 1.5, r = 2.5, cBot = 0, cTop = 0);
 
         // 4. TWO Underside M3x16 Pivot Bores + 45° Self-Supporting Top-Deck DIN 934 Hex Traps (P1 & P2!)
         for (pv = [PR_P1, PR_P2]) {
@@ -382,18 +383,23 @@ module patternRunnerBody() {
 
         // 5. 4x M3x16 Mounting Bores + Open-Top Underside Hex Nuts for Top Palm Grip Cover
         for (p = PR_GRIP_BOLTS) {
-            translate([p[0], p[1], PR_DECK_Z0 - 1])
-            cylinder(h = PR_DECK_Z1 - PR_DECK_Z0 + 2, d = M3_CLEAR, $fn = 24);
-            translate([p[0], p[1], PR_DECK_Z0 - 0.1])
+            translate([p[0], p[1], PR_DECK_Z0])
+            cylinder(h = PR_DECK_Z1 - PR_DECK_Z0 + 1, d = M3_CLEAR, $fn = 24);
+            translate([p[0], p[1], PR_DECK_Z0 - 0.05])
             m3RetentionPocket(style = nutStyle, depth = M3_NUT_H + 0.6, rot = 0);
         }
 
-        // 6. 2x M3 Mounting Bores + 45° Self-Supporting Counterbores for Optional D -> E Hold Booster
+        // 6. Optional D -> E Hold Booster Underside Self-Aligning Flange Pocket (Z = 15.0 .. 16.7, leaves 5.3mm roof!)
+        //    + 2x M3x12 Mounting Bores & 45° Self-Supporting Flush Counterbores (leaves 2.2mm solid deck under head!)
+        translate([0, 0, PR_DECK_Z0 - 0.1])
+        linear_extrude((PR_EBOOST_TOP_Z - PR_DECK_Z0) + 0.25)
+        offset(delta = tolSlide)
+        prEBoosterFlange2D();
         for (p = PR_EBOOST_BOLTS) {
             translate([p[0], p[1], PR_DECK_Z0 - 1])
             cylinder(h = PR_DECK_Z1 - PR_DECK_Z0 + 2, d = M3_CLEAR, $fn = 24);
             translate([p[0], p[1], 0])
-            prSelfSupportingCounterbore(M3_HEAD_DIAM + 0.3, M3_CLEAR, PR_DECK_Z1 - M3_HEAD_H - 0.2, PR_DECK_Z1 + 0.6, taperDir = -1);
+            prSelfSupportingCounterbore(M3_HEAD_DIAM + 0.3, M3_CLEAR, PR_DECK_Z1 - M3_HEAD_H - 0.1, PR_DECK_Z1 + 0.6, taperDir = -1);
         }
     }
 }
@@ -521,11 +527,11 @@ module patternCamBar(repeatN = 8, triggered = false) {
         translate([PR_K1[0], PR_K1[1], 0])
         prSelfSupportingCounterbore(M3_HEAD_DIAM, M3_CLEAR + 0.15, PR_LEV_Z0 - 0.1, PR_LEV_Z0 + M3_HEAD_H + 0.6, taperDir = 1);
 
-        // (e) Crisp Embossed Repeat Label ("4N" / "6N" / "8N") on underside for instant ID!
-        translate([PR_P1[0] + 15.0, PR_P1[1] - 1.0, PR_LEV_Z0 - 0.1])
+        // (e) Crisp Embossed Repeat Label ("4N" / "6N" / "8N") centered cleanly on underside beam!
+        translate([PR_P1[0] + 14.5, PR_P1[1] - 1.6, PR_LEV_Z0 - 0.1])
         mirror([1, 0, 0])
         linear_extrude(0.85)
-        text(str(repeatN, "N"), size = 4.5, halign = "center", valign = "center",
+        text(str(repeatN, "N"), size = 3.2, halign = "center", valign = "center",
              font = "Liberation Sans:style=Bold");
     }
 }
@@ -578,7 +584,7 @@ module prPreviewRubberBand(repeatN = 8, triggered = false) {
 // ============================================================================
 // 7. 45° LOFTED ZERO-SUPPORT PALM GRIP COVER — THREE EDITIONS: "spring" | "band" | "dual"
 // ============================================================================
-// Prints UPSIDE-DOWN (Z = 38.0 flat on bed): 108x56mm flat base sloping OUT at 45° to 128x76mm -> 0° SUPPORTS!
+// Prints UPSIDE-DOWN (Z = 38.0 flat on bed): 116x64mm flat base sloping OUT at 38.7° to 128x80mm -> 0° SUPPORTS!
 module patternRunnerGripCover(mode = "band") {
     useSpring = (mode == "spring" || mode == "dual");
     useBand   = (mode == "band"   || mode == "dual");
@@ -589,16 +595,16 @@ module patternRunnerGripCover(mode = "band") {
 
     difference() {
         union() {
-            // (a) Lower Perimeter Mounting Flange (Z = 22.0 .. 28.0, 128 x 76mm)
+            // (a) Lower Perimeter Mounting Flange (Z = 22.0 .. 28.0, 128 x 80mm -> >=2.4mm wall around all 4 bolts!)
             translate([coverCX, PR_CY, baseZ])
-            chamferBox(w = coverW, d = 76.0, h = 6.0, r = 4.0, cBot = 0.4, cTop = 0);
+            chamferBox(w = coverW, d = 80.0, h = 6.0, r = 4.0, cBot = 0.4, cTop = 0);
 
-            // (b) Smooth 38.7° Self-Supporting Lofted Palm Dome (Z = 28.0 .. 38.0: 128x76 -> 112x60mm -> <43° even at corners!)
+            // (b) Smooth Self-Supporting Lofted Palm Dome (Z = 28.0 .. 38.0: 128x80 -> 116x70mm -> >=2.6mm on all 4 bolts!)
             hull() {
                 translate([coverCX, PR_CY, baseZ + 5.8])
-                chamferBox(w = coverW, d = 76.0, h = 0.4, r = 4.0, cBot = 0, cTop = 0);
+                chamferBox(w = coverW, d = 80.0, h = 0.4, r = 4.0, cBot = 0, cTop = 0);
                 translate([coverCX, PR_CY, baseZ + coverH - 0.4])
-                chamferBox(w = 112.0, d = 60.0, h = 0.4, r = 4.5, cBot = 0, cTop = 0);
+                chamferBox(w = 116.0, d = 70.0, h = 0.4, r = 4.5, cBot = 0, cTop = 0);
             }
         }
 
@@ -610,16 +616,16 @@ module patternRunnerGripCover(mode = "band") {
             prSelfSupportingCounterbore(M3_HEAD_DIAM + 0.5, M3_CLEAR, baseZ + 3.2, baseZ + coverH + 1.0, taperDir = -1);
         }
 
-        // (d) Top 3-Second Quick-Swap Window over Return Tail (leaves 2.5mm solid bridge to Ø9.0mm filleted Anchor Post!)
+        // (d) Top 3-Second Quick-Swap Window over Return Tail (X=16.5, w=9.0 -> left edge X=12.0 >= 3.0mm from dome rim X=9.0!)
         if (useBand) {
-            translate([PR_TAIL_X, -66.0, baseZ - 1.0])
-            chamferBox(w = 13.0, d = 14.0, h = coverH + 2.0, r = 3.0, cBot = 0, cTop = 0);
+            translate([PR_TAIL_X + 2.5, -66.0, baseZ - 1.0])
+            chamferBox(w = 9.0, d = 13.0, h = coverH + 2.0, r = 2.5, cBot = 0, cTop = 0);
         }
 
         // (e) Embossed Direction Arrow + Edition Title on Handle Top (Z = 38.0)
-        lbl = (mode == "spring") ? "PatternRunner v3.7 (SPRING) ->"
-            : ((mode == "band")  ? "PatternRunner v3.7 (BAND) ->"
-                                 : "PatternRunner v3.7 (DUAL) ->");
+        lbl = (mode == "spring") ? "PatternRunner v3.9 (SPRING) ->"
+            : ((mode == "band")  ? "PatternRunner v3.9 (BAND) ->"
+                                 : "PatternRunner v3.9 (DUAL) ->");
         translate([coverCX + 8.0, PR_CY + 14.0, baseZ + coverH - 0.65])
         linear_extrude(1.0)
         text(lbl, size = 3.6, halign = "center", font = "Liberation Sans:style=Bold");
@@ -661,28 +667,67 @@ module patternRunnerGripCover(mode = "band") {
 }
 
 // ============================================================================
-// 8. OPTIONAL D -> E HOLD-POSITION BOOSTER WEDGE (Unchanged, 100% compatible!)
+// 8. OPTIONAL D -> E HOLD-POSITION BOOSTER WEDGE (v3.9 HEAVY-DUTY 2-TIER FLANGE!)
 // ============================================================================
-module patternRunnerEBooster() {
-    difference() {
-        translate([0, 0, PR_CAM_Z0])
-        linear_extrude(PR_DECK_Z0 - PR_CAM_Z0)
-        polygon([
-            [38.0, -79.5],
-            [18.0, -96.5],
-            [12.0, -96.5],
-            [12.0, -87.0],
-            [34.0, -79.5]
-        ]);
+// v3.9 Complete Wall-Hardening Redesign:
+//   - Preserves EXACT active D->E ramp [38.0,-79.5] -> [18.0,-96.5] -> [12.0,-96.5] at Z=2.2..11.4
+//     (100% clear of Spring Stop Block at Z>=11.8 and needle butts at Z<=9.5!).
+//   - Adds a heavy-duty 5.6mm Upper T-Flange (Z = 11.0 .. 16.6, 14.0 x 18.8mm, strictly ABOVE needles!)
+//     that seats +1.6mm into Body's underside alignment pocket (zero bolt shear!).
+//   - Bolt 1 [28.5, -83.4]: rear side-entry hex nut slot (2.20mm roof above nut, 9.4mm wedge below, 3.68mm X walls!).
+//   - Bolt 2 [28.5, -91.8]: open underside vertical hex nut trap (2.60mm roof above nut, 3.68mm X / 2.33mm Y walls!).
+//   - Prints UPSIDE-DOWN (Z = 16.6 flat on build plate -> 0.0° OVERHANG, ZERO SUPPORTS!).
+module prEBoosterFlange2D() {
+    polygon([
+        [21.5, -78.2],
+        [21.5, -94.0],
+        [12.0, -94.0],
+        [12.0, -97.0],
+        [35.5, -97.0],
+        [35.5, -81.6],
+        [38.0, -79.5],
+        [38.0, -78.2]
+    ]);
+}
 
-        for (p = PR_EBOOST_BOLTS) {
-            translate([p[0], p[1], PR_CAM_Z0 - 1])
-            cylinder(h = PR_DECK_Z0 - PR_CAM_Z0 + 2, d = M3_CLEAR, $fn = 24);
-            translate([p[0], p[1], PR_CAM_Z0 - 0.1])
-            m3RetentionPocket(style = nutStyle, depth = M3_NUT_H + 0.6, rot = 0);
-            translate([p[0], p[1], PR_CAM_Z0 + M3_NUT_H + 0.45])
-            cylinder(h = 1.6, d1 = 6.35, d2 = M3_CLEAR, $fn = 24);
+module patternRunnerEBooster() {
+    flangeZ0 = 11.0;
+    flangeZ1 = PR_EBOOST_TOP_Z; // 16.6mm (5.6mm thick!)
+    difference() {
+        union() {
+            // (a) Active D -> E Pushing Ramp Wedge (Z = 2.2 .. 11.2, simple CCW polygon, ZERO self-intersection!)
+            translate([0, 0, PR_CAM_Z0])
+            linear_extrude((flangeZ0 + 0.2) - PR_CAM_Z0)
+            polygon([
+                [21.5, -78.2],
+                [21.5, -90.5],
+                [12.0, -94.0],
+                [12.0, -96.5],
+                [18.0, -96.5],
+                [38.0, -79.5],
+                [38.0, -78.2]
+            ]);
+
+            // (b) Heavy-Duty Self-Aligning Upper T-Flange (Z = 11.0 .. 16.6 -> flat on bed when inverted!)
+            translate([0, 0, flangeZ0])
+            linear_extrude(flangeZ1 - flangeZ0)
+            prEBoosterFlange2D();
         }
+
+        // Bolt 1 (Rear @ [28.5, -83.4]): M3x12 bore + rear side-entry DIN 934 hex nut slot (2.20mm top roof!)
+        b1 = PR_EBOOST_BOLTS[0];
+        translate([b1[0], b1[1], flangeZ0 - 1.0])
+        cylinder(h = (flangeZ1 - flangeZ0) + 2.0, d = M3_CLEAR, $fn = 24);
+        translate([b1[0], b1[1], 13.0]) // Z = 11.6 .. 14.4 (2.20mm roof above, 9.4mm solid wedge below!)
+        rotate([0, 0, 90])
+        sideEntryNutSlot(af = M3_NUT_AF, h = M3_NUT_H + 0.1, slotLen = 7.0, rot = 30);
+
+        // Bolt 2 (Front @ [28.5, -91.8]): M3x12 bore + open underside vertical DIN 934 hex trap (2.60mm top roof!)
+        b2 = PR_EBOOST_BOLTS[1];
+        translate([b2[0], b2[1], flangeZ0 - 1.0])
+        cylinder(h = (flangeZ1 - flangeZ0) + 2.0, d = M3_CLEAR, $fn = 24);
+        translate([b2[0], b2[1], flangeZ0 - 0.1])
+        m3RetentionPocket(style = nutStyle, depth = M3_NUT_H + 0.4, rot = 0);
     }
 }
 
@@ -720,7 +765,9 @@ if (partMode == "body_print") {
     rotate([180, 0, 0])
     patternRunnerGripCover("dual");
 } else if (partMode == "e_booster_print") {
-    translate([-25.0, 88.0, -PR_CAM_Z0])
+    // Prints UPSIDE-DOWN (Z = 16.6 flat on build plate -> 0.0° overhang, ZERO supports!)
+    translate([-25.0, -87.6, PR_EBOOST_TOP_Z])
+    rotate([180, 0, 0])
     patternRunnerEBooster();
 } else {
     color("#334155") patternRunnerBody();

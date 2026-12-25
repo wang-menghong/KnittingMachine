@@ -32,15 +32,15 @@ module mk3StripperHalf(side = "left") {
 
     module leftBody() {
         union() {
-            // (a) Upper M3 Mounting Flange resting against Fairing underside (Z = 0.2 .. 5.0)
-            //     v2.7: deepened to 10.5mm (Y in [-184.0, -173.5]) -> >= 2.58mm wall around M3 nut & bolt at Y=-179.0!
-            translate([33.0, -178.75, 0.2])
-            chamferBox(w = 58.0, d = 10.5, h = 4.8, r = 2.0, cBot = 0.5, cTop = 0);
+            // (a) Upper M3 Mounting Flange resting against Fairing underside (Z = -0.8 .. 5.0, h = 5.8mm!)
+            //     v2.8: deepened downward +1.0mm (+2.35mm clear of hooks Z=-3.15!) -> >= 1.80mm solid wall above/below M3 hex nut!
+            translate([33.0, -178.75, -0.8])
+            chamferBox(w = 58.0, d = 10.5, h = 5.8, r = 2.0, cBot = 0.5, cTop = 0);
 
             // (b) Rigid curved vertical front lip descending smoothly from Z=5.0 to Z=-6.4
             hull() {
-                translate([33.0, -178.75, 0.2])
-                chamferBox(w = 58.0, d = 10.5, h = 2.0, r = 2.0, cBot = 0, cTop = 0);
+                translate([33.0, -178.75, -0.8])
+                chamferBox(w = 58.0, d = 10.5, h = 2.4, r = 2.0, cBot = 0, cTop = 0);
 
                 translate([34.5, -178.0, STRIPPER_SHOE_Z])
                 chamferBox(w = 61.0, d = 8.0, h = 3.8, r = 2.5, cBot = 0.8, cTop = 0.6);
@@ -74,8 +74,8 @@ module mk3StripperHalf(side = "left") {
         for (p = bolts) {
             translate([p[0], p[1], -2.0])
             cylinder(h = STRIPPER_TOP_Z + 3.0, d = M3_CLEAR, $fn = 24);
-            // Captive M3 hex nut trap at Z = 0.6 .. 3.4 (slide nut in from front edge!)
-            translate([p[0], p[1], 2.0])
+            // Captive M3 hex nut trap at Z = 0.4 .. 3.2 (1.80mm solid pulling roof above nut!)
+            translate([p[0], p[1], 1.8])
             rotate([0, 0, -90])
             sideEntryNutSlot(af = M3_NUT_AF, h = M3_NUT_H + 0.1, slotLen = 8.0, rot = 30);
         }

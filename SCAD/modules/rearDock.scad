@@ -244,17 +244,20 @@ module rearDockMountShoe(width = 54, tol = tolSlide) {
 
 // Female 45-degree dovetail receiver channel cut into the front face (Y = +24..+27.5)
 // of any Phase 4 accessory (prints upright on Z = -20.0 with ZERO supports!).
+// v4.1: Uses exact outward `offset(delta = tol)` around the male dovetail profile -> guaranteed +0.25mm slide fit & 0.000mm^3 interference!
 module rearDockFemaleCutout(width = 60, tol = tolSlide) {
     translate([-width / 2 - 1, 0, 0])
     rotate([90, 0, 90])
     linear_extrude(width + 2)
+    offset(delta = tol)
     polygon([
-        [P4_MOUNT_Y0 - 1.0,  -7.5 + tol],
-        [P4_MOUNT_Y0 + tol,  -7.5 + tol],
-        [P4_MOUNT_Y1 + tol, -11.0 - tol],
-        [P4_MOUNT_Y1 + tol,   4.0 + tol],
-        [P4_MOUNT_Y0 + tol,   0.5 - tol],
-        [P4_MOUNT_Y0 - 1.0,   0.5 - tol]
+        [P4_MOUNT_Y0 - 1.5, -7.5],
+        [P4_MOUNT_Y0,       -7.5],
+        [P4_MOUNT_Y1,      -11.0],
+        [P4_MOUNT_Y1,        3.4],
+        [P4_MOUNT_Y1 - 0.6,  4.0],
+        [P4_MOUNT_Y0,        0.5],
+        [P4_MOUNT_Y0 - 1.5,  0.5]
     ]);
 }
 

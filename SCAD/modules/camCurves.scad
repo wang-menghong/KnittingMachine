@@ -146,14 +146,15 @@ module frontGuardBlade2D(r = 0.8) {
     smoothPoly2D(pts, r = r);
 }
 
-// 4.3 Front Guard Upper Mounting Flange (sits ABOVE needle butts at Z in [15.0, 18.2])
-//     v2.7: widened to 11.6mm (-89.8 .. -101.4) for >= 2.50mm wall around captive M3 hex nuts!
+// 4.3 Front Guard Upper Mounting Flange (sits ABOVE needle butts at Z in [15.0, 20.4])
+//     v2.8: shifted forward to [-92.0 .. -102.8] -> 2.00mm solid chassis septum to raisingLower pocket
+//           AND >= 2.10mm solid XY wall around captive M3 hex nuts at Y=-97.4!
 module frontGuardFlange2D(r = 1.5) {
     pts = [
-        [28.0,  -89.8],
-        [154.0, -89.8],
-        [154.0, -101.4],
-        [28.0,  -101.4]
+        [28.0,  -92.0],
+        [154.0, -92.0],
+        [154.0, -102.8],
+        [28.0,  -102.8]
     ];
     smoothPoly2D(pts, r = r);
 }

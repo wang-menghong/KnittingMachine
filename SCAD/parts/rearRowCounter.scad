@@ -48,15 +48,14 @@ module rearCounterBase() {
 
     difference() {
         union() {
-            // (a) Broad tabletop-resting mount body (Z = -20.0 .. +4.0)
+            // (a) Broad tabletop-resting mount body (Z = -20.0 .. +6.5 -> solid 2.5mm bridge over dovetail!)
             translate([0, baseCY, -NEEDLE_BED_HEIGHT])
-            chamferBox(w = baseW, d = baseY1 - baseY0, h = NEEDLE_BED_HEIGHT + 4.0, r = 3.0, cBot = elephantChamfer, cTop = 1.0);
+            chamferBox(w = baseW, d = baseY1 - baseY0, h = NEEDLE_BED_HEIGHT + 6.5, r = 3.0, cBot = elephantChamfer, cTop = 1.0);
 
             // (b) Vertical M12 Sensor Tower rising smoothly from Y = +28..+40 up to Z = +26mm!
-            //     Front face at Y = +24.0? Even closer: rises at Y in [+12.0, +28.0] with a 45°
-            //     front chamfer from Y=+24 at Z=+4 -> Y=+12 at Z=+16 -> 100% ZERO SUPPORTS!
+            //     Clears RearDockShoe top (Z=4.0) cleanly with 45° self-supporting forward loft -> ZERO supports!
             hull() {
-                translate([0, P4_MOUNT_Y0 + 6.0, 2.0])
+                translate([0, P4_MOUNT_Y1 + 5.5, 4.3])
                 chamferBox(w = 24.0, d = 12.0, h = 4.0, r = 2.0, cBot = 0, cTop = 0);
                 translate([0, 17.5, SENSOR_Z - 9.0])
                 chamferBox(w = 24.0, d = 15.0, h = 20.0, r = 3.0, cBot = 0, cTop = 1.0);
@@ -134,13 +133,13 @@ module rearCounterBezelHood() {
             chamferBox(w = outW, d = outH, h = hoodD, r = 3.5, cBot = elephantChamfer, cTop = 1.2);
 
             // (b) Integral 25°-angled mounting foot on bottom side (+Y in local frame -> bottom in world!)
-            //     Slopes cleanly from Z=6..22 -> 100% ZERO supports when printed flat on Z=0 bezel!
+            //     v4.1: offset +1.5mm outward (+6.5mm) so foot M3 bores stay >=2.6mm clear of inner bezel cavity!
             hull() {
                 translate([0, outH / 2 - 2.0, 14.0])
                 cube([50.0, 4.0, 16.0], center = true);
-                translate([0, outH / 2 + 5.0, 22.0])
+                translate([0, outH / 2 + 6.5, 22.0])
                 rotate([90 + DIG_TILT_DEG, 0, 0])
-                cube([50.0, 16.0, 5.5], center = true);
+                cube([50.0, 16.0, 5.8], center = true);
             }
         }
 
@@ -158,18 +157,18 @@ module rearCounterBezelHood() {
 
         // 4. 2x M3 Mounting Holes through the 25°-angled foot (matches Base Pedestal X = ±18mm!)
         for (hx = [-18.0, 18.0]) {
-            translate([hx, outH / 2 + 5.0, 22.0])
+            translate([hx, outH / 2 + 6.5, 22.0])
             rotate([90 + DIG_TILT_DEG, 0, 0])
-            cylinder(h = 18.0, d = M3_CLEAR, center = true, $fn = 24);
+            cylinder(h = 10.0, d = M3_CLEAR, center = true, $fn = 24);
         }
     }
 }
 
 // Place Hood cleanly onto Elevated Base Pedestal (Z = +33.0mm -> 100% clear of M12 sensor & carriage!)
 module rearCounterHoodPlaced() {
-    translate([0, 50.0, 33.0 + 2.75])
+    translate([0, 50.0, 33.0 + 2.9])
     rotate([-(90 + DIG_TILT_DEG), 0, 0])
-    translate([0, -(DIG_BEZEL_H + 6.4) / 2 - 5.0, -22.0])
+    translate([0, -(DIG_BEZEL_H + 6.4) / 2 - 6.5, -22.0])
     rearCounterBezelHood();
 }
 

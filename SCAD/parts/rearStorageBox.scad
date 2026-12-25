@@ -25,7 +25,7 @@ partMode = "assembled"; // "box_print" | "assembled"
 module rearStorageBox() {
     boxW  = 112.0; // Matches 1 full needlebed section width (112.5mm)!
     boxY0 = P4_MOUNT_Y0;       // +24.0mm
-    boxY1 = P4_MOUNT_Y1 + 42.0;// +69.5mm (45.5mm deep)
+    boxY1 = P4_MOUNT_Y1 + 44.5;// +72.0mm (48.0mm deep -> >=3.0mm solid dividers everywhere!)
     boxD  = boxY1 - boxY0;
     boxCY = (boxY0 + boxY1) / 2;
     boxH  = 46.0; // Z = -20.0 .. +26.0mm (stays well behind carriage Y=0!)
@@ -47,28 +47,28 @@ module rearStorageBox() {
             // Extra clearance pocket on rear of inner front wall for easy hex key access
             translate([bx, P4_MOUNT_Y1 + 5.5, P4_MOUNT_BOLT_Z])
             rotate([-90, 0, 0])
-            cylinder(h = 40.0, d = 7.0, $fn = 20);
+            cylinder(h = 42.0, d = 7.0, $fn = 20);
         }
 
-        // 3. LEFT ZONE: Deep Parts Bin (X in [-53, -3], Y in [+31.5, +66.5]) with rounded scoop floor!
-        translate([-28.0, 49.0, -NEEDLE_BED_HEIGHT + 3.5])
-        chamferBox(w = 50.0, d = 35.0, h = boxH, r = 4.0, cBot = 4.0, cTop = 0);
+        // 3. LEFT ZONE: Deep Parts Bin (X in [-53, -3], Y in [+31.5, +68.5]) with rounded scoop floor!
+        translate([-28.0, 50.0, -NEEDLE_BED_HEIGHT + 3.5])
+        chamferBox(w = 50.0, d = 37.0, h = boxH, r = 4.0, cBot = 4.0, cTop = 0);
 
-        // 4. RIGHT ZONE — Dedicated Upright Precision Tool Slots (X in [+1, +53], Y in [+31.5, +66.5]):
-        //    (a) FlexPusher 8N / 16N upright handle slot (X in [+3, +51], Y in [+53, +66])
-        translate([27.0, 59.5, -NEEDLE_BED_HEIGHT + 6.0])
+        // 4. RIGHT ZONE — Dedicated Upright Precision Tool Slots (ALL dividers >= 3.0mm!):
+        //    (a) FlexPusher 8N / 16N upright handle slot (Y in [+54.5, +68.0], 4.0mm rear wall!)
+        translate([27.0, 61.25, -NEEDLE_BED_HEIGHT + 6.0])
         chamferBox(w = 48.0, d = 13.5, h = boxH, r = 2.0, cBot = 0, cTop = 0);
 
-        //    (b) 3x Upright PatternRunner Rocker Slots (4N / 6N / 8N, X = +11, +27, +43, Y = +43.5)
+        //    (b) 3x Upright PatternRunner Rocker Slots (Y in [+42.5, +51.1] -> 3.4mm wall to FlexPusher!)
         for (rx = [11.0, 27.0, 43.0]) {
-            translate([rx, 43.5, -NEEDLE_BED_HEIGHT + 12.0])
-            chamferBox(w = 11.0, d = 9.0, h = boxH, r = 1.5, cBot = 0, cTop = 0);
+            translate([rx, 46.8, -NEEDLE_BED_HEIGHT + 12.0])
+            chamferBox(w = 11.0, d = 8.6, h = boxH, r = 1.5, cBot = 0, cTop = 0);
         }
 
-        //    (c) 3x Round Tool Holes (transfer needle, latch hook, 2.5mm Allen key! Y = +34.5)
+        //    (c) 3x Round Tool Holes (Y = +35.0, Ø8.4 -> Y in [+30.8, +39.2] -> 3.3mm wall to Rocker Slots!)
         for (tx = [11.0, 27.0, 43.0]) {
-            translate([tx, 34.5, -NEEDLE_BED_HEIGHT + 8.0])
-            cylinder(h = boxH, d = 8.8, $fn = 24);
+            translate([tx, 35.0, -NEEDLE_BED_HEIGHT + 8.0])
+            cylinder(h = boxH, d = 8.4, $fn = 24);
         }
 
         // 5. Crisp embossed label on rear outer rim

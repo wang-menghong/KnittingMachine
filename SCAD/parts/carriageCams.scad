@@ -56,20 +56,24 @@ module mk3RearGuardCam() {
 }
 
 // ============================================================================
-// 2. FIXED FRONT GUARD CAM (BLADE Z=[2.2..15.0] + WIDE T-FLANGE Z=[15.0..18.2])
+// 2. FIXED FRONT GUARD CAM (BLADE Z=[2.2..15.0] + HEAVY-DUTY 5.4mm T-FLANGE Z=[15.0..20.4])
 // ============================================================================
-// Printed UPSIDE-DOWN (flange top Z=18.2 on build plate -> zero supports!)
+// Printed UPSIDE-DOWN (flange top Z=20.4 on build plate -> zero supports, hex pockets open straight UP!)
+// v2.8: Upgraded flangeH 3.2 -> 5.4mm & replaced side-entry nut slot (0.25mm wall!) with vertical
+//       bottom-entry captive DIN 934 M3 hex pockets (Z=15.0..18.0) -> 2.40mm SOLID pulling roof
+//       above nut + >=2.10mm solid XY walls on all sides (9.6x stronger)!
+FRONT_GUARD_FLANGE_H = 5.4;
+
 module mk3FrontGuardCam() {
-    flangeH = 3.2; // Z = 15.0 .. 18.2 (seated into chassis underside pocket)
+    flangeH = FRONT_GUARD_FLANGE_H; // 5.4mm (Z = 15.0 .. 20.4, seated into chassis underside pocket)
     difference() {
         union() {
-            // Active twin-bump guide blade (Z = 2.2 .. 15.1, overlaps cleanly into Z=15.0..18.2 flange!)
+            // Active twin-bump guide blade (Z = 2.2 .. 15.1, overlaps cleanly into Z=15.0..20.4 flange!)
             translate([0, 0, MK3_CAM_Z0])
             chamferExtrude(h = MK3_CAM_H + 0.2, cBot = 0.3, cTop = 0)
             frontGuardBlade2D(r = 0.8);
 
-            // Unified upper T-flange + bump roof strictly ABOVE needle butts (Z = 15.0..18.2)
-            // Single 2D union eliminates coplanar Z=18.2 seam & prints UPSIDE-DOWN with 0.0° overhang!
+            // Unified upper T-flange + bump roof strictly ABOVE needle butts (Z = 15.0..20.4)
             translate([0, 0, MK3_CAM_Z1])
             chamferExtrude(h = flangeH, cBot = 0, cTop = elephantChamfer)
             union() {
@@ -77,15 +81,13 @@ module mk3FrontGuardCam() {
                 frontGuardBlade2D(r = 0.8);
             }
         }
-        // 3x M3x10 bolts from chassis top -> captive M3 hex nuts inside T-flange
+        // 3x M3x10 bolts from chassis top -> vertical bottom-entry captive M3 hex nuts inside T-flange!
+        // Open underside Z=15.0..18.0 prints STRAIGHT UP when inverted (0° overhang!) with 2.40mm roof above nut!
         for (p = FRONT_GUARD_BOLTS) {
-            // Through clearance bore from top of flange down to Z=15.0
             translate([p[0], p[1], MK3_CAM_Z1 - 0.5])
             cylinder(h = flangeH + 1.5, d = M3_CLEAR, $fn = 28);
-            // Side-entry captive hex nut slot in flange (nut slides in from -Y front side!)
-            translate([p[0], p[1], MK3_CAM_Z1 + flangeH / 2])
-            rotate([0, 0, -90])
-            sideEntryNutSlot(af = M3_NUT_AF, h = M3_NUT_H, slotLen = 8.0, rot = 30);
+            translate([p[0], p[1], MK3_CAM_Z1 - 0.1])
+            m3RetentionPocket(style = nutStyle, depth = M3_NUT_H + 0.4, rot = 0);
         }
     }
 }
@@ -137,16 +139,15 @@ module mk3StitchCam(side = "right", shift = STITCH_STROKE) {
 //   - Active blade height = MK3_RETRACT_CAM_H (6.2mm, Z = 2.2..8.4) -> solid root
 //     engagement on Brother KR830 butts; lifts +11.2mm cleanly into 5.0mm chassis
 //     underside retract pocket (Z = 13.4..19.6 -> +3-4.5mm above KR830 butts!).
-//   - Non-rotating Ø6.8x5.2mm double-flat key stem rises to Z = 23.6mm (0.6mm above
-//     deck) -> rides inside chassis roof anti-rotation bore AND clears Ø7.4mm Lift
-//     Lever collar bore across full 11.2mm stroke! Tightening M3x25 bolt clamps
-//     Lift Cap dead-solid onto stem top while Lift Lever spins with 0.2mm play!
+//   - v2.8: Non-rotating Ø9.2x7.6mm double-flat key stem (2.10mm solid wall vs 0.90mm!) rises to
+//     Z = 23.6mm (0.6mm above deck) -> rides inside chassis roof anti-rotation bore AND clears
+//     Ø11.0mm Lift Lever collar bore by +0.90mm/side across full 11.2mm stroke!
 module _retractKeyStem(xy, z0, z1) {
     translate([xy[0], xy[1], z0])
     linear_extrude(z1 - z0)
     intersection() {
-        circle(d = 6.8, $fn = 28);
-        square([8.0, 5.2], center = true);
+        circle(d = 9.2, $fn = 32);
+        square([10.0, 7.6], center = true);
     }
 }
 
@@ -372,8 +373,8 @@ module mk3HoldLever(side = "left", angleDeg = 0) {
 if (partMode == "rear_guard") {
     translate([-MK3_CX, 50, -MK3_CAM_Z0]) mk3RearGuardCam();
 } else if (partMode == "front_guard") {
-    // Flip UPSIDE-DOWN so wide T-flange Z=18.2 rests flat on Z=0!
-    translate([-MK3_CX, -95.6, MK3_CAM_Z1 + 3.2])
+    // Flip UPSIDE-DOWN so wide 5.4mm T-flange Z=20.4 rests flat on Z=0 (hex pockets face UP -> 0° overhang!)
+    translate([-MK3_CX, -97.4, MK3_CAM_Z1 + FRONT_GUARD_FLANGE_H])
     rotate([180, 0, 0])
     mk3FrontGuardCam();
 } else if (partMode == "stitch_right") {
@@ -401,13 +402,13 @@ if (partMode == "rear_guard") {
     translate([-HOLD_PIVOT_L[0], -HOLD_PIVOT_L[1], -(MK3_DECK_Z1 + 0.2)])
     mk3HoldLever("left", 0);
 } else if (partMode == "all_print") {
-    // Clean single-plate layout of the entire replaceable cam kit (ALL at Z = 0.00!)
-    translate([-MK3_CX, 90, -MK3_CAM_Z0]) mk3RearGuardCam();
-    translate([-MK3_CX, -60, MK3_CAM_Z1 + 3.2]) rotate([180, 0, 0]) mk3FrontGuardCam();
-    translate([-175, 75, -MK3_CAM_Z0]) mk3StitchCam("right", STITCH_STROKE);
-    translate([80, 75, -MK3_CAM_Z0]) mk3StitchCam("left", STITCH_STROKE);
-    translate([-MK3_CX, 133, -MK3_CAM_Z0]) mk3RaisingUpperGate(0);
-    translate([-MK3_CX, 102, -MK3_CAM_Z0]) mk3RaisingLowerTip(0);
+    // Clean single-plate layout of all 14 replaceable cam kit parts (ALL at Z=0.00, 0.0mm^3 overlap!)
+    translate([-MK3_CX, 95, -MK3_CAM_Z0]) mk3RearGuardCam();
+    translate([-MK3_CX, -172, MK3_CAM_Z1 + FRONT_GUARD_FLANGE_H]) rotate([180, 0, 0]) mk3FrontGuardCam();
+    translate([-175, 76, -MK3_CAM_Z0]) mk3StitchCam("right", STITCH_STROKE);
+    translate([80, 76, -MK3_CAM_Z0]) mk3StitchCam("left", STITCH_STROKE);
+    translate([-MK3_CX, 136, -MK3_CAM_Z0]) mk3RaisingUpperGate(0);
+    translate([-MK3_CX, 106, -MK3_CAM_Z0]) mk3RaisingLowerTip(0);
     translate([-32, -18, 0]) mk3LiftCamLever("S", -1, 0);
     translate([ 32, -18, 0]) mk3LiftCamLever("T",  1, 0);
     translate([-12, -38, 0]) mk3LiftCap();

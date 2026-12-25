@@ -20,11 +20,11 @@ REAR_GUARD_BOLTS = [
     [170.0, -50.25]
 ];
 
-// Front Guard Flange: 3x M3x12 bolts (seated into Z=15.0..18.2 upper flange above butts)
+// Front Guard Flange: 3x M3x10 bolts (seated into Z=15.0..20.4 upper flange above butts, >=2.1mm hex walls!)
 FRONT_GUARD_BOLTS = [
-    [42.0,  -95.6],
-    [MK3_CX,-95.6],
-    [140.0, -95.6]
+    [42.0,  -97.4],
+    [MK3_CX,-97.4],
+    [140.0, -97.4]
 ];
 
 // ============================================================================

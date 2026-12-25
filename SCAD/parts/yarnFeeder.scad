@@ -270,25 +270,26 @@ module mk3YarnFeederInsert() {
 }
 
 // ============================================================================
-// 2B. OPTIONAL DUAL-COLOR FAIR-ISLE & PLATING TOROIDAL YARN FEEDER INSERT (v2.7!)
+// 2B. OPTIONAL DUAL-COLOR FAIR-ISLE & PLATING TOROIDAL YARN FEEDER INSERT (v2.8!)
 // ============================================================================
 // Tandem symmetric centerline layout (X = 91.0 -> 100% identical L->R & R->L plating!):
 //   - Port A (Main / Rear Yarn)      : (91.0, -155.1, Z_bot = -2.60), Ø4.0mm throat
 //       -> Caught by BOTH TUCK/Half-Rise B-needles (hook [-158.4..-148.9]) & Full-Knit Plating!
-//   - Port B (Secondary / Front Yarn): (91.0, -163.0, Z_bot = -2.60), Ø3.4mm throat
-//       -> 7.9mm forward of Port A: DEAD-CENTER inside Full-Knit D-needle hook ([-168.0..-158.5]),
-//          while +4.6mm CLEAR in front of TUCK/B-needle hookTip (-158.4 -> 0% accidental catch!)
+//   - Port B (Secondary / Front Yarn): (91.0, -163.5, Z_bot = -2.60), Ø3.4mm throat
+//       -> 8.4mm forward of Port A: DEAD-CENTER inside Full-Knit D-needle hook ([-168.0..-158.5]),
+//          while +5.1mm CLEAR in front of TUCK/B-needle hookTip (-158.4 -> 0% accidental catch!)
 //   - Port A quick-thread slot opens Left-Side (-155°); Port B opens Front-Right (-70°):
-//       -> Two yarns NEVER tangle or cross, 0° overhang upside-down print, 1-sec dovetail swap!
-FEEDER_DUAL_B_Y = -163.0;
+//       -> v2.8: narrow inter-port web strictly between ports + explicit slot channels guarantee
+//          BOTH quick-threading slots stay 100% WIDE OPEN top-to-bottom AND >=1.90mm solid divider!
+FEEDER_DUAL_B_Y = -163.5;
 
 module mk3YarnFeederDualColor() {
-    portA_inTopR  = 3.40; // Top funnel mouth Ø7.7mm -> leaves 1.60mm solid top divider wall to Port B!
-    portA_outTopR = 6.60; // Smooth outer bell Ø13.2mm (+1.5mm clear of Fairing!)
+    portA_inTopR  = 3.00; // Top mouth Ø6.9mm (incl. 0.45mm bevel) -> 1.90mm top / 2.80mm body divider!
+    portA_outTopR = 6.40; // Smooth outer bell Ø12.8mm (+1.7mm clear of Fairing!)
     portB_throatR = 1.70; // Ø3.4mm smooth throat (fingering / sport / DK)
-    portB_torusR  = 1.80; // Full R1.80mm bottom exit torus (4.20mm solid divider at throats!)
-    portB_inTopR  = 2.90; // Top funnel mouth Ø6.7mm -> 3.4+2.9=6.3 < 7.9mm (1.60mm solid wall to top!)
-    portB_outTopR = 5.60; // Outer bell Ø11.2mm (+11mm clear of Fairing & Stripper!)
+    portB_torusR  = 1.80; // Full R1.80mm bottom exit torus (4.70mm solid divider at throats!)
+    portB_inTopR  = 2.60; // Top mouth Ø6.1mm -> 8.40 - (3.45 + 3.05) = 1.90mm solid top divider!
+    portB_outTopR = 5.60; // Outer bell Ø11.2mm (+10.5mm clear of Fairing & Stripper!)
 
     difference() {
         union() {
@@ -300,7 +301,7 @@ module mk3YarnFeederDualColor() {
                 outTopR = portA_outTopR
             );
 
-            // Port B (Front Plating / Fair-Isle Color @ Y = -163.0, slot opens Front-Right at -70°!)
+            // Port B (Front Plating / Fair-Isle Color @ Y = -163.5, slot opens Front-Right at -70°!)
             translate([MK3_CX, FEEDER_DUAL_B_Y, 0])
             mk3SmoothToroidFunnel(
                 slotAng = -70.0,
@@ -310,13 +311,9 @@ module mk3YarnFeederDualColor() {
                 outTopR = portB_outTopR
             );
 
-            // Solid continuous central stiffening bridge fusing Port A & Port B cleanly (Z = 0.2 .. 10.1 -> 0° overhang!)
-            hull() {
-                translate([MK3_CX, YARN_DEPOSIT_Y - 1.5, 0.2])
-                cylinder(h = FEEDER_TOP_Z - 0.55, r = 4.6, $fn = 24);
-                translate([MK3_CX, FEEDER_DUAL_B_Y + 1.5, 0.2])
-                cylinder(h = FEEDER_TOP_Z - 0.55, r = 4.2, $fn = 24);
-            }
+            // Clean narrow inter-port bridge strictly between Port A & Port B (Y = -159.3, ZERO slot intrusion!)
+            translate([MK3_CX + 0.6, (YARN_DEPOSIT_Y + FEEDER_DUAL_B_Y) / 2, 0.2])
+            chamferBox(w = 5.0, d = 3.0, h = FEEDER_TOP_Z - 0.55, r = 1.0, cBot = 0, cTop = 0);
 
             // Identical v2.4 zero-hardware 45° dovetail tongue + rear snap-latch
             _feederDovetailAndSnapBase();

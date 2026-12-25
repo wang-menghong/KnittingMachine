@@ -184,39 +184,38 @@ module mk3CarriageChassis() {
         stitchGuideSlot(STITCH_BOSS_L1);
         stitchGuideSlot(STITCH_BOSS_L2);
 
-        // --- 3. Retractable SLIP & TUCK Cam Underside Pockets (Z=15..20) + Double-Flat Anti-Rotation Roof Bores ---
-        //     Opens straight UP when printed upside-down -> 0.0° overhang! Leaves solid 3.0mm top roof (Z=20..23)!
-        //     Allows 6.2mm cam blades (Z=2.2..8.4) to retract +11.2mm to Z=13.4..19.6 (+3-4.5mm clear of KR830 butts!)
+        // --- 3. Retractable SLIP & TUCK Cam Underside Pocket (Z=15..20) + Double-Flat Anti-Rotation Roof Bores ---
+        //     v2.8: Unified retract pocket bridges the 0.70mm gap between upper & lower pockets (ZERO fragile septum!)
         translate([0, 0, MK3_DECK_Z0 - 0.1])
         linear_extrude(MK3_RETRACT_POCKET_Z1 - MK3_DECK_Z0 + 0.1) {
             offset(delta = tolLoose) raisingUpperProfile2D(r = 1.5);
             offset(delta = tolLoose) raisingLowerProfile2D(r = 1.4);
+            translate([MK3_CX, -76.0]) square([24.0, 4.0], center = true);
         }
 
-        // Double-flat anti-rotation key bores (Ø7.3mm clipped to 5.7mm in Y -> fits Ø6.8x5.2mm key stem cleanly!)
+        // Double-flat anti-rotation key bores (v2.8: Ø9.7mm clipped to 8.1mm in Y -> fits Ø9.2x7.6mm key stem cleanly!)
         for (p = [SLIP_POST_XY, TUCK_POST_XY]) {
             translate([p[0], p[1], MK3_DECK_Z0 - 1])
             linear_extrude(MK3_DECK_H + 2)
             intersection() {
-                circle(d = 6.8 + 2 * tolSlide, $fn = 28);
-                square([8.0, 5.2 + 2 * tolSlide], center = true);
+                circle(d = 9.2 + 2 * tolSlide, $fn = 32);
+                square([10.5, 7.6 + 2 * tolSlide], center = true);
             }
         }
 
-        // --- 4. Front Guard T-flange + twin-bump mounting pocket (Z = 15.0 .. 18.3, above needle butts!) ---
+        // --- 4. Front Guard Heavy-Duty 5.4mm T-flange + twin-bump mounting pocket (Z = 15.0 .. 20.5) ---
+        //     v2.8: Leaves 2.50mm solid top deck roof (Z=20.5..23.0) + 2.00mm septum to raisingLower pocket!
         translate([0, 0, MK3_DECK_Z0 - 0.1])
-        linear_extrude(3.4)
+        linear_extrude(5.6)
         offset(delta = tolSlide) {
             frontGuardFlange2D(r = 1.5);
             frontGuardBlade2D(r = 0.8);
         }
 
-        // Front Guard 3x M3 bolts (countersunk from top deck Z=23.0; 0.2mm bridge for upside-down print)
+        // Front Guard 3x M3x10 bolts (clean top-deck flush seat -> preserves full 2.50mm solid roof!)
         for (p = FRONT_GUARD_BOLTS) {
-            translate([p[0], p[1], MK3_DECK_Z1 - M3_HEAD_H - 0.2])
-            cylinder(h = M3_HEAD_H + 1.0, d = M3_HEAD_DIAM, $fn = 28);
             translate([p[0], p[1], MK3_DECK_Z0 - 1])
-            cylinder(h = MK3_DECK_H - M3_HEAD_H - layerHeight + 0.8, d = M3_CLEAR, $fn = 28);
+            cylinder(h = MK3_DECK_H + 2.0, d = M3_CLEAR, $fn = 28);
         }
 
         // --- 5. Rear Guard Cam 3x M3 bolts + 2 alignment dowel sockets ---
@@ -316,15 +315,15 @@ module mk3CarriageChassis() {
         }
 
         // --- 9. Rear DIGITEN Ø12mm Magnet Dock (dovetail receiver slot on rear wall Y = 0) ---
-        // Magnet centerline at X = MAGNET_DOCK_X (148), Z = 15.0 (clears backRail Z<=8.55!)
+        // Magnet centerline at X = MAGNET_DOCK_X (148), Z = 15.0 (v2.8: widened +2mm -> >=2.08mm magnet rim!)
         translate([MAGNET_DOCK_X, 0.1, 15.0])
         rotate([90, 0, 0])
         linear_extrude(5.6)
         polygon([
-            [-9.5, -7.5],
-            [ 9.5, -7.5],
-            [ 7.5,  8.5],
-            [-7.5,  8.5]
+            [-10.5, -7.5],
+            [ 10.5, -7.5],
+            [  8.5,  8.5],
+            [ -8.5,  8.5]
         ]);
         // M3 retention/slide-stop hole behind magnet dock (accessible from rear)
         translate([MAGNET_DOCK_X, -9.0, 15.0])
@@ -410,18 +409,18 @@ module mk3MagnetShuttle(skipOffset = 0) {
     translate([MAGNET_DOCK_X, 0, 15.0 + skipOffset])
     difference() {
         union() {
-            // Dovetail plug mating into chassis rear wall (Y in [-5.2, 0.0])
+            // Dovetail plug mating into chassis rear wall (Y in [-5.2, 0.0], >=2.08mm magnet rim!)
             rotate([90, 0, 0])
             linear_extrude(5.2)
             polygon([
-                [-(9.5 - clr), -7.2],
-                [ (9.5 - clr), -7.2],
-                [ (7.5 - clr),  8.0],
-                [-(7.5 - clr),  8.0]
+                [-(10.5 - clr), -7.2],
+                [ (10.5 - clr), -7.2],
+                [ ( 8.5 - clr),  8.0],
+                [-( 8.5 - clr),  8.0]
             ]);
-            // Grip tab at top (Z = 8.0 .. 11.5) for effortless finger slide COUNT <-> SKIP
-            translate([0, -2.6, 9.6])
-            chamferBox(w = 14.0, d = 5.2, h = 3.2, r = 1.0, cBot = 0, cTop = 0.5);
+            // Grip tab at top (Z = 7.5 .. 11.5, fuses 0.5mm solidly into Z=8.0 dovetail body -> 1 single solid shell!)
+            translate([0, -2.6, 7.5])
+            chamferBox(w = 16.0, d = 5.2, h = 4.0, r = 1.0, cBot = 0, cTop = 0.5);
         }
         // Ø12.0mm magnet press-fit pocket on rear face (Y = -3.7 .. +0.2)
         translate([0, -COUNTER_MAGNET_H - 0.2, 0])

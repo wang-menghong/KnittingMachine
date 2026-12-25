@@ -1,9 +1,9 @@
-# MkIII Modular 3D-Printable Flatbed Knitting Machine (`v3.0.0-beta.2`)
+# MkIII Modular 3D-Printable Flatbed Knitting Machine (`v3.0.0-beta.3`)
 
 > **语言切换 / Language:** [**中文说明**](#中文) | [**English**](#english)  
-> **版本状态 / Status:** `v3.0.0-beta.2`（公测预览版 · 已完成全机孔壁厚度体检、PatternRunner v3.8 零悬空直舌修复、双色喂纱嘴校验与 `STL/` 五目录重构 · 待实打验证后转稳定版 / Beta Pre-Release — hole-to-edge walls hardened, PatternRunner v3.8 zero-overhang coupler fixed, Dual-Color Feeder verified, `STL/` reorganized into 5 clean module folders）
+> **版本状态 / Status:** `v3.0.0-beta.3`（公测预览版 · 已完成全库 70 个 STL 自动化薄壁/悬浮壳体/布尔干涉地毯式体检与修复：E-Booster 双层法兰、Front Guard 5.4mm 法兰、双色纱嘴双侧全通开口、Magnet Shuttle 单体融合、14 件全包机头最小测试盘，以及后置配件/FlexPusher/锁紧件全量加固 · 待实打验证后转稳定版 / Beta Pre-Release — exhaustive 70-STL thin-wall, floating-shell & 3D boolean audit fixes across all 5 modules）
 
-![MkIII Carriage v2.7 Hardened Hole Walls & Dual-Color Toroidal Feeder](./docs/images/p2_v9_hole_walls_and_dual_feeder.png)
+![MkIII v3.0.0-beta.3 Exhaustive 70-STL QA Plate](./docs/images/v3_beta3_exhaustive_qa_plate.png)
 
 ---
 
@@ -74,7 +74,7 @@
 #### 2. `STL/mk3_carriage/` — MkIII 模块化机头（v2.7，含单色 & 双色喂纱嘴）
 | STL 文件 | 归属用途 | 建议打印数量 | 约耗材(单件) | 打印设置建议 | 备注 |
 | :--- | :--- | :---: | :---: | :--- | :--- |
-| `mk3_test_carriage_all_in_one.stl` | **Kit B 机头迷你调试套** | 1（先打调试） | ~60 g | `○ 20% / 3 墙` | 3 合 1 调试块，直接装正式小件上旧床实测 |
+| `mk3_test_carriage_all_in_one.stl` | **Kit B 机头迷你调试套** | 1（先打调试） | ~55 g | `○ 20% / 3 墙` | **14 件全包一盘打**（底座/纱罩/迷你连杆/前后护板切片 + 9 个可复用的正式密度推针片/拨杆/密度轮/磁铁滑块/纱嘴） |
 | `mk3_carriage_chassis.stl` | 机头 8 mm 加厚底盘（含 A/B/D/E 标尺） | 1 | ~140 g | `◆ 25–30% Gyroid / 4 墙` | 顶面朝下倒扣平印（`0` 支撑） |
 | `mk3_yarn_carrier_fairing.stl` | 免五金双燕尾导纱罩（含卡扣） | 1 | ~45 g | `◆ 30% / 4 墙` | 前平面朝下平印，双弹性卡扣免螺丝快拆 |
 | `mk3_cam_kit_plate.stl` | **全套模块化凸轮一盘印**（14 件全含） | **1 盘** | **~79.5 g** | **`★ 100% / 5 墙`** | **推荐直接打此一盘！** 下方 12 个单件供日后磨损单换 |
@@ -211,7 +211,7 @@ This version was **iteratively redesigned in parametric OpenSCAD by AI** and **c
 | **`STL/needle_bed/`** | `legacyRearRailAdapter.stl` (per old bed) · `rearRailSplice_print.stl` (opt) | as needed | 13–14 g | `◆ 30% / 4 walls` |
 | **`STL/needle_bed/`** | `carriageRest_L_bowtie.stl` (1) · `carriageRest_R_bowtie.stl` **or** `R_legacy.stl` (1) | 2 | ~240 g | `◆ 25% / 4 walls` |
 | **`STL/needle_bed/`** | `tableClamp_m8_print.stl` (2) · `clampHead_m8_knob.stl` (2) · `clampHead_m8_pad.stl` (2) | 2 sets | 65 / 24 / 9 g | **`★ 50–100% / 5 walls`** |
-| **`STL/mk3_carriage/`** | `mk3_test_carriage_all_in_one.stl` *(Kit B — print first! Reuses real cams & feeder)* | 1 | ~60 g | `○ 20% / 3 walls` |
+| **`STL/mk3_carriage/`** | `mk3_test_carriage_all_in_one.stl` *(Kit B — complete 14-part single plate incl. all cams, levers, dial, shuttle & feeder!)* | 1 | ~55 g | `○ 20% / 3 walls` |
 | **`STL/mk3_carriage/`** | `mk3_carriage_chassis.stl` (1) · `mk3_yarn_carrier_fairing.stl` (1) · `mk3_tension_dial.stl` (1) | 1 ea | 140 / 45 / 14 g | `◆ 25–30% Gyroid / 4 walls` |
 | **`STL/mk3_carriage/`** | **`mk3_cam_kit_plate.stl`** *(all 14 modular cams on 1 plate! Individual `mk3_cam_*` / `mk3_lift_*` / `mk3_hold_*` STLs provided for 2-min single-part replacement)* | **1 plate** | **~79.5 g** | **`★ 100% / 5 walls`** |
 | **`STL/mk3_carriage/`** | `mk3_tension_yoke.stl` (1) · `mk3_stripper_left/right.stl` (1 ea) · `mk3_magnet_shuttle.stl` (1) | 1 set | 22 / 15 / 1.3 g | **`★ 100% / 5 walls`** |

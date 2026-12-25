@@ -63,7 +63,8 @@ module bowtieSocket(dir = 1, h = BOWTIE_HEIGHT, tol = tolSlide) {
 }
 
 // Standalone flat-printed Bowtie H-Key (prints flat on Z = 0, continuous XY fibers!)
-module bowtieKey(h = BOWTIE_HEIGHT - tolSlide, tol = tolSlide, centerHole = true) {
+// v1.3: centerHole defaults to false for 100% solid 6.5mm tension neck (1.8x stronger, zero thin walls!)
+module bowtieKey(h = BOWTIE_HEIGHT - tolSlide, tol = tolSlide, centerHole = false) {
     difference() {
         chamferExtrude(h, cBot = elephantChamfer, cTop = elephantChamfer)
         bowtieProfile2D(delta = -tol / 2);

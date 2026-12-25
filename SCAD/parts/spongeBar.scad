@@ -25,7 +25,7 @@ module spongeBarPlate(width = bedWidth()) {
 module frontRail(width = bedWidth(), rounded = true, tol = tolerance) {
     translate([0, -(NEEDLE_BED_DEPTH - COMB) + SPONGE_BAR / 2, railHeight / 2]) {
         if (rounded) {
-            roundedRail(width, railDepth - tol * 2, railHeight, leadIn = true, topBevel = 0.8);
+            roundedRail(width, railDepth - tol * 2, railHeight, leadIn = true, topBevel = 0.5);
         } else {
             cube([width, railDepth - tol * 2, railHeight], center = true);
         }

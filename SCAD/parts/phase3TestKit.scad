@@ -32,7 +32,7 @@ PR_DECK_Z0       = 15.0;
 PR_DECK_Z1       = 22.0;
 
 PR_P1            = [44.0, -68.0];
-PR_P2            = [94.0, -70.0];
+PR_P2            = [93.2, -67.4]; // Synced 1:1 with production patternRunner.scad v3.8/v3.9!
 PR_TAIL_X        = 14.0;
 PR_SPRING_X      = 14.0;
 PR_SPRING_STOP_Y = -87.5;
@@ -46,17 +46,17 @@ FP_SLOT_W        = 2.40;
 FP_END_WALL      = 5.0;
 FP_Z_BOT         = -6.8;
 
-// ULTRA-COMPACT RAIL-FREE CAM CORE ENVELOPE: 117.0 x 49.6 mm (~62% LESS FILAMENT than 112 x 110 mm!)
+// ULTRA-COMPACT RAIL-FREE CAM CORE ENVELOPE: 118.5 x 49.6 mm (~62% LESS FILAMENT than 112 x 110 mm!)
 // Sits 100% cleanly on flat needlebed between Back Cover (Y=-45.0) and Sponge Bar (Y=-103.0)!
-TK_X0            = -1.5;
+TK_X0            = -3.0;             // v3.9: +1.5mm wider left spine -> >=3.2mm hex nut wall!
 TK_X1            = 115.5;
-TK_LEN           = TK_X1 - TK_X0;   // 117.0 mm
-TK_CX            = (TK_X0 + TK_X1) / 2; // 57.0 mm
-TK_Y_REAR        = -45.2;           // +0.2 mm clear of Back Cover (-45.0)
-TK_Y_FRONT       = -94.8;           // +8.2 mm clear of Sponge Bar (-103.0), fully encloses Spring Stop!
+TK_LEN           = TK_X1 - TK_X0;    // 118.5 mm
+TK_CX            = (TK_X0 + TK_X1) / 2; // 56.25 mm
+TK_Y_REAR        = -45.2;            // +0.2 mm clear of Back Cover (-45.0)
+TK_Y_FRONT       = -94.8;            // +8.2 mm clear of Sponge Bar (-103.0), fully encloses Spring Stop!
 TK_DEPTH         = TK_Y_REAR - TK_Y_FRONT; // ONLY 49.6 mm!! (was 110.0 mm!)
 TK_CY            = (TK_Y_REAR + TK_Y_FRONT) / 2; // -70.0 mm
-TK_BRIDGE_BOLTS  = [[3.5, -50.0], [3.5, -89.8]]; // Solid left spine, 100% open underside hex nut traps!
+TK_BRIDGE_BOLTS  = [[3.5, -51.5], [3.5, -88.5]]; // >=3.0mm wall on X & Y around hex traps & counterbores!
 
 // ============================================================================
 // 1. COMPACT 3-NEEDLE ZERO-HARDWARE FLEXPUSHER TEST COUPON
@@ -207,9 +207,9 @@ module testPRReturnBridge() {
     topZ  = baseZ + 5.5; // 27.5 mm ultra-slim bridge
 
     difference() {
-        // Spans X = -1.5 .. 20.5 (w = 22.0, cx = 9.5) covering both left bolts AND return bay!
-        translate([9.5, TK_CY, baseZ])
-        chamferBox(w = 22.0, d = TK_DEPTH, h = 5.5, r = 2.5, cBot = 0.4, cTop = 0.7);
+        // Spans X = -3.0 .. 21.5 (w = 24.5, cx = 9.25) -> >= 3.2mm walls around both M3 counterbores!
+        translate([9.25, TK_CY, baseZ])
+        chamferBox(w = 24.5, d = TK_DEPTH, h = 5.5, r = 2.5, cBot = 0.4, cTop = 0.7);
 
         for (p = TK_BRIDGE_BOLTS) {
             translate([p[0], p[1], baseZ - 1])
@@ -250,12 +250,13 @@ module testPRReturnBridge() {
 }
 
 // ============================================================================
-// 4. PRINT-READY EXPORT & ASSEMBLED PREVIEW ROUTING (ALL Z0 = 0.00, ZERO SUPPORTS!)
+// 4. PRINT-READY & ASSEMBLED EXPORT ROUTING (ALL Z0 = 0.00, ZERO SUPPORTS!)
 // ============================================================================
 if (partMode == "flex_3n_kit_print") {
-    translate([-18, -6, -FP_Z_BOT]) testFlexPusher3NSpine();
+    translate([-22, -6, -FP_Z_BOT]) testFlexPusher3NSpine();
     for (i = [0 : 2]) {
-        translate([12 + i * 16, 4, FP_TOOTH_T / 2])
+        // 22.0mm spacing (> 18.8mm tooth width -> 3.2mm crisp air gap between teeth!)
+        translate([16 + i * 22, 4, FP_TOOTH_T / 2])
         rotate([0, 90, 0])
         flexPusherTooth(active = true);
     }
@@ -264,7 +265,7 @@ if (partMode == "flex_3n_kit_print") {
     rotate([180, 0, 0])
     testPatternRunner4NChassis();
 } else if (partMode == "pr_bridge_print") {
-    translate([-9.5, -TK_CY, PR_DECK_Z1 + 5.5])
+    translate([-9.25, -TK_CY, PR_DECK_Z1 + 5.5])
     rotate([180, 0, 0])
     testPRReturnBridge();
 } else if (partMode == "assembled_fp_test") {
