@@ -117,38 +117,65 @@ module _feederInnerBoreVoid(nArc = 24) {
 // ============================================================================
 // 1. STREAMLINED C-TOROIDAL FUNNEL WITH 3D BULLNOSE CHEEK CAPS (LOCAL ORIGIN)
 // ============================================================================
-module mk3SmoothToroidFunnel() {
+module mk3SmoothToroidFunnel(slotAng = FEEDER_SLOT_ANG, throatR = FEEDER_THROAT_R, torusR = FEEDER_TORUS_R, inTopR = FEEDER_IN_TOP_R, outTopR = FEEDER_OUT_TOP_R) {
     nArc = 11;
     zCh  = FEEDER_TOP_Z - FEEDER_TOP_CH;
     zVals = concat(
         [for (i = [0 : nArc]) FEEDER_EQ_Z + (zCh - FEEDER_EQ_Z) * i / nArc],
         [FEEDER_TOP_Z]
     );
+    eqZ   = FEEDER_BOT_Z + torusR;
+    tRing = throatR + torusR;
+    arcDz = (FEEDER_TOP_Z - FEEDER_TOP_CH) - eqZ;
+    arcDr = inTopR - throatR;
+    arcR  = (arcDr * arcDr + arcDz * arcDz) / (2 * arcDr);
+
+    function rin(z) =
+        (z <= eqZ) ? throatR :
+        (z <= zCh) ? (throatR + arcR - sqrt(max(0, arcR * arcR - (z - eqZ) * (z - eqZ)))) :
+        (inTopR + (z - zCh));
+
+    function rout(z) =
+        (z <= eqZ) ? (tRing + torusR) :
+        (z <= zCh) ? ((tRing + torusR) + (outTopR - (tRing + torusR)) * ((z - eqZ) / arcDz)) :
+        (outTopR - (z - zCh));
+
+    function wallProf(nA = 20, nT = 18) = concat(
+        [[rin(FEEDER_TOP_Z), FEEDER_TOP_Z], [rout(FEEDER_TOP_Z), FEEDER_TOP_Z]],
+        [[outTopR, zCh]],
+        [[tRing + torusR, eqZ]],
+        [for (i = [1 : nT]) let(b = 360 - 180 * i / nT) [tRing + torusR * cos(b), eqZ + torusR * sin(b)]],
+        [for (i = [1 : nA]) let(z = eqZ + arcDz * i / nA) [rin(z), z]]
+    );
+
+    zValsLocal = concat(
+        [for (i = [0 : nArc]) eqZ + (zCh - eqZ) * i / nArc],
+        [FEEDER_TOP_Z]
+    );
 
     union() {
-        // (a) Main continuous 262° toroidal trumpet sweep (100% smooth R19.875 + R2.15!)
-        rotate([0, 0, FEEDER_SLOT_ANG + FEEDER_ALPHA_BOT])
+        // (a) Main continuous 262° toroidal trumpet sweep (100% C1-smooth!)
+        rotate([0, 0, slotAng + FEEDER_ALPHA_BOT])
         rotate_extrude(angle = 360 - 2 * FEEDER_ALPHA_BOT, convexity = 6, $fn = 64)
-        polygon(_feederWallProfile());
+        polygon(wallProf());
 
         // (b) Twin 3D bullnose-rounded slot cheek extensions (lofted C1-smooth from 49° -> 29°)
-        //     Exact Z-node at chamfer breakpoint (Z=10.05) -> 0.000mm seam flush with rotate_extrude!
         for (s = [-1, 1]) {
-            for (i = [0 : len(zVals) - 2]) {
-                z0 = zVals[i];
-                z1 = zVals[i + 1];
+            for (i = [0 : len(zValsLocal) - 2]) {
+                z0 = zValsLocal[i];
+                z1 = zValsLocal[i + 1];
                 for (sub = [0, 1]) {
                     fA = sub / 2;
                     fB = (sub + 1) / 2;
-                    a0A = FEEDER_SLOT_ANG + s * (FEEDER_ALPHA_BOT + (_f_alpha(z0) - FEEDER_ALPHA_BOT) * fA);
-                    a0B = FEEDER_SLOT_ANG + s * (FEEDER_ALPHA_BOT + (_f_alpha(z0) - FEEDER_ALPHA_BOT) * fB);
-                    a1A = FEEDER_SLOT_ANG + s * (FEEDER_ALPHA_BOT + (_f_alpha(z1) - FEEDER_ALPHA_BOT) * fA);
-                    a1B = FEEDER_SLOT_ANG + s * (FEEDER_ALPHA_BOT + (_f_alpha(z1) - FEEDER_ALPHA_BOT) * fB);
+                    a0A = slotAng + s * (FEEDER_ALPHA_BOT + (_f_alpha(z0) - FEEDER_ALPHA_BOT) * fA);
+                    a0B = slotAng + s * (FEEDER_ALPHA_BOT + (_f_alpha(z0) - FEEDER_ALPHA_BOT) * fB);
+                    a1A = slotAng + s * (FEEDER_ALPHA_BOT + (_f_alpha(z1) - FEEDER_ALPHA_BOT) * fA);
+                    a1B = slotAng + s * (FEEDER_ALPHA_BOT + (_f_alpha(z1) - FEEDER_ALPHA_BOT) * fB);
 
-                    rm0 = (_f_rin(z0) + _f_rout(z0)) / 2;
-                    t0  = max(0.35, (_f_rout(z0) - _f_rin(z0)) / 2);
-                    rm1 = (_f_rin(z1) + _f_rout(z1)) / 2;
-                    t1  = max(0.35, (_f_rout(z1) - _f_rin(z1)) / 2);
+                    rm0 = (rin(z0) + rout(z0)) / 2;
+                    t0  = max(0.35, (rout(z0) - rin(z0)) / 2);
+                    rm1 = (rin(z1) + rout(z1)) / 2;
+                    t1  = max(0.35, (rout(z1) - rin(z1)) / 2);
 
                     hull() {
                         translate([rm0 * cos(a0A), rm0 * sin(a0A), z0])
@@ -164,67 +191,151 @@ module mk3SmoothToroidFunnel() {
             }
 
             // (c) Exact C1-tangent hemispherical bullnose cap terminating both bottom torus ends!
-            angEnd = FEEDER_SLOT_ANG + s * FEEDER_ALPHA_BOT;
-            translate([FEEDER_TORUS_RING * cos(angEnd), FEEDER_TORUS_RING * sin(angEnd), FEEDER_EQ_Z])
-            sphere(r = FEEDER_TORUS_R, $fn = 36);
+            angEnd = slotAng + s * FEEDER_ALPHA_BOT;
+            translate([tRing * cos(angEnd), tRing * sin(angEnd), eqZ])
+            sphere(r = torusR, $fn = 36);
+        }
+    }
+}
+
+module _feederInnerBoreVoidCustom(throatR = FEEDER_THROAT_R, torusR = FEEDER_TORUS_R, inTopR = FEEDER_IN_TOP_R, nArc = 24) {
+    eqZ   = FEEDER_BOT_Z + torusR;
+    zCh   = FEEDER_TOP_Z - FEEDER_TOP_CH;
+    arcDz = zCh - eqZ;
+    arcDr = inTopR - throatR;
+    arcR  = (arcDr * arcDr + arcDz * arcDz) / (2 * arcDr);
+    function rin(z) =
+        (z <= eqZ) ? throatR :
+        (z <= zCh) ? (throatR + arcR - sqrt(max(0, arcR * arcR - (z - eqZ) * (z - eqZ)))) :
+        (inTopR + (z - zCh));
+
+    rotate_extrude($fn = 64)
+    polygon(concat(
+        [[0, FEEDER_TOP_Z + 1.0], [rin(FEEDER_TOP_Z) + 1.0, FEEDER_TOP_Z + 1.0]],
+        [[rin(FEEDER_TOP_Z), FEEDER_TOP_Z]],
+        [for (i = [nArc : -1 : 0]) let(z = eqZ + arcDz * i / nArc) [rin(z), z]],
+        [[throatR, FEEDER_BOT_Z - 1.0], [0, FEEDER_BOT_Z - 1.0]]
+    ));
+}
+
+// Shared v2.4 Zero-Hardware 45° Dovetail Tongue + Rear Compliant Snap-Latch (fits identical Fairing slot!)
+module _feederDovetailAndSnapBase() {
+    clr = tolSlide;
+    union() {
+        // Full 5.5mm-thick 45° dovetail slide tongue mating directly into v2.4 Fairing
+        translate([MK3_CX, -141.8, FEEDER_DOVE_Z0])
+        rotate([90, 0, 0])
+        linear_extrude(8.8)
+        polygon([
+            [-(10.5 - clr), 0],
+            [ (10.5 - clr), 0],
+            [ ( 6.8 - clr), FEEDER_DOVE_H],
+            [-( 6.8 - clr), FEEDER_DOVE_H]
+        ]);
+
+        // Sleek self-supporting rear neck gusset (Z = 1.6 .. 5.0, strictly Y <= -146.5 clear of comb!)
+        hull() {
+            translate([MK3_CX, -148.5, FEEDER_DOVE_Z0 - 0.15])
+            chamferBox(w = 13.0, d = 4.0, h = 0.25, r = 1.8, cBot = 0, cTop = 0);
+            translate([MK3_CX, YARN_DEPOSIT_Y + 3.2, FEEDER_DOVE_Z0 - 0.15])
+            cylinder(h = 0.25, r = 3.5, $fn = 24);
+            translate([MK3_CX, YARN_DEPOSIT_Y + 3.2, 1.6])
+            cylinder(h = 0.25, r = 3.1, $fn = 24);
+        }
+
+        // v2.4 ZERO-HARDWARE COMPLIANT REAR SNAP-LATCH TAB
+        translate([MK3_CX, -137.5, FEEDER_TOP_Z - 1.6])
+        chamferBox(w = 9.0, d = 10.5, h = 1.6, r = 1.2, cBot = 0, cTop = 0);
+        translate([MK3_CX, -136.5, FEEDER_TOP_Z - 1.55])
+        rotate([0, 90, 0])
+        linear_extrude(8.2, center = true)
+        polygon([[0, -1.6], [0, 1.6], [1.0, 0.3], [1.0, -0.5]]);
+    }
+}
+
+// ============================================================================
+// 2. COMPLETE MKIII v2.5 QUICK-SWAP SINGLE-COLOR PLA YARN FEEDER INSERT
+// ============================================================================
+module mk3YarnFeederInsert() {
+    union() {
+        translate([MK3_CX, YARN_DEPOSIT_Y, 0])
+        mk3SmoothToroidFunnel();
+
+        difference() {
+            _feederDovetailAndSnapBase();
+            translate([MK3_CX, YARN_DEPOSIT_Y, 0])
+            _feederInnerBoreVoid();
         }
     }
 }
 
 // ============================================================================
-// 2. COMPLETE MKIII v2.5 QUICK-SWAP PLA YARN FEEDER INSERT (ZERO HARDWARE!)
+// 2B. OPTIONAL DUAL-COLOR FAIR-ISLE & PLATING TOROIDAL YARN FEEDER INSERT (v2.7!)
 // ============================================================================
-module mk3YarnFeederInsert() {
-    clr = tolSlide; // 0.25mm smooth slide fit inside v2.4 Fairing dovetail
+// Tandem symmetric centerline layout (X = 91.0 -> 100% identical L->R & R->L plating!):
+//   - Port A (Main / Rear Yarn)      : (91.0, -155.1, Z_bot = -2.60), Ø4.0mm throat
+//       -> Caught by BOTH TUCK/Half-Rise B-needles (hook [-158.4..-148.9]) & Full-Knit Plating!
+//   - Port B (Secondary / Front Yarn): (91.0, -163.0, Z_bot = -2.60), Ø3.4mm throat
+//       -> 7.9mm forward of Port A: DEAD-CENTER inside Full-Knit D-needle hook ([-168.0..-158.5]),
+//          while +4.6mm CLEAR in front of TUCK/B-needle hookTip (-158.4 -> 0% accidental catch!)
+//   - Port A quick-thread slot opens Left-Side (-155°); Port B opens Front-Right (-70°):
+//       -> Two yarns NEVER tangle or cross, 0° overhang upside-down print, 1-sec dovetail swap!
+FEEDER_DUAL_B_Y = -163.0;
 
-    union() {
-        // (a) Smooth zero-sharp-turn toroidal funnel positioned at exact KR830 deposit point
-        translate([MK3_CX, YARN_DEPOSIT_Y, 0])
-        mk3SmoothToroidFunnel();
+module mk3YarnFeederDualColor() {
+    portA_inTopR  = 3.40; // Top funnel mouth Ø7.7mm -> leaves 1.60mm solid top divider wall to Port B!
+    portA_outTopR = 6.60; // Smooth outer bell Ø13.2mm (+1.5mm clear of Fairing!)
+    portB_throatR = 1.70; // Ø3.4mm smooth throat (fingering / sport / DK)
+    portB_torusR  = 1.80; // Full R1.80mm bottom exit torus (4.20mm solid divider at throats!)
+    portB_inTopR  = 2.90; // Top funnel mouth Ø6.7mm -> 3.4+2.9=6.3 < 7.9mm (1.60mm solid wall to top!)
+    portB_outTopR = 5.60; // Outer bell Ø11.2mm (+11mm clear of Fairing & Stripper!)
 
-        // (b) 45° Dovetail Tongue + Rear Compliant Snap-Latch + Sleek Rear Neck Fillet
-        //     Carved cleanly by `_feederInnerBoreVoid()` so nothing ever pokes into the funnel!
-        difference() {
-            union() {
-                // Full 5.5mm-thick 45° dovetail slide tongue mating directly into v2.4 Fairing
-                // Ends flush at Y = -150.6 (Fairing visibility window edge -150.5 -> ZERO protruding ears!)
-                translate([MK3_CX, -141.8, FEEDER_DOVE_Z0])
-                rotate([90, 0, 0])
-                linear_extrude(8.8)
-                polygon([
-                    [-(10.5 - clr), 0],
-                    [ (10.5 - clr), 0],
-                    [ ( 6.8 - clr), FEEDER_DOVE_H],
-                    [-( 6.8 - clr), FEEDER_DOVE_H]
-                ]);
+    difference() {
+        union() {
+            // Port A (Rear Main Color @ Y = -155.1, slot opens Left-Side at -155°!)
+            translate([MK3_CX, YARN_DEPOSIT_Y, 0])
+            mk3SmoothToroidFunnel(
+                slotAng = -155.0,
+                inTopR  = portA_inTopR,
+                outTopR = portA_outTopR
+            );
 
-                // Sleek self-supporting rear neck gusset (Z = 1.6 .. 5.0) bracing ONLY the rear
-                // of the nozzle cleanly into the dovetail underside (tapers inward upside-down -> 0° overhang!)
-                // Stays strictly Y <= -146.5 (+2.5mm clear of comb tips & +1.6mm above comb top!)
-                hull() {
-                    translate([MK3_CX, -148.5, FEEDER_DOVE_Z0 - 0.15])
-                    chamferBox(w = 13.0, d = 4.0, h = 0.25, r = 1.8, cBot = 0, cTop = 0);
-                    translate([MK3_CX, YARN_DEPOSIT_Y + 3.2, FEEDER_DOVE_Z0 - 0.15])
-                    cylinder(h = 0.25, r = 3.5, $fn = 24);
-                    translate([MK3_CX, YARN_DEPOSIT_Y + 3.2, 1.6])
-                    cylinder(h = 0.25, r = 3.1, $fn = 24);
-                }
+            // Port B (Front Plating / Fair-Isle Color @ Y = -163.0, slot opens Front-Right at -70°!)
+            translate([MK3_CX, FEEDER_DUAL_B_Y, 0])
+            mk3SmoothToroidFunnel(
+                slotAng = -70.0,
+                throatR = portB_throatR,
+                torusR  = portB_torusR,
+                inTopR  = portB_inTopR,
+                outTopR = portB_outTopR
+            );
 
-                // v2.4 ZERO-HARDWARE COMPLIANT REAR SNAP-LATCH TAB (REPLACES M3x10 BOLT!)
-                // Flush with Z_world = 10.5 (prints DEAD FLAT on bed upside-down -> 0° overhang!)
-                translate([MK3_CX, -137.5, FEEDER_TOP_Z - 1.6])
-                chamferBox(w = 9.0, d = 10.5, h = 1.6, r = 1.2, cBot = 0, cTop = 0);
-                // 45° snap-catch barb growing DOWN in world (UP on print bed -> 0° overhang!)
-                translate([MK3_CX, -136.5, FEEDER_TOP_Z - 1.55])
-                rotate([0, 90, 0])
-                linear_extrude(8.2, center = true)
-                polygon([[0, -1.6], [0, 1.6], [1.0, 0.3], [1.0, -0.5]]);
+            // Solid continuous central stiffening bridge fusing Port A & Port B cleanly (Z = 0.2 .. 10.1 -> 0° overhang!)
+            hull() {
+                translate([MK3_CX, YARN_DEPOSIT_Y - 1.5, 0.2])
+                cylinder(h = FEEDER_TOP_Z - 0.55, r = 4.6, $fn = 24);
+                translate([MK3_CX, FEEDER_DUAL_B_Y + 1.5, 0.2])
+                cylinder(h = FEEDER_TOP_Z - 0.55, r = 4.2, $fn = 24);
             }
 
-            // Carve exact smooth inner funnel profile through dovetail/neck overlap!
-            translate([MK3_CX, YARN_DEPOSIT_Y, 0])
-            _feederInnerBoreVoid();
+            // Identical v2.4 zero-hardware 45° dovetail tongue + rear snap-latch
+            _feederDovetailAndSnapBase();
         }
+
+        // Carve BOTH clean C1-smooth toroidal interiors completely through the bridge & dovetail!
+        translate([MK3_CX, YARN_DEPOSIT_Y, 0])
+        _feederInnerBoreVoidCustom(
+            throatR = FEEDER_THROAT_R,
+            torusR  = FEEDER_TORUS_R,
+            inTopR  = portA_inTopR
+        );
+
+        translate([MK3_CX, FEEDER_DUAL_B_Y, 0])
+        _feederInnerBoreVoidCustom(
+            throatR = portB_throatR,
+            torusR  = portB_torusR,
+            inTopR  = portB_inTopR
+        );
     }
 }
 
@@ -239,13 +350,27 @@ if (partMode == "insert_print" || partMode == "all_print") {
     rotate([180, 0, 0])
     translate([-MK3_CX, -YARN_DEPOSIT_Y, 0])
     mk3YarnFeederInsert();
+} else if (partMode == "dual_print") {
+    translate([0, 0, FEEDER_TOP_Z])
+    rotate([180, 0, 0])
+    translate([-MK3_CX, -YARN_DEPOSIT_Y, 0])
+    mk3YarnFeederDualColor();
 } else if (partMode == "assembled") {
     color("#fbbf24") mk3YarnFeederInsert();
+} else if (partMode == "dual_assembled") {
+    color("#38bdf8") mk3YarnFeederDualColor();
 } else if (partMode == "cutaway") {
     // Diagnostic XZ cutaway right through yarn axis (Y = YARN_DEPOSIT_Y) showing C1 toroidal path!
     difference() {
         color("#fbbf24") mk3YarnFeederInsert();
         translate([MK3_CX - 30, YARN_DEPOSIT_Y - 30, -10])
         cube([60, 30, 30]);
+    }
+} else if (partMode == "dual_cutaway") {
+    // Diagnostic YZ cutaway right through X = MK3_CX showing BOTH Port A (-155.1) & Port B (-163.0) C1 paths!
+    difference() {
+        color("#38bdf8") mk3YarnFeederDualColor();
+        translate([MK3_CX, -180, -10])
+        cube([30, 60, 30]);
     }
 }

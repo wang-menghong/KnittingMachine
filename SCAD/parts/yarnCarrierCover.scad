@@ -229,8 +229,8 @@ module mk3CarriageHandleRear() {
 // Clean flat 6.0mm outer/inner bolt ears at X=14, 56 & X=126, 168 with sculpted ergonomic finger loop!
 module mk3CarriageHandleFrontSplitSide(side = "left") {
     baseZ  = MK3_DECK_Z1; // 23.0mm
-    archY  = -115.75;     // Spans Y in [-121.0, -110.5] (10.5mm deep)
-    depthY = 10.5;
+    archY  = -115.0;      // v2.7: Spans Y in [-121.0, -109.0] (12.0mm deep -> 2.95mm walls around M3!)
+    depthY = 12.0;
     topZ   = 46.5;        // Sleek 23.5mm rise with comfortable ergonomic grip loop!
 
     module leftWing() {
@@ -358,14 +358,14 @@ if (partMode == "fairing_print") {
     mk3CarriageHandleRear();
 } else if (partMode == "handle_front_split_print") {
     // Lay BOTH left & right wing handles flat on Y-side face at Z=0 on one plate -> ZERO supports!
-    translate([-35.0, -35.0, 10.5 / 2])
+    translate([-35.0, -35.0, 12.0 / 2])
     rotate([-90, 0, 0])
-    translate([0, 115.75, 0])
+    translate([0, 115.0, 0])
     mk3CarriageHandleFrontSplitSide("left");
 
-    translate([-115.0, -35.0, 10.5 / 2])
+    translate([-115.0, -35.0, 12.0 / 2])
     rotate([-90, 0, 0])
-    translate([0, 115.75, 0])
+    translate([0, 115.0, 0])
     mk3CarriageHandleFrontSplitSide("right");
 } else if (partMode == "all_print") {
     translate([-MK3_CX, 150.0, -FAIRING_APRON_Z0])

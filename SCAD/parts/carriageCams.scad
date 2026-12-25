@@ -203,8 +203,8 @@ module mk3RaisingLowerTip(liftZ = 0) {
 //   - "T" (TUCK) lever starts at 3 o'clock (Right) -> turns 90° CW to 6 o'clock (Front),
 //     100% clear of all levers & collars!
 module mk3LiftCamLever(label = "S", armDir = -1, engagedAngle = 0) {
-    od = 16.0;
-    id = 8.8;  // Clears Ø8.2mm Lift Cap nut boss & Ø6.8x5.2mm double-flat stem cleanly!
+    od = 17.8; // v2.7: widened for Ø10.4mm LiftCap hub (still 0.4mm clear between SLIP & TUCK!)
+    id = 11.0; // Clears Ø10.4mm LiftCap hub by +0.30mm/side!
     baseH = 2.6;
     liftH = CAM_LIFT_STROKE; // 11.2mm vertical rise
     nSteps = 18;
@@ -216,71 +216,70 @@ module mk3LiftCamLever(label = "S", armDir = -1, engagedAngle = 0) {
             // Base cylindrical collar + smooth twin 180-deg symmetric helical lift ramps
             cylinder(h = baseH, d = od, $fn = 40);
 
-            // Twin opposite helical ramp sectors (start at +32 deg so 4.0mm LiftCap wing sits 100% clear in 0-deg pocket!)
+            // Twin opposite helical ramp sectors (overlapped by 0.6 deg & starting at r=2.5 -> 0 non-manifold edges!)
             for (rotBase = [32, 212]) {
                 rotate([0, 0, rotBase]) {
                     for (i = [0 : nSteps - 1]) {
-                        a0 = i * (42.0 / nSteps);
-                        a1 = (i + 1) * (42.0 / nSteps);
+                        a0 = i * (42.0 / nSteps) - 0.3;
+                        a1 = (i + 1) * (42.0 / nSteps) + 0.3;
                         hStep = baseH + liftH * ((i + 1) / nSteps);
                         linear_extrude(hStep)
                         polygon([
-                            [0, 0],
+                            [2.5 * cos(a0), 2.5 * sin(a0)],
                             [od / 2 * cos(a0), od / 2 * sin(a0)],
-                            [od / 2 * cos(a1), od / 2 * sin(a1)]
+                            [od / 2 * cos(a1), od / 2 * sin(a1)],
+                            [2.5 * cos(a1), 2.5 * sin(a1)]
                         ]);
                     }
-                    // Flat top locking landing shelf (42..80 deg -> world 74..112 deg -> locks squarely at 90-deg CW turn!)
+                    // Flat top locking landing shelf (41..80 deg -> locks squarely at 90-deg CW turn!)
                     linear_extrude(baseH + liftH)
                     polygon([
-                        [0, 0],
+                        [2.5 * cos(41), 2.5 * sin(41)],
                         [od / 2 * cos(41), od / 2 * sin(41)],
                         [od / 2 * cos(60), od / 2 * sin(60)],
-                        [od / 2 * cos(80), od / 2 * sin(80)]
+                        [od / 2 * cos(80), od / 2 * sin(80)],
+                        [2.5 * cos(80), 2.5 * sin(80)]
                     ]);
                 }
             }
 
-            // Ergonomic finger lever handle (fuses solidly to collar outer wall r>=7.85mm; clears LiftCap wings!)
+            // Ergonomic finger lever handle (fuses solidly to collar outer wall r>=8.65mm; clears LiftCap wings!)
             difference() {
                 if (elevateArm) {
-                    // Lower neck stays strictly r<=10.2 below Z_local=6.2 (clears Yoke -53.0 at Dial 10 by +0.8mm!),
-                    // elevated thumb tab at Z_local=6.4..11.0 (Z_world=29.4..34.0, +0.65mm ABOVE Yoke!),
-                    // outer tip at R = 11.0 + 3.0 = 14.0mm (Y=-50.0 at 12 o'clock -> +1.1mm clear of Dial knurls!)
                     union() {
-                        translate([armDir * 8.4, 0, 0])
-                        cylinder(h = 11.0, d = 3.6, $fn = 24);
+                        translate([armDir * 9.0, 0, 0])
+                        cylinder(h = 11.0, d = 3.8, $fn = 24);
                         hull() {
-                            translate([armDir * 8.4, 0, 6.4])
-                            cylinder(h = 4.6, d = 3.6, $fn = 24);
-                            translate([armDir * 11.0, 0, 6.4])
+                            translate([armDir * 9.0, 0, 6.4])
+                            cylinder(h = 4.6, d = 3.8, $fn = 24);
+                            translate([armDir * 11.4, 0, 6.4])
                             cylinder(h = 4.6, d = 5.8, $fn = 24);
                         }
                     }
                 } else {
                     hull() {
-                        translate([armDir * 9.0, 0, 0])
+                        translate([armDir * 9.6, 0, 0])
                         cylinder(h = 5.0, d = 6.6, $fn = 24);
-                        translate([armDir * 15.5, 0, 0])
+                        translate([armDir * 16.0, 0, 0])
                         cylinder(h = 5.0, d = 8.0, $fn = 24);
                     }
                 }
-                // Keep LiftCap wing track (r <= 7.85mm above baseH=2.6mm) 100% open & unobstructed!
+                // Keep LiftCap wing track (r <= 8.65mm above baseH=2.6mm) 100% open & unobstructed!
                 translate([0, 0, baseH])
                 cylinder(h = baseH + liftH + 4, d = od - 0.3, $fn = 40);
             }
         }
         // Center bore for Lift Cap / double-flat stem
         translate([0, 0, -1])
-        cylinder(h = baseH + liftH + 4, d = id, $fn = 28);
+        cylinder(h = baseH + liftH + 4, d = id, $fn = 32);
 
         // Embossed letter on finger lever tip
         if (elevateArm) {
-            translate([armDir * 11.2, -1.6, 10.45])
+            translate([armDir * 11.5, -1.6, 10.45])
             linear_extrude(1.0)
             text(label, size = 3.6, halign = "center", font = "Liberation Sans:style=Bold");
         } else {
-            translate([armDir * 15.2, -1.9, 4.45])
+            translate([armDir * 15.6, -1.9, 4.45])
             linear_extrude(1.0)
             text(label, size = 4.2, halign = "center", font = "Liberation Sans:style=Bold");
         }
@@ -293,13 +292,13 @@ module mk3LiftCamLever(label = "S", armDir = -1, engagedAngle = 0) {
 module mk3LiftCap() {
     difference() {
         union() {
-            // Central hub + M3 hex-nut boss (Ø8.2mm -> +0.30mm clear inside Ø8.8mm collar bore!)
-            cylinder(h = 6.8, d = 8.2, $fn = 28);
-            // Cross-bar follower wings (w=15.2 -> r=7.6mm < 7.85mm track, d=4.0 -> +5° clear of 32° ramp!)
+            // v2.7: Reinforced Ø10.4mm hub (2.30mm flat wall / 4.3mm corner wall around M3 hex nut; +0.30mm clear inside Ø11.0 bore!)
+            cylinder(h = 6.8, d = 10.4, $fn = 32);
+            // Cross-bar follower wings (w=16.8 -> r=8.4mm < 8.65mm track, d=4.2 -> clean fit in 0-deg pocket!)
             translate([0, 0, 2.2])
-            chamferBox(w = 15.2, d = 4.0, h = 4.6, r = 1.0, cBot = 0.4, cTop = 0.4);
+            chamferBox(w = 16.8, d = 4.2, h = 4.6, r = 1.0, cBot = 0.4, cTop = 0.4);
         }
-        // Central M3 shaft bore + top captive DIN 934 M3 hex nut pocket
+        // Central M3 shaft bore + top captive DIN 934 M3 hex nut pocket (rot=0 aligns corners along 16.8mm wings!)
         translate([0, 0, -1])
         cylinder(h = 9.0, d = M3_CLEAR, $fn = 24);
         translate([0, 0, 3.8])
@@ -311,7 +310,8 @@ module mk3LiftCap() {
 // 6. LEFT & RIGHT HOLD / RUSSEL FLIPPER CAMS + TOP N / H THUMB LEVERS
 // ============================================================================
 // Local origin at pivot [0,0], Z in [2.2, 15.0].
-// `angleDeg` = 0 -> Hold (H, tucked behind Y=-96.8); 27 -> Normal (N, sweeps E-needles)
+// `angleDeg` = 0 -> Hold (H, tucked behind Y=-97.0); 32 -> Normal (N, sweeps E-needles)
+// v2.7: Reinforced Ø8.4mm pivot boss + top-down M3x25 bolt threading into M3_TAP (2.82mm solid wall!)
 module mk3HoldFlipper(side = "left", angleDeg = 0) {
     pivotXY = (side == "left") ? HOLD_PIVOT_L : HOLD_PIVOT_R;
     rotSign = (side == "left") ? 1 : -1;
@@ -328,19 +328,18 @@ module mk3HoldFlipper(side = "left", angleDeg = 0) {
             } else {
                 mirror([1, 0]) holdFlipperLocal2D(r = 0.8);
             }
-            // Pivot boss cylinder (Ø6.0mm) + D-flat key shaft rising to top lever
+            // Reinforced pivot boss cylinder (Ø8.4mm -> 2.82mm solid PLA wall around M3_TAP!)
             translate([0, 0, MK3_CAM_Z0])
-            cylinder(h = MK3_CAM_H, d = 5.8, $fn = 28);
+            chamferExtrude(h = MK3_CAM_H, cBot = elephantChamfer, cTop = 0)
+            circle(d = 8.4, $fn = 32);
         }
-        // M3x25 through-bolt countersunk from Z=2.2 underside + 0.2mm bridge
-        translate([0, 0, MK3_CAM_Z0 - 0.1])
-        cylinder(h = 3.6, d = M3_HEAD_DIAM, $fn = 24);
-        translate([0, 0, MK3_CAM_Z0 + 3.5 + layerHeight])
-        cylinder(h = MK3_CAM_H + 2, d = M3_CLEAR, $fn = 24);
+        // Top-down M3x25 self-tapping thread bore (12.8mm full-height thread engagement, ZERO weak underside counterbore!)
+        translate([0, 0, MK3_CAM_Z0 - 0.5])
+        cylinder(h = MK3_CAM_H + 2.0, d = M3_TAP, $fn = 24);
     }
 }
 
-// Top N/H Thumb Lever sitting at Z = 23.2 .. 29.0 (clamped via M3x25 bolt + captive hex nut)
+// Top N/H Thumb Lever sitting at Z = 23.2 .. 29.0 (top-down M3x25 countersunk into Ø11.4mm hub -> 2.65mm wall!)
 module mk3HoldLever(side = "left", angleDeg = 0) {
     pivotXY = (side == "left") ? HOLD_PIVOT_L : HOLD_PIVOT_R;
     rotSign = (side == "left") ? 1 : -1;
@@ -351,18 +350,19 @@ module mk3HoldLever(side = "left", angleDeg = 0) {
     difference() {
         union() {
             hull() {
-                cylinder(h = 5.6, d = 10.5, $fn = 28);
+                cylinder(h = 5.6, d = 11.4, $fn = 32);
                 translate([dirX * 15.5, 0, 0])
-                cylinder(h = 5.6, d = 7.5, $fn = 24);
+                cylinder(h = 5.6, d = 7.8, $fn = 24);
             }
             // Tactile detent nub underneath at R=11.0mm engaging chassis H/N dimples!
             translate([dirX * 11.0, 0, -0.5])
             sphere(d = 2.4, $fn = 16);
         }
         translate([0, 0, -1])
-        cylinder(h = 8.0, d = M3_CLEAR, $fn = 24);
-        translate([0, 0, 2.8])
-        m3RetentionPocket(style = nutStyle, depth = M3_NUT_H + 1.0, rot = 0);
+        cylinder(h = 3.4 - layerHeight, d = M3_CLEAR, $fn = 24);
+        // Top flush M3x25 cap-head counterbore (prints face-down on bed with 0.2mm bridge -> zero supports, 2.65mm wall!)
+        translate([0, 0, 2.4])
+        cylinder(h = 4.0, d = M3_HEAD_DIAM, $fn = 28);
     }
 }
 

@@ -195,7 +195,7 @@ module testPatternRunner4NChassis() {
         // Crisp embossed label
         translate([68.0, -70.0, PR_DECK_Z1 - 0.55])
         linear_extrude(0.8)
-        text("v3.7.1 MINI", size = 3.8, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
+        text("v3.8 MINI", size = 3.8, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
     }
 }
 

@@ -62,14 +62,14 @@ PR_CEIL_Z    = 16.6;   // Underside of closed top deck (+0.4 mm Z clearance abov
 PR_DECK_Z0   = 15.0;   // Perimeter runner junction Z
 PR_DECK_Z1   = 22.0;   // Top of closed sled deck (5.4 mm solid roof over coupler pocket!)
 
-// TWO-MODULE LINKED PIVOTS, SPLIT CLAMP & EXACT NONLINEAR PIN-IN-SLOT KINEMATICS (100% REAL STL WALLS!)
-PR_P1        = [44.0, -68.0]; // Module 1 (Part 1A + 1B) primary underside M3x16 pivot
-PR_K1        = [28.0, -68.0]; // Secondary underside M3x10/M3x12 clamp bolt joining Part 1B -> Part 1A!
-PR_KEY_POS   = [35.5, -68.0]; // Positive Anti-Rotation Shear Key (6.4 x 4.6 x 1.6mm tenon + mortise!)
-PR_P2        = [94.0, -70.0]; // Module 2 (Full-Throw Straight Switch Tongue) underside M3x16 pivot
-PR_C_IDLE    = [102.0, -70.0]; // Positive 2-Way Coupler Pin/Fork center in IDLE (R2 = 8.0 mm!)
-PR_ANG1_MAX  = 4.0;           // +4.0° CCW gentle lift on Module 1
-PR_ANG2_MAX  = 30.42;         // Exact asin((rot(C_IDLE, P1, 4°).y - P2.y) / 8.0) = +30.42° CCW (7.6x gain!)
+// TWO-MODULE LINKED PIVOTS, SPLIT CLAMP & EXACT NONLINEAR PIN-IN-SLOT KINEMATICS (v3.8 WALL-HARDENED!)
+PR_P1        = [44.0, -68.0];  // Module 1 (Part 1A + 1B) primary underside M3x16 pivot (Ø12.0mm hub -> 2.95mm wall!)
+PR_K1        = [28.0, -66.2];  // Secondary underside M3x10/M3x12 clamp bolt (Ø12.0mm hub, +1.2mm clear of PR_D_EXIT!)
+PR_KEY_POS   = [35.8, -67.1];  // Positive Anti-Rotation Shear Key (6.4 x 4.6 x 1.6mm tenon + mortise!)
+PR_P2        = [93.2, -67.4];  // v3.8: Centered in B/D gap with Ø10.8mm hub -> 2.35mm wall around Ø6.1 counterbore!
+PR_C_IDLE    = [100.8, -67.5]; // v3.8: Centered 100% INSIDE un-bulged Switch Tongue body (ZERO overhanging cylinder!)
+PR_ANG1_MAX  = 4.0;            // +4.0° CCW gentle lift on Module 1
+PR_ANG2_MAX  = 31.28;          // Exact pin-in-slot coupled sweep for C_IDLE=[100.8,-67.5] around P2=[93.2,-67.4]!
 
 // Lever-Matched Reading Cam Geometry per Bar (0 errors, 0.000mm writeSwingPush, positive coupled clearance!)
 function prReadX(n)  = (n == 8) ? 72.30 : ((n == 6) ? 81.65 : 90.25);
@@ -84,25 +84,26 @@ function prRot2(p, piv, deg) = [
     piv[1] + (p[0] - piv[0]) * sin(deg) + (p[1] - piv[1]) * cos(deg)
 ];
 
-// Module 2 Full-Throw Straight, Zero-Bend Railway Switch Tongue in TRIGGERED (+30.42° CCW) pose (CCW winding!)
+// Module 2 Full-Throw Straight, Zero-Bend Railway Switch Tongue in TRIGGERED (+31.0° CCW) pose (CCW winding!)
 // Pushes every selected needle ALL THE WAY to exact Y = -77.70mm (D-track!) by X = 94.4 -> ZERO middle splitter needed!
+// Preserves exact original un-bulged top bypass slope so B-needles glide smoothly into -50.2 rear alcove!
 PR_TONGUE_TRIG = [
     [ 94.4, -75.3], // Full-throw D-track heel (seats needle directly at Y = -77.70mm!)
     [107.5, -58.0], // Smooth straight self-locking ramp!
     [107.5, -56.0], // Blunt 2.0 mm strong tip seated flush against Rear Guard stop (-55.8 mm)!
     [105.0, -56.0], // 2.5 mm flat anvil seat against Rear Guard!
-    [ 92.0, -66.5], // Smooth straight top bypass slope (ZERO L-bend, ZERO thin neck!)
+    [ 92.0, -66.5], // Exact original straight top bypass slope (ZERO B-needle snag!)
     [ 93.2, -73.0]  // Chamfered back-heel clearing 4N Reading Cam across full 0..4° sweep!
 ];
 
 // Module 1 Smooth Reading Cam in TRIGGERED (+4.0° CCW) pose (CCW winding!)
-function prSensTrig(n) = let(xr = prReadX(n), fw = prFlatW(n), rL = prRampL(n), rR = prRampR(n), h = prCamH(n)) [
+function prSensTrig(n) = let(xr = prReadX(n), fw = prFlatW(n), rL = prRampL(n), rR = prRampR(n), h = prCamH(n), topY = (n == 4) ? -72.8 : -70.5, earR = (n == 4) ? 0.0 : 0.6) [
     [xr - fw/2 - rL, -75.32 + h],
     [xr - fw/2,      -75.32],
     [xr + fw/2,      -75.32],
     [xr + fw/2 + rR, -75.32 + h],
-    [xr + fw/2 + rR + 0.6, -70.5],
-    [xr - fw/2 - rL - 0.8, -70.5]
+    [xr + fw/2 + rR + earR, topY],
+    [xr - fw/2 - rL - 0.6,  topY]
 ];
 
 // Return Tail (needle-free left end of Part 1A at X = 14.0, Y = -68.0 -> dY = -2.09 mm!)
@@ -167,9 +168,10 @@ module prSelfSupportingCounterbore(dBig, dSmall, zBigStart, zBigEnd, taperDir = 
 }
 
 // Module 2 (Full-Throw Straight Switch Tongue) 2D footprint in IDLE (0°) pose
+// v3.8: Ø10.8mm pivot hub (2.35mm wall around Ø6.1 counterbore!) + 100% solid seating under PR_C_IDLE!
 module prTongue2DIdle() {
     union() {
-        translate(PR_P2) circle(d = 8.0, $fn = 28);
+        translate(PR_P2) circle(d = 10.8, $fn = 32);
         translate(PR_P2)
         rotate([0, 0, -PR_ANG2_MAX])
         translate([-PR_P2[0], -PR_P2[1]])
@@ -178,12 +180,13 @@ module prTongue2DIdle() {
 }
 
 // Part 1B (Swappable Lower 4N/6N/8N Reading Cam Bar, Z = 2.4 .. 11.4) 2D footprint in IDLE (0°) pose
+// v3.8: Widened Ø12.0mm hubs at K1 & P1 (2.95mm solid wall around Ø6.1 counterbores!)
 module prCamBar2DIdle(repeatN = 8) {
     union() {
-        // Left Clamp & Anti-Rotation Key Stub (K1=(28,-68) -> Key=(35.5,-68) -> P1=(44,-68), needle-free!)
+        // Left Clamp & Anti-Rotation Key Stub (K1=(28,-66.2) -> Key=(35.8,-67.1) -> P1=(44,-68), needle-free!)
         hull() {
-            translate(PR_K1) circle(d = 9.0, $fn = 24);
-            translate(PR_P1) circle(d = 10.6, $fn = 28);
+            translate(PR_K1) circle(d = 12.0, $fn = 28);
+            translate(PR_P1) circle(d = 12.0, $fn = 28);
         }
         // Main chunky reading beam from P1 to Reading Cam — guaranteed positive coupled clearance to Module 2!
         translate(PR_P1)
@@ -192,21 +195,21 @@ module prCamBar2DIdle(repeatN = 8) {
         union() {
             if (repeatN == 4) {
                 hull() {
-                    translate(PR_P1)        circle(d = 9.6, $fn = 24);
-                    translate([82.0, -71.5]) circle(d = 6.8, $fn = 22);
+                    translate(PR_P1)        circle(d = 10.6, $fn = 24);
+                    translate([81.0, -73.0]) circle(d = 5.6, $fn = 22);
                 }
                 hull() {
-                    translate([82.0, -71.5]) circle(d = 6.8, $fn = 22);
-                    translate([90.0, -72.8]) circle(d = 3.8, $fn = 18);
+                    translate([81.0, -73.0]) circle(d = 5.6, $fn = 22);
+                    translate([88.5, -74.2]) circle(d = 3.2, $fn = 18);
                 }
             } else if (repeatN == 6) {
                 hull() {
-                    translate(PR_P1)        circle(d = 9.6, $fn = 24);
+                    translate(PR_P1)        circle(d = 10.6, $fn = 24);
                     translate([82.5, -70.5]) circle(d = 7.0, $fn = 22);
                 }
             } else {
                 hull() {
-                    translate(PR_P1)        circle(d = 9.6, $fn = 24);
+                    translate(PR_P1)        circle(d = 10.6, $fn = 24);
                     translate([74.5, -69.8]) circle(d = 7.4, $fn = 22);
                 }
             }
@@ -218,44 +221,47 @@ module prCamBar2DIdle(repeatN = 8) {
 }
 
 // Part 1A (Permanent Upper Coupler & Return Carrier, Z = 11.4 .. 16.2, COMPLETELY ABOVE NEEDLES!) in IDLE (0°) pose
-// Clears P2=(94,-70) Ø6.2mm thrust boss by >= +2.24 mm across full sweep!
+// v3.8: Ø12.0mm hubs at K1 & P1 (2.70mm+ wall around captive hex nut!) + arch clearing P2=[93.2,-67.4] thrust boss by >= +2.4mm!
 module prCouplerArm2DIdle() {
+    cx = PR_C_IDLE[0]; // 100.8
+    cy = PR_C_IDLE[1]; // -67.5
+    forkR = 4.10;      // 4.90mm slot + 3.30mm prong -> center offset = 2.45 + 1.65 = 4.10mm!
     union() {
         // Left Return Tail & K1 Clamp Spine (X = 14 .. 44)
         hull() {
-            translate(PR_TAIL_IDLE) circle(d = 9.0, $fn = 24);
-            translate(PR_K1)        circle(d = 9.6, $fn = 24);
-            translate(PR_P1)        circle(d = 10.6, $fn = 28);
+            translate(PR_TAIL_IDLE) circle(d = 10.4, $fn = 24);
+            translate(PR_K1)        circle(d = 12.0, $fn = 28);
+            translate(PR_P1)        circle(d = 12.0, $fn = 28);
         }
         // Extra rear pad on Return Tail for captive Pen-Spring Cradle (-Y) & Rubber-Band Boss (+Y)
         translate([PR_TAIL_X, PR_TAIL_Y - 1.5])
         square([8.4, 5.4], center = true);
 
-        // Smooth Rear-Bypass Arch clearing P2=(94,-70) Ø6.2mm thrust boss by >= +2.24 mm!
+        // Smooth Rear-Bypass Arch clearing P2=(93.2,-67.4) Ø6.2mm thrust boss (top=-64.3) by >= +2.5 mm!
         hull() {
-            translate(PR_P1)         circle(d = 9.6, $fn = 24);
-            translate([76.0, -63.0]) circle(d = 6.4, $fn = 22);
+            translate(PR_P1)         circle(d = 10.6, $fn = 24);
+            translate([75.0, -61.0]) circle(d = 6.4, $fn = 22);
         }
         hull() {
-            translate([76.0, -63.0]) circle(d = 6.4, $fn = 22);
-            translate([94.0, -61.5]) circle(d = 5.2, $fn = 22);
+            translate([75.0, -61.0]) circle(d = 6.4, $fn = 22);
+            translate([93.2, -59.2]) circle(d = 5.2, $fn = 22);
         }
         hull() {
-            translate([94.0, -61.5])  circle(d = 5.2, $fn = 22);
-            translate([106.8, -65.9]) circle(d = 4.2, $fn = 20);
+            translate([93.2, -59.2])         circle(d = 5.2, $fn = 22);
+            translate([cx + 4.8, cy + forkR]) circle(d = 4.2, $fn = 20);
         }
-        // Positive 2-Way Open-Left U-Fork (4.90 mm slot embracing Module 2's Ø4.4 mm Coupler Pin at C_IDLE=[102,-70]!)
+        // Positive 2-Way Open-Left U-Fork (4.90 mm slot embracing Module 2's Ø4.4 mm Coupler Pin at PR_C_IDLE=[100.8,-67.5]!)
         hull() {
-            translate([100.7, -65.9]) circle(d = 3.3, $fn = 18);
-            translate([106.8, -65.9]) circle(d = 3.3, $fn = 18);
-        }
-        hull() {
-            translate([106.8, -65.9]) circle(d = 3.6, $fn = 18);
-            translate([106.8, -74.1]) circle(d = 3.6, $fn = 18);
+            translate([cx - 1.3, cy + forkR]) circle(d = 3.3, $fn = 18);
+            translate([cx + 4.8, cy + forkR]) circle(d = 3.3, $fn = 18);
         }
         hull() {
-            translate([100.7, -74.1]) circle(d = 3.3, $fn = 18);
-            translate([106.8, -74.1]) circle(d = 3.3, $fn = 18);
+            translate([cx + 4.8, cy + forkR]) circle(d = 3.6, $fn = 18);
+            translate([cx + 4.8, cy - forkR]) circle(d = 3.6, $fn = 18);
+        }
+        hull() {
+            translate([cx - 1.3, cy - forkR]) circle(d = 3.3, $fn = 18);
+            translate([cx + 4.8, cy - forkR]) circle(d = 3.3, $fn = 18);
         }
     }
 }
@@ -409,18 +415,18 @@ module patternSwitchTongue(triggered = false) {
             linear_extrude(PR_LEV_H)
             prTongue2DIdle();
 
-            // (b) Stout Ø4.4mm Positive 2-Way Coupler Pin + 0.8mm x 45° Root Fillet Collar (1.85x stronger root!)
+            // (b) Stout Ø4.4mm Positive 2-Way Coupler Pin + 0.4mm x 45° Root Fillet Collar (100% INSIDE tongue body!)
             translate([PR_C_IDLE[0], PR_C_IDLE[1], PR_LEV_Z1 - 0.2])
             cylinder(h = PR_CPL_H - 0.2, d = 4.4, $fn = 24);
             translate([PR_C_IDLE[0], PR_C_IDLE[1], PR_LEV_Z1 - 0.05])
-            cylinder(h = 0.85, d1 = 6.0, d2 = 4.4, $fn = 24);
+            cylinder(h = 0.55, d1 = 5.2, d2 = 4.4, $fn = 24);
         }
 
-        // (c) Dedicated Underside M3x16 Pivot Bore + 45° Self-Supporting Flush Cap-Head Counterbore!
+        // (c) Dedicated Underside M3x16 Pivot Bore + 45° Self-Supporting Flush Cap-Head Counterbore (2.35mm wall!)
         translate([PR_P2[0], PR_P2[1], PR_LEV_Z0 - 0.5])
         cylinder(h = PR_LEV_H + 1.2, d = M3_CLEAR + 0.25, $fn = 24);
         translate([PR_P2[0], PR_P2[1], 0])
-        prSelfSupportingCounterbore(M3_HEAD_DIAM + 0.3, M3_CLEAR + 0.25, PR_LEV_Z0 - 0.1, PR_LEV_Z0 + M3_HEAD_H + 0.4, taperDir = 1);
+        prSelfSupportingCounterbore(M3_HEAD_DIAM, M3_CLEAR + 0.25, PR_LEV_Z0 - 0.1, PR_LEV_Z0 + M3_HEAD_H + 0.4, taperDir = 1);
     }
 }
 
@@ -462,17 +468,17 @@ module patternCouplerArm(triggered = false) {
         translate([PR_TAIL_X, PR_SPRING_TAIL_Y - 5.2, PR_CPL_Z0 - 0.2])
         cube([5.2, 5.2, PR_CPL_H + 0.4], center = true);
 
-        // (e) Chamfered Bottom Entry on U-Fork Slot (clears Module 2's 0.8mm pin root fillet at C_IDLE=[102,-70]!)
+        // (e) Chamfered Bottom Entry on U-Fork Slot (parametric on PR_C_IDLE -> clears 0.8mm pin root fillet!)
         hull() {
-            translate([100.0, -70.0, PR_CPL_Z0 - 0.1]) cylinder(h = 1.0, d1 = 6.5, d2 = 4.9, $fn = 20);
-            translate([104.5, -70.0, PR_CPL_Z0 - 0.1]) cylinder(h = 1.0, d1 = 6.5, d2 = 4.9, $fn = 20);
+            translate([PR_C_IDLE[0] - 1.6, PR_C_IDLE[1], PR_CPL_Z0 - 0.1]) cylinder(h = 1.0, d1 = 6.5, d2 = 4.9, $fn = 20);
+            translate([PR_C_IDLE[0] + 2.8, PR_C_IDLE[1], PR_CPL_Z0 - 0.1]) cylinder(h = 1.0, d1 = 6.5, d2 = 4.9, $fn = 20);
         }
 
         // (f) Primary P1 Pivot Bore (smooth running fit around M3x16 bolt)
         translate([PR_P1[0], PR_P1[1], PR_CPL_Z0 - 0.5])
         cylinder(h = PR_CPL_H + 1.0, d = M3_CLEAR + 0.25, $fn = 24);
 
-        // (g) Secondary K1 Clamp Bore + Captive DIN 934 M3 Hex Nut Trap (top face Z = 13.4 .. 16.2!)
+        // (g) Secondary K1 Clamp Bore + Captive DIN 934 M3 Hex Nut Trap (top face Z = 13.4 .. 16.2, 2.70mm wall!)
         //     Prints face-down on bed with 45° self-supporting conical transition -> ZERO overhang!
         translate([PR_K1[0], PR_K1[1], PR_CPL_Z0 - 0.5])
         cylinder(h = PR_CPL_H + 1.0, d = M3_CLEAR + 0.1, $fn = 24);
@@ -503,17 +509,17 @@ module patternCamBar(repeatN = 8, triggered = false) {
         translate([PR_KEY_POS[0], PR_KEY_POS[1], PR_LEV_Z1 - 1.85])
         chamferBox(w = 6.8, d = 5.0, h = 2.2, r = 1.1, cBot = 0, cTop = 0);
 
-        // (c) Primary P1 Pivot Bore + 45° Self-Supporting Flush Counterbore (M3x16)
+        // (c) Primary P1 Pivot Bore + 45° Self-Supporting Flush Counterbore (M3x16, 2.95mm wall!)
         translate([PR_P1[0], PR_P1[1], PR_LEV_Z0 - 0.5])
         cylinder(h = PR_LEV_H + 1.0, d = M3_CLEAR + 0.25, $fn = 24);
         translate([PR_P1[0], PR_P1[1], 0])
-        prSelfSupportingCounterbore(M3_HEAD_DIAM + 0.3, M3_CLEAR + 0.25, PR_LEV_Z0 - 0.1, PR_LEV_Z0 + M3_HEAD_H + 0.4, taperDir = 1);
+        prSelfSupportingCounterbore(M3_HEAD_DIAM, M3_CLEAR + 0.25, PR_LEV_Z0 - 0.1, PR_LEV_Z0 + M3_HEAD_H + 0.4, taperDir = 1);
 
-        // (d) Secondary K1 Clamp Bore + 45° Self-Supporting Flush Counterbore (M3x10 or M3x12!)
+        // (d) Secondary K1 Clamp Bore + 45° Self-Supporting Flush Counterbore (M3x10 or M3x12, 2.95mm wall!)
         translate([PR_K1[0], PR_K1[1], PR_LEV_Z0 - 0.5])
         cylinder(h = PR_LEV_H + 1.0, d = M3_CLEAR + 0.15, $fn = 24);
         translate([PR_K1[0], PR_K1[1], 0])
-        prSelfSupportingCounterbore(M3_HEAD_DIAM + 0.3, M3_CLEAR + 0.15, PR_LEV_Z0 - 0.1, PR_LEV_Z0 + M3_HEAD_H + 0.6, taperDir = 1);
+        prSelfSupportingCounterbore(M3_HEAD_DIAM, M3_CLEAR + 0.15, PR_LEV_Z0 - 0.1, PR_LEV_Z0 + M3_HEAD_H + 0.6, taperDir = 1);
 
         // (e) Crisp Embossed Repeat Label ("4N" / "6N" / "8N") on underside for instant ID!
         translate([PR_P1[0] + 15.0, PR_P1[1] - 1.0, PR_LEV_Z0 - 0.1])

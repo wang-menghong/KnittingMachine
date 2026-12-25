@@ -64,13 +64,14 @@ DIAL_PIN_D           = 5.6;    // M3-bolt-cored drive pin OD
 YOKE_BAR_Y_TIGHT     = DIAL_CY - DIAL_R_MIN; // -38.0mm
 
 // Stitch Cam Right dual linear-slide boss centers at Tightest (dy = 0)
-STITCH_BOSS_R1       = [149.0, -66.5];
-STITCH_BOSS_R2       = [137.0, -76.5];
+// v2.7 Hole-Wall Audit: centered deep inside thick cam belly (>= 2.85mm solid wall around Ø6.1 counterbores!)
+STITCH_BOSS_R1       = [150.0, -69.5];
+STITCH_BOSS_R2       = [139.0, -77.5];
 STITCH_BOSS_L1       = [CAM_PLATE_WIDTH - STITCH_BOSS_R1[0], STITCH_BOSS_R1[1]];
 STITCH_BOSS_L2       = [CAM_PLATE_WIDTH - STITCH_BOSS_R2[0], STITCH_BOSS_R2[1]];
 
-// Optional Ø3mm steel wear-pin bore right behind knock-over apex (Tightest coords)
-STITCH_WEAR_PIN_R    = [154.0, -62.2];
+// Optional Ø3mm steel wear-pin bore right behind knock-over apex (Tightest coords, >= 2.9mm wall & >= 2.9mm to R1!)
+STITCH_WEAR_PIN_R    = [155.0, -63.8];
 
 // ============================================================================
 // 3. MODE SWITCHES (SLIP / TUCK) & HOLD FLIPPERS (N / H)
@@ -81,10 +82,11 @@ MK3_RETRACT_CAM_H    = 6.2;             // Retractable SLIP/TUCK blade Z=[2.2..8
 CAM_LIFT_STROKE      = 11.2;            // Lifts Z=[2.2..8.4] -> [13.4..19.6] (+3-4.5mm clear of KR830 butts!)
 MK3_RETRACT_POCKET_Z1 = 20.0;           // 5.0mm-deep chassis retract pocket (leaves 3.0mm solid top roof!)
 
-// Hold / Russel Flipper pivots (0 deg = H/Hold, 27 deg = N/Normal)
-HOLD_PIVOT_L         = [24.0, -95.2];
+// Hold / Russel Flipper pivots (0 deg = H/Hold, 32 deg = N/Normal)
+// v2.7: shifted +2.4mm rearward for Ø8.4mm heavy boss (+0.58mm clear of E-butts, 2.82mm solid wall!)
+HOLD_PIVOT_L         = [22.5, -92.8];
 HOLD_PIVOT_R         = [CAM_PLATE_WIDTH - HOLD_PIVOT_L[0], HOLD_PIVOT_L[1]];
-HOLD_ANGLE_N         = 27.0;
+HOLD_ANGLE_N         = 32.0;
 
 // Rear DIGITEN Ø12mm Magnet Dock position
 MAGNET_DOCK_X        = 148.0;
@@ -105,10 +107,11 @@ module smoothPoly2D(pts, r = 2.0) {
 }
 
 // 4.1 Rear Guard Cam (isolates OOW A=-49; center guide dip -54.8 aligns Dial 1 B-needles)
+//     v2.7: non-contacting rear edge widened -44.5 -> -43.5 (+10.5mm clear of rear rail) for >= 2.6mm bolt walls!
 module rearGuardProfile2D(r = 2.0) {
     pts = [
-        [4.0,   -44.5],
-        [178.0, -44.5],
+        [4.0,   -43.5],
+        [178.0, -43.5],
         [178.0, -57.0],
         [166.0, -57.0],
         [152.0, -52.2],
@@ -144,12 +147,13 @@ module frontGuardBlade2D(r = 0.8) {
 }
 
 // 4.3 Front Guard Upper Mounting Flange (sits ABOVE needle butts at Z in [15.0, 18.2])
+//     v2.7: widened to 11.6mm (-89.8 .. -101.4) for >= 2.50mm wall around captive M3 hex nuts!
 module frontGuardFlange2D(r = 1.5) {
     pts = [
-        [28.0,  -91.0],
-        [154.0, -91.0],
-        [154.0, -100.2],
-        [28.0,  -100.2]
+        [28.0,  -89.8],
+        [154.0, -89.8],
+        [154.0, -101.4],
+        [28.0,  -101.4]
     ];
     smoothPoly2D(pts, r = r);
 }

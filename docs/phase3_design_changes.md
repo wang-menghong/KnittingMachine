@@ -48,7 +48,7 @@
 
 ---
 
-## 四、 第三阶段 v3.7.1 全套 18 个零支撑水密 STL 清单（`STL/mk3_phase3/`）与五金 BOM
+## 四、 第三阶段 v3.7.1 全套 18 个零支撑水密 STL 清单（`STL/pattern_runner/`）与五金 BOM
 
 全部 **18 个二进制 STL** 均通过 OpenSCAD CGAL 水密验算（`Simple: yes`，`Z0 = 0.00 mm`，0 警告）、逐三角面 `>48°` 悬垂角审计，及 `Z = 6.0 mm` 真实切面探针校验：
 
@@ -71,7 +71,7 @@
 | `mk3_patternrunner_switch_tongue.stl` | `22.7 × 11.3 × 13.4` | **模组 2 常驻全行程直舌**（4N/6N/8N 通用，5 墙实心，0.16 mm） |
 | `mk3_patternrunner_coupler_arm.stl` | `99.4 × 16.9 × 6.4` | **Part 1A 常驻上层联轴臂**（4N/6N/8N 通用，5 墙实心，0.16 mm） |
 | `mk3_patternrunner_cam_bar_4n/6n/8n.stl` | `54.5–68.7 × 15.8 × 9.0` | **Part 1B 可换 `4N/6N/8N` 纯平 `9.0 mm` 读针条**（各 ~2.6–3.1 g，5 墙实心，0.16 mm） |
-| `mk3_patternrunner_grip_cover_band/spring/dual.stl` | `128.0 × 76.0 × 26.2` | **38.7° 零支撑放样握柄罩**（橡皮筋 / 弹簧 / 双兼容三选一） |
+| `mk3_patternrunner_grip_cover_dual.stl` | `128.0 × 76.0 × 26.2` | **38.7° 零支撑放样握柄罩**（橡皮筋 / 弹簧 / 双兼容三选一） |
 | `mk3_patternrunner_e_booster.stl` | `26.0 × 17.0 × 12.8` | 可选 `D → E` 休止增程楔 |
 | `mk3_flexpusher_8n/16n_spine.stl` | `46 / 82 × 52.5 × 15.3` | **零五金推针梳身**（**关闭 Brim**） |
 | `mk3_flexpusher_teeth_set8.stl` | `90.8 × 72.5 × 2.0` | 侧印 C 爪双 V 槽拨齿（8 枚同盘，100% 实心，0.16 mm） |

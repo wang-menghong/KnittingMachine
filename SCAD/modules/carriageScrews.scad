@@ -13,14 +13,14 @@ use <hardware.scad>;
 // ============================================================================
 // 1. FIXED CAM MOUNTING BOLT POSITIONS (X, Y)
 // ============================================================================
-// Rear Guard Cam: 3x M3x16 bolts
+// Rear Guard Cam: 3x M3x16 bolts (v2.7: centered in thick pads -> >= 2.60mm solid walls!)
 REAR_GUARD_BOLTS = [
-    [20.0,  -48.5],
-    [MK3_CX,-48.5],
-    [162.0, -48.5]
+    [12.0,  -50.25],
+    [MK3_CX,-49.15],
+    [170.0, -50.25]
 ];
 
-// Front Guard Flange: 3x M3x12 bolts (seated into Z=15.0..17.6 upper flange above butts)
+// Front Guard Flange: 3x M3x12 bolts (seated into Z=15.0..18.2 upper flange above butts)
 FRONT_GUARD_BOLTS = [
     [42.0,  -95.6],
     [MK3_CX,-95.6],
@@ -41,7 +41,8 @@ FAIRING_DOVE_Z1    = MK3_DECK_Z1;   // 23.0mm (prints dead-flat on bed when Chas
 FAIRING_SNAP_Z     = 16.5;          // Integral 45-deg snap-detent notch height
 
 // Front-Center Spiral Steel Wire Yarn Guide Clamp (1x M3x10 + anti-rotation wire groove!)
-YARN_GUIDE_BOLT    = [MK3_CX, -117.5];
+// v2.7: shifted inward to Y=-115.2 (5.8mm from front wall -> 2.75mm head wall!)
+YARN_GUIDE_BOLT    = [MK3_CX, -115.2];
 
 // Option A: Rear Over-Dial Bridge Handle (4x M3x16, strictly Y <= -6.5 clear of Magnet & DIGITEN!)
 HANDLE_REAR_BOLTS  = [
@@ -52,11 +53,12 @@ HANDLE_REAR_BOLTS  = [
 ];
 
 // Option B: Front Split Twin-Wing Handles (4x M3x16, 54mm center gap clear of Spiral Wire Guide!)
+// v2.7: shifted inward to Y=-115.0 (6.0mm from front wall -> 2.95mm wall!)
 HANDLE_FRONT_BOLTS = [
-    [14.0,  -116.5],
-    [56.0,  -116.5],
-    [126.0, -116.5],
-    [168.0, -116.5]
+    [14.0,  -115.0],
+    [56.0,  -115.0],
+    [126.0, -115.0],
+    [168.0, -115.0]
 ];
 
 // Legacy aliases kept for backward compatibility with older scripts
@@ -66,7 +68,8 @@ FEEDER_PLATE_BOLTS  = [[16.0, -140.5], [52.0, -140.5], [130.0, -140.5], [166.0, 
 FEEDER_INSERT_BOLT  = [MK3_CX, -140.5];
 
 // Stripper Plate (Left & Right halves) -> Fairing front lip: 4x M3x12 bolts (kept replaceable!)
-STRIPPER_BOLT_Y = -(NEEDLE_BED_DEPTH + NEEDLE_EXTENSION + 2.5); // -181.0mm
+// v2.7: shifted +2.0mm rearward to -179.0 (5.5mm from Fairing -184.5 -> 2.45mm head wall!)
+STRIPPER_BOLT_Y = -(NEEDLE_BED_DEPTH + NEEDLE_EXTENSION + 0.5); // -179.0mm
 STRIPPER_BOLTS = [
     [16.0,  STRIPPER_BOLT_Y],
     [48.0,  STRIPPER_BOLT_Y],

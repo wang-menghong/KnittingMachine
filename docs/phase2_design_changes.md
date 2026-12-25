@@ -121,7 +121,7 @@
 
 ---
 
-## 三、 PLA 3D 打印零支撑指南与 STL 列表（`STL/mk3_phase2/`，v2.6 全部水密 STL）
+## 三、 PLA 3D 打印零支撑指南与 STL 列表（`STL/mk3_carriage/`，v2.6 全部水密 STL）
 
 全部 **23 个二进制 STL 文件**均通过 OpenSCAD CGAL 严格水密验证（`Simple: yes`，`Z0 = 0.00 mm`，零警告，100% 零支撑）：
 

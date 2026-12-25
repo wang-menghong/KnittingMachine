@@ -265,13 +265,13 @@ module mk3CarriageChassis() {
             }
         }
 
-        // --- 8A. FRONT-CENTER SPIRAL STEEL WIRE YARN GUIDE MOUNT ([91.0, -117.5], M3x10 + ANTI-ROTATION GROOVE!) ---
+        // --- 8A. FRONT-CENTER SPIRAL STEEL WIRE YARN GUIDE MOUNT ([91.0, -115.2], M3x10 + ANTI-ROTATION GROOVE!) ---
         //     Captive side-entry DIN 934 M3 hex nut slot opens out front wall Y=-121.0 (locked in by Fairing!)
         translate([YARN_GUIDE_BOLT[0], YARN_GUIDE_BOLT[1], 13.0])
         cylinder(h = MK3_DECK_Z1 - 12.0, d = M3_CLEAR, $fn = 28);
         translate([YARN_GUIDE_BOLT[0], YARN_GUIDE_BOLT[1], 17.6])
         rotate([0, 0, -90])
-        sideEntryNutSlot(af = M3_NUT_AF, h = M3_NUT_H + 0.15, slotLen = 8.0, rot = 30);
+        sideEntryNutSlot(af = M3_NUT_AF, h = M3_NUT_H + 0.15, slotLen = 11.0, rot = 30);
 
         // Anti-rotation recessed 1.8mm wire-tail locking channel on top deck (Z = 21.8 .. 23.1)
         // v2.6: Horseshoe wraps FRONT (-Y) of M3 screw and exits REARWARD (+Y, toward Tension Dial!)
@@ -295,7 +295,7 @@ module mk3CarriageChassis() {
             cylinder(h = MK3_DECK_Z1 - 12.0, d = M3_CLEAR, $fn = 28);
             translate([p[0], p[1], 17.6])
             rotate([0, 0, -90])
-            sideEntryNutSlot(af = M3_NUT_AF, h = M3_NUT_H + 0.15, slotLen = 9.0, rot = 30);
+            sideEntryNutSlot(af = M3_NUT_AF, h = M3_NUT_H + 0.15, slotLen = 11.0, rot = 30);
         }
 
         // --- 8C. OPTION A: REAR OVER-DIAL BRIDGE HANDLE MOUNTS (4x M3x16 + BOTTOM-ACCESS 45° HEX CHIMNEYS!) ---

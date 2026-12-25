@@ -33,14 +33,14 @@ module mk3StripperHalf(side = "left") {
     module leftBody() {
         union() {
             // (a) Upper M3 Mounting Flange resting against Fairing underside (Z = 0.2 .. 5.0)
-            //     Spans X in [4, 62], Y in [-184.0, -176.5]
-            translate([33.0, -180.25, 0.2])
-            chamferBox(w = 58.0, d = 7.5, h = 4.8, r = 2.0, cBot = 0.5, cTop = 0);
+            //     v2.7: deepened to 10.5mm (Y in [-184.0, -173.5]) -> >= 2.58mm wall around M3 nut & bolt at Y=-179.0!
+            translate([33.0, -178.75, 0.2])
+            chamferBox(w = 58.0, d = 10.5, h = 4.8, r = 2.0, cBot = 0.5, cTop = 0);
 
             // (b) Rigid curved vertical front lip descending smoothly from Z=5.0 to Z=-6.4
             hull() {
-                translate([33.0, -180.25, 0.2])
-                chamferBox(w = 58.0, d = 7.5, h = 2.0, r = 2.0, cBot = 0, cTop = 0);
+                translate([33.0, -178.75, 0.2])
+                chamferBox(w = 58.0, d = 10.5, h = 2.0, r = 2.0, cBot = 0, cTop = 0);
 
                 translate([34.5, -178.0, STRIPPER_SHOE_Z])
                 chamferBox(w = 61.0, d = 8.0, h = 3.8, r = 2.5, cBot = 0.8, cTop = 0.6);

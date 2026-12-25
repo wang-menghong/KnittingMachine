@@ -38,7 +38,7 @@ module legacyJoinerBar(thickness = 6.0) {
             for (sy = holeYs) {
                 translate([sx, sy, 0]) {
                     translate([0, 0, -0.1])
-                    m3RetentionPocket(style = nutStyle, depth = M3_NUT_H + 0.6, rot = 30);
+                    m3RetentionPocket(style = nutStyle, depth = M3_NUT_H + 0.6, rot = 0);
 
                     translate([0, 0, M3_NUT_H + 0.5 + layerHeight])
                     cylinder(h = thickness + 2, d = M3_CLEAR, $fn = 28);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>MkIII 2D 运动学实测动画 — PatternRunner v3.6 双模块联动直舌道岔 &amp; 机头推针验证</title>
+<title>MkIII 2D 运动学实测动画 — v2.7 针头挂线/双色纱嘴 &amp; PatternRunner v3.8</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -39,8 +39,8 @@
     background: linear-gradient(135deg, #0f172a, #1e293b);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 10px 12px;
-    margin-bottom: 8px;
+    padding: 7px 10px;
+    margin-bottom: 6px;
   }
   header h1 { font-size: 15px; font-weight: 700; color: #f8fafc; }
   header .sub { font-size: 11px; color: var(--muted); }
@@ -56,7 +56,7 @@
   }
   .tabs {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 6px;
     margin-bottom: 8px;
   }
@@ -214,20 +214,21 @@
 
 <header>
   <div>
-    <h1>MkIII 2D 实时接触运动学动画 — PatternRunner v3.7.1 实切面校验全行程直舌版</h1>
-    <div class="sub">1:1 严格对齐实打印 STL Z=6.0mm 切片（取消中间分流岛 · 模组2 全行程直舌一推到位至 D 轨 -77.7mm · 分体零支撑 Part 1A+1B · 纯 Canvas 2D）</div>
+    <h1>MkIII 2D 实时接触运动学验证 — v2.7 针头/双色喂纱嘴 &amp; PatternRunner v3.8</h1>
+    <div class="sub">1:1 对齐实测 Brother KR830 针头/针舌/梳齿(-144.0)/双色纱嘴(-155.1 &amp; -163.0) 与 v3.8 加厚孔壁全行程直舌 · 手机端免 WebGL 直显</div>
   </div>
   <div id="globalBadge" class="badge-pass">✓ 实STL切片100%对齐 · 0.00mm 写入空隙自锁通过</div>
 </header>
 
 <div class="tabs">
-  <button class="tab-btn active" id="tabPR" onclick="setAppMode('pr')">① PatternRunner v3.7.1 选针<br><span style="font-weight:400;font-size:10px">实STL无分流岛 · 全行程直舌 7.6× 联动</span></button>
-  <button class="tab-btn" id="tabWorkflow" onclick="setAppMode('workflow')">⚡ 两步连贯演示<br><span style="font-weight:400;font-size:10px">先巡花选针 → 后机头织花</span></button>
-  <button class="tab-btn" id="tabCar" onclick="setAppMode('car')">② MkIII 机头推针<br><span style="font-weight:400;font-size:10px">v2.6 针头/喂纱嘴实时对齐</span></button>
+  <button class="tab-btn active" id="tabHook" onclick="setAppMode('hook')">① 针头挂线特写<br><span style="font-weight:400;font-size:9.5px">4×放大 · 单/双色纱嘴</span></button>
+  <button class="tab-btn" id="tabCar" onclick="setAppMode('car')">② MkIII 机头全景<br><span style="font-weight:400;font-size:9.5px">v2.7 针踵+针头同屏</span></button>
+  <button class="tab-btn" id="tabPR" onclick="setAppMode('pr')">③ PatternRunner v3.8<br><span style="font-weight:400;font-size:9.5px">直舌选针 · 0悬空柱</span></button>
+  <button class="tab-btn" id="tabWorkflow" onclick="setAppMode('workflow')">⚡ 两步连贯<br><span style="font-weight:400;font-size:9.5px">选针→织花全流程</span></button>
 </div>
 
 <div class="canvas-wrap">
-  <canvas id="simCanvas" width="940" height="585"></canvas>
+  <canvas id="simCanvas" width="940" height="430"></canvas>
   <div class="hud-bar" id="hudBar"></div>
 </div>
 
@@ -271,6 +272,7 @@
     <button class="btn" id="mTUCK" onclick="setCarMode('TUCK')">TUCK 集圈</button>
     <button class="btn" id="mHOLD" onclick="setCarMode('HOLD')">HOLD 休止(E位)</button>
     <button class="btn" id="btnDir" onclick="toggleCarDir()" style="margin-left:4px">方向: 左→右</button>
+    <button class="btn green-opt" id="btnDualFeeder" onclick="toggleDualFeeder()" style="margin-left:2px">喂纱嘴: 双色 (A+B)</button>
   </div>
 
   <div class="row" id="dialControls">
@@ -301,7 +303,7 @@ const HALF_W = BUTT_W / 2, HALF_H = BUTT_H / 2;
 
 const Y_A = -49.0, Y_B = -59.5, Y_D = -79.5, Y_E = -99.5;
 
-// PatternRunner v3.7.1 Full-Throw Straight Switch Tongue (100% matches REAL Z=6.0mm STL slice!)
+// PatternRunner v3.8 Full-Throw Straight Switch Tongue (100% matches REAL Z=6.0mm STL slice!)
 const PR_LEN = 134.0;
 const PR_REAR_GUARD  = [
   [21.5, -46.0], [128.0, -46.0], [128.0, -55.8], [106.5, -55.8],
@@ -317,8 +319,8 @@ const PR_D_EXIT = [
 ];
 
 const PR_P1        = [44.0, -68.0]; // Module 1 (Part 1A + 1B) primary underside M3 pivot
-const PR_P2        = [94.0, -70.0]; // Module 2 (Full-Throw Straight Switch Tongue) underside M3 pivot
-const PR_C_IDLE    = [102.0, -70.0]; // Positive 2-Way Pin-in-Slot Coupler (Z=11.4..16.2 above needles!)
+const PR_P2        = [93.2, -67.4]; // Module 2 (Full-Throw Straight Switch Tongue) underside M3 pivot
+const PR_C_IDLE    = [100.8, -67.5]; // Positive 2-Way Pin-in-Slot Coupler (Z=11.4..16.2 above needles!)
 const PR_ANG1_MAX  = 4.0;            // Module 1 gentle lift (+4.0 deg CCW)
 const PR_CAM_SPEC  = {
   8: { xr: 72.30, fw: 1.50, rL: 1.00, rR: 2.20, h: 2.40 },
@@ -359,10 +361,12 @@ const PR_SPRING_STOP = [14.0, -87.5];
 const PR_BAND_POST   = [14.0, -53.5];
 
 // Exact nonlinear 2-module pin-in-slot coupling: td1 (0..4.0°) -> td2 (0..30.42°, 7.6x gain!)
+const PR_R2   = Math.hypot(PR_C_IDLE[0] - PR_P2[0], PR_C_IDLE[1] - PR_P2[1]);
+const PR_ANG0 = Math.atan2(PR_C_IDLE[1] - PR_P2[1], PR_C_IDLE[0] - PR_P2[0]) * 180 / Math.PI;
 function exactAng2(td1) {
   const c = rotPt(PR_C_IDLE[0], PR_C_IDLE[1], PR_P1[0], PR_P1[1], td1);
-  const s = Math.max(-1.0, Math.min(1.0, (c[1] - PR_P2[1]) / 8.0));
-  return Math.asin(s) * 180 / Math.PI;
+  const s = Math.max(-1.0, Math.min(1.0, (c[1] - PR_P2[1]) / PR_R2));
+  return Math.asin(s) * 180 / Math.PI - PR_ANG0;
 }
 const PR_ANG2_MAX = exactAng2(PR_ANG1_MAX); // +30.42 deg CCW!
 
@@ -374,6 +378,7 @@ const KR830_HINGE_OFF      = 67.175; // latchHinge = Y_butt - 67.175
 const KR830_HOOK_OFF       = 76.675; // hookTip    = Y_butt - 76.675 (catches yarn @ Feeder -155.1!)
 const COMB_TIP_Y           = -144.0;
 const FEEDER_Y             = -155.1;
+const FEEDER_B_Y           = -163.0;
 
 const CAR_REAR_GUARD = [
   [4.0, -44.5], [178.0, -44.5], [178.0, -57.0], [166.0, -57.0],
@@ -461,7 +466,8 @@ function pushNeedleByPoly(ny, poly, nxLoc, halfH = HALF_H) {
 // 3. PRECOMPUTE FULL TIMELINE FRAMES FOR SMOOTH 60FPS PLAYBACK & SCRUBBING
 // ============================================================================
 let state = {
-  appMode: 'pr',
+  appMode: 'hook',
+  dualColor: true,
   repeatN: 8,
   returnMode: 'band',
   seedBits: [1, 0, 1, 1, 0, 0, 1, 0],
@@ -531,7 +537,7 @@ function runPatternRunnerPass(repeatN, seedBits) {
           }
         }
       }
-      // 2. Exact nonlinear 7.6x pin-in-slot coupling -> Module 2 (Full-Throw Straight Tongue) td2 in [0 .. +30.42°]!
+      // 2. Exact nonlinear 7.6x pin-in-slot coupling -> Module 2 (Full-Throw Straight Tongue) td2 in [0 .. +31.28°]!
       const td2 = exactAng2(td1);
       const locked = Math.abs(td1 - PR_ANG1_MAX) <= 0.15;
       const rising = td1 > prevTd1 + 0.01;
@@ -684,7 +690,7 @@ function rebuildSimulation() {
     const pr = runPatternRunnerPass(state.repeatN, state.seedBits);
     state.frames = pr.frames;
     state.prSummary = pr.summary;
-  } else if (state.appMode === 'car') {
+  } else if (state.appMode === 'car' || state.appMode === 'hook') {
     let initYs;
     if (state.carMode === 'SLIP') {
       initYs = Array.from({ length: N_NEEDLES }, (_, i) => state.seedBits[i % state.repeatN] ? Y_D : Y_B);
@@ -722,18 +728,21 @@ const canvas = document.getElementById('simCanvas');
 const ctx = canvas.getContext('2d');
 
 function w2c(wx, wy) {
-  const padL = 56, padR = 20, padT = 32;
-  const camH = 374;
+  const padL = 56, padR = 20, padT = 24;
+  const camH = 230;
   const xMin = -22, xMax = 132;
   const yTop = -38, yBot = -107;
   const px = padL + ((wx - xMin) / (xMax - xMin)) * (canvas.width - padL - padR);
   const py = padT + ((yTop - wy) / (yTop - yBot)) * camH;
   return [px, py];
 }
-function w2cHook(wx, wy) {
-  const padL = 56, padR = 20, topY = 424, stripH = 144;
+function w2cHook(wx, wy, fullMode = false) {
+  const padL = 78, padR = 20;
+  const topY = fullMode ? 24 : 262;
+  const stripH = fullMode ? 388 : 158;
   const xMin = -22, xMax = 132;
-  const yTop = -126, yBot = -176;
+  const yTop = fullMode ? -122 : -126;
+  const yBot = fullMode ? -178 : -176;
   const px = padL + ((wx - xMin) / (xMax - xMin)) * (canvas.width - padL - padR);
   const py = topY + ((yTop - wy) / (yTop - yBot)) * stripH;
   return [px, py];
@@ -906,7 +915,7 @@ function drawPatternRunnerOverlay(sx, ang1, ang2, switchState) {
   drawPoly(armPoly,  m1Fill, m1Stroke, 1.3, sx);
   drawPoly(sensPoly, ang1 > 0.2 ? '#fb7185' : '#f87171', '#fee2e2', 1.6, sx);
 
-  // --- LAYER C: MODULE 2 (FULL-THROW STRAIGHT SWITCH TONGUE, 0 -> +30.42° CCW, ZERO MIDDLE SPLITTER!) ---
+  // --- LAYER C: MODULE 2 (FULL-THROW STRAIGHT SWITCH TONGUE, 0 -> +31.28° CCW, ZERO MIDDLE SPLITTER!) ---
   let tFill = 'rgba(56, 189, 248, 0.65)';
   let tStroke = '#bae6fd';
   if (switchState === 'PRESWITCH') {
@@ -985,7 +994,7 @@ function drawPatternRunnerOverlay(sx, ang1, ang2, switchState) {
   const stateTxt = {
     'IDLE':         '待机 (直舌收平，B轨净空+1.60mm，D轨净空+0.53mm)',
     'PRESWITCH':    '⚡ 缓坡预抬升 → 7.6×增益快摆直舌 (0N推针!)',
-    'LOCKED_READY': '✓ 全行程直舌已提前顶靠后墙落锁 (+30.42°)',
+    'LOCKED_READY': '✓ 全行程直舌已提前顶靠后墙落锁 (+31.28°)',
     'LOCKED_GLIDE': '✓ 直舌一步直推目标针到 D 轨 (-77.7mm · 零分流岛!)'
   }[switchState];
   const stateCol = {
@@ -995,7 +1004,7 @@ function drawPatternRunnerOverlay(sx, ang1, ang2, switchState) {
   ctx.fillStyle = '#e0f2fe';
   ctx.font = 'bold 11px sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText(`PatternRunner v3.7.1 (${rn}N 实STL校验全行程直舌 · 零分流岛 · ${state.returnMode === 'band' ? '橡皮筋' : '弹簧'}) →`, cx0 + 8, cy0 + 14);
+  ctx.fillText(`PatternRunner v3.8 (${rn}N 实STL校验全行程直舌 · 零分流岛 · ${state.returnMode === 'band' ? '橡皮筋' : '弹簧'}) →`, cx0 + 8, cy0 + 14);
   ctx.fillStyle = stateCol;
   ctx.fillText(stateTxt, cx0 + 8, cy1 - 7);
 }
@@ -1052,111 +1061,205 @@ function drawCarriageOverlay(cx, mode, dial, trailA, trailB) {
   ctx.fillStyle = '#e0f2fe';
   ctx.font = 'bold 11px sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText(`MkIII 机头 v2.6 [${mode} · Dial ${dial} · ${state.carDir === 1 ? '左→右' : '右→左'}]`, x0 + 8, y0 + 14);
+  ctx.fillText(`MkIII 机头 v2.7 [${mode} · Dial ${dial} · ${state.carDir === 1 ? '左→右' : '右→左'}]`, x0 + 8, y0 + 14);
 }
 
 
-function drawHookAndFeederStrip(ys, cx, highlightA, highlightB, isCarriage) {
-  const [x0, y0] = w2cHook(-22, -126);
-  const [x1, y1] = w2cHook(132, -176);
+function drawHookAndFeederStrip(ys, cx, highlightA, highlightB, isCarriage, fullMode = false) {
+  const yTopW = fullMode ? -122 : -126;
+  const yBotW = fullMode ? -178 : -176;
+  const [x0, y0] = w2cHook(-22, yTopW, fullMode);
+  const [x1, y1] = w2cHook(132, yBotW, fullMode);
 
-  // Panel background & divider
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+  // Panel background & border
+  ctx.fillStyle = fullMode ? '#0b1220' : 'rgba(15, 23, 42, 0.94)';
   ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
-  ctx.strokeStyle = 'rgba(71, 85, 105, 0.7)';
-  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = fullMode ? '#38bdf8' : 'rgba(71, 85, 105, 0.75)';
+  ctx.lineWidth = fullMode ? 1.8 : 1.2;
   ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
 
-  // Shaded behind-comb zone (Y > -144.0)
-  const [, yComb] = w2cHook(-22, COMB_TIP_Y);
-  const [, yFeed] = w2cHook(-22, FEEDER_Y);
-  ctx.fillStyle = 'rgba(234, 179, 8, 0.14)';
+  const [, yComb]  = w2cHook(-22, COMB_TIP_Y, fullMode);
+  const [, yFeedA] = w2cHook(-22, FEEDER_Y, fullMode);
+  const [, yFeedB] = w2cHook(-22, FEEDER_B_Y, fullMode);
+
+  // Shaded behind-comb zone (Y > -144.0 -> needlebed metal / knock-over zone)
+  ctx.fillStyle = 'rgba(234, 179, 8, 0.13)';
   ctx.fillRect(x0, y0, x1 - x0, yComb - y0);
 
-  // Comb Tip (-144.0) & Yarn Feeder (-155.1) lines
-  ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.0;
+  // Draw comb teeth triangles along Y = -144.0 in fullMode!
+  if (fullMode) {
+    ctx.fillStyle = 'rgba(250, 204, 21, 0.28)';
+    for (let i = 0; i < N_NEEDLES - 1; i++) {
+      const mx = (NEEDLE_XS[i] + NEEDLE_XS[i + 1]) / 2;
+      const [tcx] = w2cHook(mx, COMB_TIP_Y, true);
+      ctx.beginPath();
+      ctx.moveTo(tcx - 5, yComb - 18);
+      ctx.lineTo(tcx + 5, yComb - 18);
+      ctx.lineTo(tcx, yComb);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  // Reference Lines: Comb (-144.0), Port A (-155.1), Optional Port B (-163.0)
+  ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = fullMode ? 2.4 : 2.0;
   ctx.beginPath(); ctx.moveTo(x0, yComb); ctx.lineTo(x1, yComb); ctx.stroke();
 
-  ctx.strokeStyle = 'rgba(232, 121, 249, 0.55)'; ctx.lineWidth = 1.3; ctx.setLineDash([5, 5]);
-  ctx.beginPath(); ctx.moveTo(x0, yFeed); ctx.lineTo(x1, yFeed); ctx.stroke();
+  ctx.strokeStyle = 'rgba(232, 121, 249, 0.65)'; ctx.lineWidth = fullMode ? 1.8 : 1.3; ctx.setLineDash([6, 4]);
+  ctx.beginPath(); ctx.moveTo(x0, yFeedA); ctx.lineTo(x1, yFeedA); ctx.stroke();
+
+  if (state.dualColor) {
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)'; ctx.lineWidth = fullMode ? 1.8 : 1.3;
+    ctx.beginPath(); ctx.moveTo(x0, yFeedB); ctx.lineTo(x1, yFeedB); ctx.stroke();
+  }
   ctx.setLineDash([]);
 
   // Left axis labels
-  ctx.fillStyle = '#fde047'; ctx.font = 'bold 9.5px sans-serif'; ctx.textAlign = 'left';
-  ctx.fillText('梳齿 -144.0', 4, yComb + 3);
-  ctx.fillStyle = '#f0abfc';
-  ctx.fillText('喂纱 -155.1', 4, yFeed + 3);
-  ctx.fillStyle = '#94a3b8'; ctx.font = '9px sans-serif';
-  ctx.fillText('针头/针舌区', 4, y0 + 12);
+  ctx.font = fullMode ? 'bold 11px sans-serif' : 'bold 9.5px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillStyle = '#fde047'; ctx.fillText('梳齿 -144.0', 4, yComb + 4);
+  ctx.fillStyle = '#f0abfc'; ctx.fillText('纱嘴A -155.1', 4, yFeedA + 4);
+  if (state.dualColor) {
+    ctx.fillStyle = '#38bdf8'; ctx.fillText('纱嘴B -163.0', 4, yFeedB + 4);
+  }
+  ctx.fillStyle = '#94a3b8'; ctx.font = fullMode ? '10px sans-serif' : '9px sans-serif';
+  ctx.fillText(fullMode ? '退圈/脱圈区' : '针头/针舌区', 4, y0 + 14);
   ctx.fillText('KR830 实测', 4, y1 - 6);
 
-  // Draw all 24 real Brother KR830 needle hooks & open latches!
+  // Draw all 24 Brother KR830 Needle Shanks, U-Hooks & Animated Swinging Latches!
   for (let i = 0; i < N_NEEDLES; i++) {
     const nx = NEEDLE_XS[i], yb = ys[i];
     const yHook  = yb - KR830_HOOK_OFF;
     const yHinge = yb - KR830_HINGE_OFF;
     const yOpenL = yb - KR830_OPEN_LATCH_OFF;
-    const [px, pyTop] = w2cHook(nx, Math.min(-126, yOpenL + 10));
-    const [, pyHook]  = w2cHook(nx, yHook);
-    const [, pyHinge] = w2cHook(nx, yHinge);
-    const [, pyOpenL] = w2cHook(nx, Math.min(-126, yOpenL));
+    const [px, pyHook]  = w2cHook(nx, yHook, fullMode);
+    const [, pyHinge]   = w2cHook(nx, yHinge, fullMode);
+    const [, pyOpenL]   = w2cHook(nx, Math.min(yTopW, yOpenL), fullMode);
 
     const cleared = (yOpenL < COMB_TIP_Y);
-    const inFeed  = (yHook < FEEDER_Y);
+    const catchA  = (yHook < FEEDER_Y && yHinge > FEEDER_Y - 12.0);
+    const catchB  = (state.dualColor && yHook < FEEDER_B_Y && yHinge > FEEDER_B_Y - 12.0);
+    const isHL    = (i === highlightA || i === highlightB);
+
     let col = '#94a3b8';
     if (i === highlightA) col = '#22c55e';
     else if (i === highlightB) col = '#38bdf8';
     else if (cleared) col = '#4ade80';
-    else if (inFeed)  col = '#facc15';
+    else if (catchA)  col = '#facc15';
 
     // Needle shank
-    ctx.strokeStyle = 'rgba(203, 213, 225, 0.72)'; ctx.lineWidth = (i === highlightA || i === highlightB) ? 2.4 : 1.5;
+    ctx.strokeStyle = isHL ? '#e2e8f0' : 'rgba(203, 213, 225, 0.72)';
+    ctx.lineWidth = fullMode ? (isHL ? 3.8 : 2.4) : (isHL ? 2.4 : 1.5);
     ctx.beginPath(); ctx.moveTo(px, y0 + 2); ctx.lineTo(px, pyHook); ctx.stroke();
 
-    // Hook head U-curve
-    ctx.strokeStyle = col; ctx.lineWidth = (i === highlightA || i === highlightB) ? 2.6 : 1.7;
+    // U-shaped Hook Head (scaled cleanly in fullMode!)
+    const hw = fullMode ? 5.2 : 2.8;
+    const hh = fullMode ? 11.0 : 5.5;
+    ctx.strokeStyle = col;
+    ctx.lineWidth = fullMode ? (isHL ? 3.6 : 2.4) : (isHL ? 2.6 : 1.7);
     ctx.beginPath();
     ctx.moveTo(px, pyHook);
-    ctx.lineTo(px + 2.6, pyHook - 2.0);
-    ctx.lineTo(px + 2.6, pyHook - 5.5);
+    ctx.quadraticCurveTo(px + hw * 0.5, pyHook + (fullMode ? 5.5 : 2.2), px + hw, pyHook - 2.0);
+    ctx.lineTo(px + hw, pyHook - hh);
     ctx.stroke();
 
-    // Open latch spoon (cyan if open & past comb, amber if tucking inside comb)
-    ctx.strokeStyle = cleared ? '#38bdf8' : '#fbbf24';
-    ctx.lineWidth = (i === highlightA || i === highlightB) ? 2.2 : 1.3;
+    // Swinging Latch Spoon (flips shut when retreating behind Comb during knock-over!)
+    const retreating = (isCarriage && cx !== null && ((state.carDir === 1 && nx < cx + 91.0 && nx > cx + 24.0) || (state.carDir === -1 && nx > cx + 91.0 && nx < cx + 158.0)) && yHook > FEEDER_Y - 3.0 && yHook < COMB_TIP_Y + 4.0);
+    ctx.strokeStyle = retreating ? '#f472b6' : (cleared ? '#38bdf8' : '#fbbf24');
+    ctx.lineWidth = fullMode ? (isHL ? 3.0 : 2.0) : (isHL ? 2.2 : 1.3);
     ctx.beginPath();
     ctx.moveTo(px, pyHinge);
-    ctx.lineTo(px + 2.2, pyOpenL);
+    if (retreating) {
+      // Closed latch trapping new yarn inside hook!
+      ctx.lineTo(px + hw * 0.85, pyHook - hh * 0.65);
+    } else {
+      ctx.lineTo(px + (fullMode ? 4.2 : 2.2), pyOpenL);
+    }
     ctx.stroke();
+
+    // Latch hinge pin dot in fullMode
+    if (fullMode) {
+      ctx.beginPath(); ctx.arc(px, pyHinge, 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff'; ctx.fill();
+      ctx.fillStyle = isHL ? '#ffffff' : '#64748b';
+      ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(String(i + 1), px, y0 + 12);
+    }
   }
 
-  // Draw live Yarn Feeder v2.5 + Active Yarn Line when Carriage is running!
+  // Draw live Single or Dual-Color Yarn Feeder + Active Yarn Lines!
   if (isCarriage && cx !== null) {
-    const fx = cx + 91.0;
+    const fx  = cx + 91.0;
     const koX = cx + (state.carDir === 1 ? 30.0 : 152.0);
-    const [pfx, pfy] = w2cHook(fx, FEEDER_Y);
-    const [pkx, pky] = w2cHook(koX, COMB_TIP_Y);
+    const [pfx, pfyA] = w2cHook(fx, FEEDER_Y, fullMode);
+    const [, pfyB]    = w2cHook(fx, FEEDER_B_Y, fullMode);
+    const [pkx, pky]  = w2cHook(koX, COMB_TIP_Y, fullMode);
 
-    // Active yarn line from Feeder (cx+91, -155.1) to trailing knock-over comb!
-    ctx.strokeStyle = '#e879f9'; ctx.lineWidth = 3.2;
-    ctx.beginPath(); ctx.moveTo(pfx, pfy); ctx.lineTo(pkx, pky); ctx.stroke();
+    // Yarn A (Main Color, Magenta, Port A = -155.1)
+    ctx.strokeStyle = '#e879f9'; ctx.lineWidth = fullMode ? 4.0 : 3.0;
+    ctx.beginPath(); ctx.moveTo(pfx, pfyA); ctx.lineTo(pkx, pky); ctx.stroke();
 
-    // Yarn Feeder v2.5 trumpet marker
-    ctx.beginPath(); ctx.arc(pfx, pfy, 6.2, 0, Math.PI * 2);
+    // Yarn B (Secondary / Plating / Fair-Isle Color, Cyan, Port B = -163.0)
+    if (state.dualColor) {
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = fullMode ? 4.0 : 3.0;
+      ctx.beginPath(); ctx.moveTo(pfx, pfyB); ctx.lineTo(pkx, pky + (fullMode ? 4 : 2)); ctx.stroke();
+    }
+
+    // Port A Nozzle Marker (-155.1)
+    const rNoz = fullMode ? 10.5 : 6.0;
+    ctx.beginPath(); ctx.arc(pfx, pfyA, rNoz, 0, Math.PI * 2);
     ctx.fillStyle = '#ec4899'; ctx.fill();
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.0; ctx.stroke();
+    ctx.fillStyle = '#ffffff'; ctx.font = fullMode ? 'bold 11px sans-serif' : 'bold 8.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('A', pfx, pfyA + (fullMode ? 4 : 3));
 
-    ctx.fillStyle = '#f9a8d4'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('喂纱嘴 v2.5 (X=91, Y=-155.1)', Math.max(x0 + 82, Math.min(x1 - 82, pfx)), pfy + 16);
+    // Port B Nozzle Marker (-163.0)
+    if (state.dualColor) {
+      ctx.beginPath(); ctx.arc(pfx, pfyB, rNoz * 0.92, 0, Math.PI * 2);
+      ctx.fillStyle = '#0284c7'; ctx.fill();
+      ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 2.0; ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText('B', pfx, pfyB + (fullMode ? 4 : 3));
+    }
+
+    // Floating callout banner in fullMode!
+    const lblX = Math.max(x0 + 135, Math.min(x1 - 135, pfx));
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+    const bw = state.dualColor ? 268 : 196;
+    ctx.fillRect(lblX - bw / 2, (state.dualColor ? pfyB : pfyA) + (fullMode ? 14 : 9), bw, fullMode ? 22 : 16);
+    ctx.fillStyle = '#f8fafc'; ctx.font = fullMode ? 'bold 11px sans-serif' : 'bold 9.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(
+      state.dualColor
+        ? '双色喂纱嘴 v2.7: A(-155.1) + B(-163.0)'
+        : '单色喂纱嘴 v2.5: A(-155.1)',
+      lblX, (state.dualColor ? pfyB : pfyA) + (fullMode ? 29 : 20)
+    );
   }
 }
 
 function drawCurrentFrame() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  drawTrackBands();
-
   const f = state.frames[state.frameIdx];
   if (!f) return;
+
+  if (state.appMode === 'hook') {
+    drawHookAndFeederStrip(f.ys, f.cx, f.sampleIdxA, f.sampleIdxB, true, true);
+    const yHookA = f.ys[f.sampleIdxA] - KR830_HOOK_OFF;
+    const yOpenA = f.ys[f.sampleIdxA] - KR830_OPEN_LATCH_OFF;
+    const yHookB = f.ys[f.sampleIdxB] - KR830_HOOK_OFF;
+    const mode = state.carMode;
+    const aCatchA = yHookA < FEEDER_Y ? '✓挂A' : '✗避A';
+    const aCatchB = state.dualColor ? (yHookA < FEEDER_B_Y ? ' · ✓挂B' : ' · ✗避B') : '';
+    const bCatchA = yHookB < FEEDER_Y ? '✓挂A' : '✗避A';
+    const bCatchB = state.dualColor ? (yHookB < FEEDER_B_Y ? ' · ✓挂B' : ' · ✗避B') : '';
+    document.getElementById('hudBar').innerHTML = `
+      <span class="hud-pill ok"><b>① 针头特写 [${mode} · Dial ${state.dial}]</b></span>
+      <span class="hud-pill ok">工作针#${f.sampleIdxA+1}: <b>针头 ${yHookA.toFixed(1)} ｜ 开舌 ${yOpenA.toFixed(1)} (${yOpenA < COMB_TIP_Y ? '✓脱舌' : '未脱舌'}) ｜ ${aCatchA}${aCatchB}</b></span>
+      <span class="hud-pill">对比针#${f.sampleIdxB+1}: <b>针头 ${yHookB.toFixed(1)} (${bCatchA}${bCatchB})</b></span>
+    `;
+    return;
+  }
+
+  drawTrackBands();
 
   const seedN = (state.appMode !== 'car') ? state.repeatN : 0;
 
@@ -1195,7 +1298,7 @@ function drawCurrentFrame() {
     ctx.fillStyle = '#34d399';
     ctx.font = 'bold 15px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`✓ PatternRunner v3.6 (${state.repeatN}N) 双模块联动直舌选针完成（24/24 零误差）`, 470, 200);
+    ctx.fillText(`✓ PatternRunner v3.8 (${state.repeatN}N) 双模块联动直舌选针完成（24/24 零误差）`, 470, 200);
     ctx.fillStyle = '#cbd5e1';
     ctx.font = '12px sans-serif';
     ctx.fillText(`下一步：MkIII 机头以 SLIP（架空提花）模式驶入织花...`, 470, 222);
@@ -1225,7 +1328,7 @@ function updateVerifyUI() {
   if (state.prSummary) {
     const s = state.prSummary;
     if (s.errs > 0 || s.maxSwingPush > 0.01) allGood = false;
-    html += `<div><b>① PatternRunner v3.6 (${s.repeatN}N 双模块联动直舌道岔) 物理校验：</b> ` +
+    html += `<div><b>① PatternRunner v3.8 (${s.repeatN}N 双模块联动直舌道岔) 物理校验：</b> ` +
       (s.errs === 0 && s.maxSwingPush < 0.01
         ? `<span style="color:#34d399;font-weight:700">✓ 24/24 针 0 误差 ｜ 写入期推针 = ${s.maxSwingPush.toFixed(2)} mm (${s.preLockPct.toFixed(1)}% 空隙预切换自锁！) ｜ B轨无损避让 ${s.bypassGlides} 针</span>`
         : `<span style="color:#f87171">偏差 ${s.errs}，摆动推针 ${s.maxSwingPush.toFixed(2)} mm</span>`) +
@@ -1266,16 +1369,24 @@ function renderSeedBar() {
 }
 
 function updateControlVisibility() {
+  document.getElementById('tabHook').classList.toggle('active', state.appMode === 'hook');
   document.getElementById('tabWorkflow').classList.toggle('active', state.appMode === 'workflow');
   document.getElementById('tabPR').classList.toggle('active', state.appMode === 'pr');
   document.getElementById('tabCar').classList.toggle('active', state.appMode === 'car');
 
   const showPR = (state.appMode === 'pr' || state.appMode === 'workflow');
-  const showCar = (state.appMode === 'car' || state.appMode === 'workflow');
+  const showCar = (state.appMode === 'car' || state.appMode === 'hook' || state.appMode === 'workflow');
   document.getElementById('prControls').style.display = showPR ? 'flex' : 'none';
   document.getElementById('seedControls').style.display = (showPR || state.carMode === 'SLIP') ? 'flex' : 'none';
-  document.getElementById('carControls').style.display = (state.appMode === 'car') ? 'flex' : 'none';
+  document.getElementById('carControls').style.display = (state.appMode === 'car' || state.appMode === 'hook') ? 'flex' : 'none';
   document.getElementById('dialControls').style.display = showCar ? 'flex' : 'none';
+}
+function toggleDualFeeder() {
+  state.dualColor = !state.dualColor;
+  const b = document.getElementById('btnDualFeeder');
+  b.textContent = state.dualColor ? '喂纱嘴: 双色 (A+B)' : '喂纱嘴: 单色 (A)';
+  b.className = 'btn ' + (state.dualColor ? 'green-opt' : '');
+  drawCurrentFrame();
 }
 
 function setAppMode(m) { state.appMode = m; updateControlVisibility(); renderSeedBar(); rebuildSimulation(); }

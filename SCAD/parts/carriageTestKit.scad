@@ -95,8 +95,8 @@ module mk3TestChassisCoupon() {
             square([8.0, 5.2 + 2 * tolSlide], center = true);
         }
 
-        // --- Embedded Test Feature C: Spiral Steel Wire Anti-Rotation Horseshoe Groove (+Y toward Dial) at [126.0, -116.5] ---
-        translate([126.0, -116.5, MK3_DECK_Z1 - 1.2])
+        // --- Embedded Test Feature C: Spiral Steel Wire Anti-Rotation Horseshoe Groove (+Y toward Dial) at [126.0, -115.0] ---
+        translate([HANDLE_FRONT_BOLTS[2][0], HANDLE_FRONT_BOLTS[2][1], MK3_DECK_Z1 - 1.2])
         linear_extrude(1.6) {
             difference() {
                 circle(r = 3.7, $fn = 28);
