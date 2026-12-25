@@ -19,7 +19,7 @@ MID_GAUGE      = 6.5;
 BULKY_GAUGE    = 9.0;
 
 gauge      = STANDARD_GAUGE; // Confirmed default: 4.5mm standard gauge
-numNeedles = 25;             // 25 needles -> 112.5mm bed width (matches existing beds)
+numNeedles = 20;             // 20 needles -> 90.0mm bed width (easy 20-needle counting; 4 old + 6 new = 200 needles!)
 
 // ============================================================================
 // 2. GRANULAR 3D-PRINTING (PLA) TOLERANCES & DFM SETTINGS
@@ -50,6 +50,11 @@ M3_NUT_H        = 2.4 + 0.30; // DIN 934 M3 hex nut thickness
 M3_HEATSET_D    = 4.6;
 M3_HEATSET_H    = 5.0;
 
+// --- M4 Metric (used ONLY on legacy carriageRest_nut.scad table clamp interface) ---
+M4_CLEAR        = 4.40; // Matches user's carriageRest_nut.scad screwDiam = 4 + 0.4
+M4_HEAD_DIAM    = 8.40; // Matches user's carriageRest_nut.scad screwHeadDiam = 8 + 0.4
+M4_HEAD_H       = 3.60; // Matches user's carriageRest_nut.scad screwHeadHeight = 3.2 + 0.4
+
 // --- M8 Standard Metric (replaces 5/16" eyebolt & imperial HexNut.svg on table clamp) ---
 M8_DIAM         = 8.0;
 M8_CLEAR        = 8.5;
@@ -79,7 +84,7 @@ NEEDLE_LEG_HEIGHT = 1.85;
 HOOK_DIAM         = 3.5;
 
 // ============================================================================
-// 5. NEEDLEBED GEOMETRIC CONSTANTS (LOCKED TO EXISTING PRINTED BEDS!)
+// 5. NEEDLEBED GEOMETRIC CONSTANTS (LOCKED TO USER'S PRINTED 20N / 22mm BEDS!)
 // ============================================================================
 BACK_COVER       = 45;
 OOW_TRACK        = 8;
@@ -92,9 +97,10 @@ COMB             = 29;
 NEEDLE_EXTENSION = 34.5;
 
 NEEDLE_BED_DEPTH   = BACK_COVER + OOW_TRACK + WORKING_TRACK + HOLD_TRACK + SPONGE_BAR + COMB; // 144.0mm
-NEEDLE_BED_HEIGHT  = 20.0; // Decoupled from screwHeight so metric switch never alters bed height!
-NEEDLE_SLOT_HEIGHT = 6.65; // Locked to original 1.85*2 + 2.95 = 6.65mm
-BACK_COVER_RECESS  = 3.95; // Locked to original (2.95 + 1.0) = 3.95mm
+NEEDLE_BED_HEIGHT  = 22.0; // Matched 1:1 to user's already-printed 20N beds & carriageRests (22.0mm)
+NEEDLE_SLOT_HEIGHT = 7.50; // Matched 1:1 to user's printed U-bottom slots (7.30 + 0.20 = 7.50mm)
+BACK_COVER_RECESS  = 4.60; // Matched 1:1 to user's printed beds (3.60 + 1.00 = 4.60mm)
+LEGACY_CONN_TOP    = 11.70; // Exact legacy T-connector height on user's printed 22mm beds (22 - 7.3 - 3 = 11.70mm)
 
 needleBedHeight    = NEEDLE_BED_HEIGHT;
 needleSlotHeight   = NEEDLE_SLOT_HEIGHT;
@@ -103,9 +109,9 @@ combWidth          = gauge * 2 / 3;       // 3.00mm on 4.5mm gauge
 spongeThickness    = 2.5;
 spongeBarThickness = needleSlotHeight - NEEDLE_LEG_HEIGHT - spongeThickness;
 YARN_DEPOSIT_Y     = -155.1;
-YARN_DEPOSIT_Z     = -needleSlotHeight + HOOK_DIAM;
+YARN_DEPOSIT_Z     = -needleSlotHeight + HOOK_DIAM; // -4.00mm (auto-tracks 7.50mm slot depth!)
 
-screwPlacement     = 3;    // Screw column index (gives X = 11.25mm & 96.75mm on 25-needle 4.5mm bed)
+screwPlacement     = 3;    // Screw column index (X = 11.25mm & 74.25mm on 20-needle 4.5mm bed)
 connectorOffset    = 20.0; // Y offset from rear/front edges (-20mm and -124mm)
 
 // ============================================================================
@@ -117,7 +123,7 @@ leftConnector  = "bowtie";
 rightConnector = "bowtie";
 
 // Bowtie / H-Key dimensions (flat-printed in XY for continuous tension fibers)
-BOWTIE_HEIGHT      = 7.5;  // Z height from -20mm up to -12.5mm -> leaves 5.85mm solid beam below needle slots!
+BOWTIE_HEIGHT      = 7.5;  // Z height from -22mm up to -14.5mm -> leaves 7.00mm solid beam below needle slots!
 BOWTIE_HALF_LEN    = 9.5;  // Penetration into each bed (clears 13.5mm screw column by 4mm)
 BOWTIE_NECK_W      = 6.5;  // Thick neck across seam (vs. original 2.4mm -> 2.7x wider!)
 BOWTIE_HEAD_W      = 12.5; // Flared dovetail end width
@@ -129,7 +135,7 @@ BOWTIE_FILLET_R    = 1.8;  // Corner & neck fillet radius to eliminate stress ri
 REAR_DOCK_GAP      = 3.5;  // Clearance behind Y=0 carriage sweep plane
 REAR_DOCK_DEPTH    = 8.0;  // Rail depth from Y=+3.5 to Y=+11.5
 REAR_DOCK_TOP_Z    = 8.0;  // Matches backRail top Z=+8.0
-REAR_DOCK_BOT_Z    = -(BACK_COVER_RECESS - 0.15); // Coplanar with backCover underside (-3.80mm) -> 100% flat print!
+REAR_DOCK_BOT_Z    = -(BACK_COVER_RECESS - 0.15); // Coplanar with backCover underside (-4.45mm) -> 100% flat print!
 REAR_DOCK_BEVEL    = 3.5;  // 45-degree dual opposing dovetail bevel (zero supports!)
 
 // ============================================================================
@@ -160,7 +166,8 @@ COUNTER_MAGNET_H   = 3.5;  // Magnet pocket depth
 // ============================================================================
 // 10. TABLE CLAMP PARAMETERS (M8 METRIC, SIDE-PRINTED SUPPORT-FREE)
 // ============================================================================
-clampWidth     = 46.0;
-clampDepth     = 90.0; // Rearward extent under carriage rest
-clampThickness = 8.0;  // Thickened from 6mm to 8mm for PLA rigidity
-clampHollow    = 65.0; // Max table thickness (adjust up to 85mm for thick desks)
+clampWidth          = 46.0;
+clampDepth          = 90.0; // Rearward extent under carriage rest
+clampThickness      = 8.0;  // Thickened from 6mm to 8mm for PLA rigidity
+clampHollow         = 65.0; // Max table thickness for MkIII dovetail rest (adjust up to 85mm)
+LEGACY_CLAMP_HOLLOW = 85.0; // Preserved 85mm opening matching user's printed carriageRest_nut.scad

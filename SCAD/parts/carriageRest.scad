@@ -263,6 +263,128 @@ module tableClampPrintable() {
 }
 
 // ============================================================================
+// LEGACY CARRIAGE-REST COMPATIBLE M8 HEAVY-DUTY TABLE CLAMP (FOR carriageRest_nut.scad!)
+// ============================================================================
+// Matches user's already-printed `carriageRest_nut.scad` underside pocket to 0.00mm:
+//   - Rectangular top tongue: 49.6mm (X) x 118.8mm (Y, trimmed by 60° frontAngle) x 5.8mm (Z)
+//   - Exact 4x M4 counterbored holes: X = ±12.40mm, Y = -94.00mm & -33.333mm (with print-safe +X teardrops!)
+//   - Preserved 85.0mm unobstructed table opening (`LEGACY_CLAMP_HOLLOW = 85.0mm`)
+//   - Replaces Scarlet's fragile 6mm C-arm & imperial 5/16" HexNut.svg with side-printed 11mm continuous-XY
+//     fiber C-frame + 11mm 45° corner gussets + downward M8 DIN 934 captive hex nut boss (compatible with
+//     `clampHead_m8_knob.stl` & `clampHead_m8_pad.stl`)!
+LEG_CLAMP_W_NOM   = 50.0;
+LEG_CLAMP_D_NOM   = NEEDLE_BED_DEPTH - LEG_CLAMP_W_NOM / 2; // 119.0mm
+LEG_CLAMP_T_NOM   = 6.0;
+LEG_CLAMP_W       = LEG_CLAMP_W_NOM - tolerance * 2;        // 49.6mm
+LEG_CLAMP_D       = LEG_CLAMP_D_NOM - tolerance;            // 118.8mm
+LEG_CLAMP_T       = LEG_CLAMP_T_NOM - tolerance;            // 5.8mm
+LEG_BOLT_XS       = [-(LEG_CLAMP_W_NOM / 2 - M4_HEAD_DIAM * 1.5), +(LEG_CLAMP_W_NOM / 2 - M4_HEAD_DIAM * 1.5)]; // ±12.40mm
+LEG_BOLT_YS       = [-(NEEDLE_BED_DEPTH - LEG_CLAMP_W_NOM), -LEG_CLAMP_W_NOM * 2 / 3];                           // -94.00, -33.333mm
+LEG_SPINE_Y0      = -132.0;                                 // Clear of 60° frontAngle slope & 22mm clear of front M4 bolts!
+LEG_ARM_T         = 11.0;                                   // Thickened from 6mm -> 11mm (+6.2x bending stiffness!)
+LEG_JAW_Y1        = -32.0;                                  // Deep under-table clamping jaw
+LEG_M8_BOLT_Y     = -52.0;                                  // Matches legacy clamp bolt center (-51.33mm)
+
+// Print-safe vertical cylinder along Z with 45° teardrop apex along +X (points straight UP when side-printed!)
+module _teardropZ_apexPosX(d, h) {
+    r = d / 2;
+    linear_extrude(h)
+    hull() {
+        circle(r = r, $fn = 32);
+        polygon([[0, -r], [0, r], [r * sqrt(2), 0]]);
+    }
+}
+
+module tableClampLegacyAssembled(cx = -CAM_PLATE_WIDTH / 2 - gauge) {
+    zJawU = -NEEDLE_BED_HEIGHT;                     // -22.0mm (flush with tabletop)
+    zJawL = -NEEDLE_BED_HEIGHT - LEGACY_CLAMP_HOLLOW; // -107.0mm (full 85.0mm unobstructed opening!)
+    zBot  = zJawL - LEG_ARM_T;                      // -118.0mm
+    zBoss = zBot - 6.0;                             // -124.0mm (17.0mm tall M8 boss -> 5.08mm walls above & below nut!)
+
+    difference() {
+        union() {
+            // 1. Exact rectangular top tongue fitting user's already-printed carriageRest_nut.scad
+            difference() {
+                translate([cx, -NEEDLE_BED_DEPTH + LEG_CLAMP_D_NOM / 2, zJawU + LEG_CLAMP_T / 2])
+                cube([LEG_CLAMP_W, LEG_CLAMP_D, LEG_CLAMP_T], center = true);
+
+                // Matching 60° front bevel so front nose is 100% flush with user's carriageRest front face
+                translate([cx, 0, 0])
+                frontAngle(LEG_CLAMP_W + 4);
+            }
+
+            // 2. Heavy side-printed C-frame (extruded along X -> continuous XY fibers wrap around both C-corners!)
+            translate([cx, 0, 0])
+            rotate([90, 0, 90])
+            linear_extrude(LEG_CLAMP_W, center = true) {
+                union() {
+                    // Front vertical spine (Y in [-132, -121], Z in [-118, -21.5])
+                    translate([LEG_SPINE_Y0, zBot])
+                    square([LEG_ARM_T, zJawU - zBot + 0.5]);
+
+                    // Lower clamping jaw (Y in [-132, -32], Z in [-118, -107])
+                    translate([LEG_SPINE_Y0, zBot])
+                    square([LEG_JAW_Y1 - LEG_SPINE_Y0, LEG_ARM_T]);
+
+                    // Generous 11mm x 45° internal stress-relief gussets at both C-corners!
+                    polygon([
+                        [LEG_SPINE_Y0 + LEG_ARM_T - 0.5, zJawU + 0.5],
+                        [LEG_SPINE_Y0 + LEG_ARM_T + 11,  zJawU + 0.5],
+                        [LEG_SPINE_Y0 + LEG_ARM_T - 0.5, zJawU - 11]
+                    ]);
+                    polygon([
+                        [LEG_SPINE_Y0 + LEG_ARM_T - 0.5, zJawL - 0.5],
+                        [LEG_SPINE_Y0 + LEG_ARM_T + 11,  zJawL - 0.5],
+                        [LEG_SPINE_Y0 + LEG_ARM_T - 0.5, zJawL + 11]
+                    ]);
+
+                    // Downward reinforced M8 nut boss (keeps full 85.0mm opening 100% unobstructed!)
+                    // 45° chamfers on front & rear of boss -> zero overhangs when side-printed!
+                    polygon([
+                        [LEG_M8_BOLT_Y - 19, zBot + 0.5],
+                        [LEG_M8_BOLT_Y + 19, zBot + 0.5],
+                        [LEG_M8_BOLT_Y + 13, zBoss],
+                        [LEG_M8_BOLT_Y - 13, zBoss]
+                    ]);
+                }
+            }
+        }
+
+        // 3. Exact 4x M4 counterbored bolt holes (matching carriageRest_nut.scad to 0.00mm!)
+        //    Counterbore depth 3.80mm (Z = -22.0..-18.2) leaves 2.00mm solid PLA under M4 head.
+        //    Uses +X-apex 45° teardrops so side-printing has ZERO overhangs > 45°!
+        for (dx = LEG_BOLT_XS) {
+            for (yPos = LEG_BOLT_YS) {
+                translate([cx + dx, yPos, zJawU - 0.5])
+                _teardropZ_apexPosX(d = M4_CLEAR, h = LEG_CLAMP_T + 2.0);
+
+                translate([cx + dx, yPos, zJawU - 0.5])
+                _teardropZ_apexPosX(d = M4_HEAD_DIAM, h = M4_HEAD_H + tolerance + 0.5);
+            }
+        }
+
+        // 4. Vertical M8 clamping bolt bore (+X teardrop for zero-support side printing!)
+        //    + side-entry DIN 934 M8 captive hex nut slot opening toward +X (straight UP during side-printing!)
+        translate([cx, LEG_M8_BOLT_Y, zBoss - 1.0]) {
+            _teardropZ_apexPosX(d = M8_CLEAR, h = (zJawL - zBoss) + 2.5);
+
+            // Side-entry M8 hex nut slot centered at Z = (zJawL + zBoss)/2 = -115.5mm (5.08mm solid PLA above & below!)
+            translate([0, 0, (zJawL - zBoss) / 2 + 1.0])
+            sideEntryNutSlot(af = M8_NUT_AF, h = M8_NUT_H, slotLen = LEG_CLAMP_W / 2 + 4.0, rot = 30);
+        }
+    }
+}
+
+// Print-ready side-lying orientation of the Legacy-Rest M8 C-Clamp (X = -LEG_CLAMP_W/2 flat on Z = 0!)
+module tableClampLegacyPrintable() {
+    cx = -CAM_PLATE_WIDTH / 2 - gauge;
+    translate([0, 0, LEG_CLAMP_W / 2])
+    rotate([0, -90, 0])
+    translate([-cx, -(LEG_SPINE_Y0 + (LEG_JAW_Y1 - LEG_SPINE_Y0) / 2), NEEDLE_BED_HEIGHT + LEGACY_CLAMP_HOLLOW / 2])
+    tableClampLegacyAssembled(cx);
+}
+
+// ============================================================================
 // STANDALONE EXPORT ROUTING
 // ============================================================================
 if (partMode == "left") {
@@ -273,6 +395,10 @@ if (partMode == "left") {
     tableClampPrintable();
 } else if (partMode == "clamp_assembled") {
     tableClampAssembled();
+} else if (partMode == "clamp_legacy_print") {
+    tableClampLegacyPrintable();
+} else if (partMode == "clamp_legacy_assembled") {
+    tableClampLegacyAssembled();
 } else if (partMode == "all") {
     carriageRestLeft(restConnector);
     carriageRestRight(restConnector);

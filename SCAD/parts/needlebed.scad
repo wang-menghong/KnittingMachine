@@ -35,15 +35,27 @@ module needleBase() {
 }
 
 module needleSlot() {
-    // Main vertical needle channel
-    translate([0, -NEEDLE_BED_DEPTH / 2, 0])
-    cube([needleSlotWidth, NEEDLE_BED_DEPTH + 2, NEEDLE_SLOT_HEIGHT * 2], center = true);
+    // v1.3: Rounded U-bottom needle channel (adapted from user's modified needlebed.scad!)
+    //   - Semicircular bottom (r = needleSlotWidth/2 = 0.75mm, floor at Z = -NEEDLE_SLOT_HEIGHT = -7.50mm)
+    //     eliminates internal 90° stress risers and gently cradles/self-centers the needle shank!
+    //   - Spans Y in [-120.0, +1.0] so it meets combCutout()'s r=1.50mm hemisphere (Y=-118.0) with ZERO bump!
+    rSlot    = needleSlotWidth / 2;
+    slotLen  = 121.0;
+    slotCY   = -59.5; // +1.0 to -120.0
+    hull() {
+        translate([0, slotCY, 0])
+        cube([needleSlotWidth, slotLen, (NEEDLE_SLOT_HEIGHT - rSlot) * 2], center = true);
+
+        translate([0, slotCY, -NEEDLE_SLOT_HEIGHT + rSlot])
+        rotate([-90, 0, 0])
+        cylinder(h = slotLen, r = rSlot, $fn = 24, center = true);
+    }
 
     // 0.35mm x 45-deg top lead-in chamfer along needle slot (prevents needle & finger burrs!)
     c = 0.35;
-    translate([0, -NEEDLE_BED_DEPTH / 2, 0])
+    translate([0, slotCY, 0])
     rotate([90, 0, 0])
-    linear_extrude(NEEDLE_BED_DEPTH + 2, center = true)
+    linear_extrude(slotLen, center = true)
     polygon([
         [-needleSlotWidth / 2 - c,  0.2],
         [ needleSlotWidth / 2 + c,  0.2],
@@ -62,15 +74,29 @@ module spongeBarCutout() {
 }
 
 module combCutout() {
-    // 1. Main comb stitch-formation cutout (preserves exact Scarlet dimensions)
+    // 1. v1.3 Rounded U-bottom comb stitch-formation cutout (adapted from user's modified SCAD!)
+    //    - Semicircular U-trough bottom (r = combWidth/2 = 1.50mm, bottom tangent at Z = -7.50mm)
+    //      with hemispherical heel transitions -> removes root stress concentration on thin comb teeth
+    //      and naturally centers the needle shank inside the shallow concave bottom cradle!
+    rComb = combWidth / 2; // 1.50mm on 4.5mm gauge
     hull() {
         translate([0, -NEEDLE_BED_DEPTH, 0])
-        cube([combWidth, (COMB - combWidth) * 2, NEEDLE_SLOT_HEIGHT * 2], center = true);
+        cube([combWidth, (COMB - combWidth) * 2, (NEEDLE_SLOT_HEIGHT - rComb) * 2], center = true);
+
         translate([0, -NEEDLE_BED_DEPTH + (COMB - combWidth), 0])
-        cylinder(h = NEEDLE_SLOT_HEIGHT * 2, r = combWidth / 2, $fn = 28, center = true);
+        cylinder(h = (NEEDLE_SLOT_HEIGHT - rComb) * 2, r = rComb, $fn = 28, center = true);
+
+        translate([0, -NEEDLE_BED_DEPTH + (COMB - combWidth), -NEEDLE_SLOT_HEIGHT + rComb])
+        sphere(r = rComb, $fn = 28);
+
+        translate([0, -NEEDLE_BED_DEPTH, -NEEDLE_SLOT_HEIGHT + rComb])
+        rotate([-90, 0, 0])
+        cylinder(h = (COMB - combWidth) * 2, r = rComb, $fn = 28, center = true);
     }
+
+    // Front vertical rounded yarn exit slot at Y = -NEEDLE_BED_DEPTH
     translate([0, -NEEDLE_BED_DEPTH, 0])
-    cylinder(h = NEEDLE_BED_HEIGHT * 2 + 1, r = combWidth / 2, $fn = 28, center = true);
+    cylinder(h = NEEDLE_BED_HEIGHT * 2 + 1, r = rComb, $fn = 28, center = true);
 
     // 2. Smooth 0.45mm x 45-deg anti-snag top bevel along comb slot walls (leaves 0.6mm smooth tooth crest!)
     c = 0.45;

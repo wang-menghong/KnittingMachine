@@ -113,10 +113,10 @@ module hybridBowtieToLegacyKey(tol = tolSlide) {
 }
 
 // ============================================================================
-// 3. LEGACY SCARLET T-CONNECTOR (EXACT ORIGINAL PROFILE FOR COMPATIBILITY)
+// 3. LEGACY SCARLET T-CONNECTOR (EXACT PROFILE FOR USER'S 22mm PRINTED BEDS)
 // ============================================================================
 module legacyConnector(
-    top       = NEEDLE_BED_HEIGHT - (NEEDLE_SLOT_HEIGHT + 3),
+    top       = LEGACY_CONN_TOP,
     diam      = 3,
     pinWidth  = 4,
     plugDiam  = 6,
@@ -143,7 +143,7 @@ module legacyConnector(
 }
 
 module legacyConnectorReinforced(
-    top = NEEDLE_BED_HEIGHT - (NEEDLE_SLOT_HEIGHT + 3),
+    top = LEGACY_CONN_TOP,
     tol = tolerance
 ) {
     union() {
@@ -153,6 +153,6 @@ module legacyConnectorReinforced(
     }
 }
 
-module connector(top = NEEDLE_BED_HEIGHT - (NEEDLE_SLOT_HEIGHT + 3), diam = 3, pinWidth = 4, plugDiam = 6, tolerance = 0) {
+module connector(top = LEGACY_CONN_TOP, diam = 3, pinWidth = 4, plugDiam = 6, tolerance = 0) {
     legacyConnector(top = top, diam = diam, pinWidth = pinWidth, plugDiam = plugDiam, tol = tolerance);
 }

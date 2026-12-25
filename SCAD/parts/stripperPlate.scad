@@ -19,8 +19,8 @@ include <../modules/carriageScrews.scad>;
 
 partMode = "all_print"; // "left_print" | "right_print" | "all_print" | "assembled"
 
-STRIPPER_TOP_Z   = 5.0;   // Mates flush against underside of Fairing front apron (Z=5.0)
-STRIPPER_SHOE_Z  = -6.4;  // Holds fabric loops cleanly below needle hooks (Z=-3.15)
+STRIPPER_TOP_Z   = 5.0;                     // Mates flush against underside of Fairing front apron (Z=5.0)
+STRIPPER_SHOE_Z  = YARN_DEPOSIT_Z - 3.25;   // -7.25mm on 7.50mm slot beds (holds fabric loops cleanly below hooks!)
 STRIPPER_FRONT_Y = -(NEEDLE_BED_DEPTH + NEEDLE_EXTENSION + 5.5); // -184.0mm
 
 // ============================================================================
