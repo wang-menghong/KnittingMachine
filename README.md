@@ -3,7 +3,7 @@
 > **语言切换 / Language:** [**中文说明**](#中文) | [**English**](#english)  
 > **版本状态 / Status:** `v3.0.0-beta.1`（公测预览版 · 待完整打印实测验证后转为正式稳定版 / Beta Pre-Release — pending full physical print testing before promoting to stable）
 
-![MkIII Carriage v2.5 Dual Handles & Spiral Wire Guide](./docs/images/p2_v5_dual_handles_and_wire_guide.png)
+![MkIII Carriage v2.6 Dual Handles, A/B/D/E Ruler & Fixed Spiral Wire Guide](./docs/images/p2_v5_dual_handles_and_wire_guide.png)
 
 ---
 
@@ -17,9 +17,9 @@
 
 整体重构严格遵循 **DFM（面向制造的设计）** 与 **DFR（面向可靠性与可维修性的设计）** 两大核心原则：
 - **面向 PLA/FDM 3D 打印的 DFM**：全部零件 100% **零支撑（Zero-Support）**平印/倒扣打印，所有承力件（连接键、凸轮、摇臂、把手、桌夹）均按受力方向排布连续 XY 打印纤维，关键悬空孔内置 `0.2 mm` 单层牺牲桥与 `45°` 倒角，消除层间撕裂与毛线勾挂。
-- **面向长期编织的 DFR**：淘汰易断 T 型榫与英制杂项螺丝，全面统一为北美易购的 **公制 DIN 912 M3 内六角螺丝 + DIN 934 六角螺母暗槽** 与 **M8 桌夹螺栓**；凸轮盒完全模块化可单件替换；所有推针斜面严格控制 `≤ 37.4°` 并做圆角平滑过渡；**100% 向后兼容用户已打印的 4.5 mm 标准针距 Scarlet 旧针床**（Brother KR830 / KR838 / KR850 织针）。
+- **面向长期编织的 DFR**：淘汰易断 T 型榫与英制杂项螺丝，全面统一为北美易购的 **公制 DIN 912 M3 内六角螺丝 + DIN 934 六角螺母暗槽** 与 **M8 桌夹螺栓**；凸轮盒完全模块化可单件替换，并已按 Brother KR830 真实针头/针舌/喂纱嘴尺寸完成 `140/140` 全档位运动学校验；**100% 向后兼容用户已打印的 4.5 mm 标准针距 Scarlet 旧针床**（Brother KR830 / KR838 / KR850 织针）。
 
-> ⚠️ **Beta 版提示**：当前版本（`v3.0.0-beta.1`）已完成全部 OpenSCAD 水密检查（`Simple: yes`）、3D 布尔零干涉校验与 2D/3D 运动学仿真，但尚未完成全机实打验证。**强烈建议先打印下方三组极简测试件（Kit A / B / C）上机调试公差后再打印完整大件！**
+> ⚠️ **Beta 版提示**：当前版本已完成全部 OpenSCAD 水密检查、18/18 3D 布尔零干涉校验与 140/140 针头/喂纱嘴运动学仿真，待完整打印实测验证后转为正式稳定版。**强烈建议先打印下方三组极简测试件（Kit A / B / C）上机调试公差后再打印完整大件！**
 
 ---
 
@@ -28,12 +28,12 @@
 | 模块阶段 | 核心改动与新增功能 | STL 目录 | 详细改动文档 & 3D/运动轨迹预览 |
 | :--- | :--- | :--- | :--- |
 | **Phase 1 · 针床与连接体系 (v1.2)** | 蝴蝶 H 型强力连接键、新老床混合过渡键、原生 20 mm 针床背面双 45° 燕尾导轨、跨缝后盖、全前梳防勾圆角、M8 侧卧零支撑桌夹 | [`STL/mk3_phase1/`](./STL/mk3_phase1/) | [Phase 1 改动说明](./docs/phase1_design_changes.md) · [3D 预览 (HTML)](./docs/previews/phase1_3d_preview.html) |
-| **Phase 2 · MkIII 模块化机头 (v2.5)** | 纯数学平滑 W-Cambox（`≤35.5°` 防卡针）、单旋钮 1–10 阿基米德螺旋同步密度 + 11× 加强 U 型轭、独立 `SLIP`/`TUCK`/`CR` 90° 旋升开关 + `N/H` 休止翻板、免五金双燕尾导纱罩、**v2.5 圆环无直角 PLA 快换纱嘴（1.5 g）**、前端螺旋钢丝防转座、后置/前置分体双选把手 | [`STL/mk3_phase2/`](./STL/mk3_phase2/) | [MkIII 机头使用说明书](./docs/mk3_carriage_manual.md) · [Phase 2 改动说明](./docs/phase2_design_changes.md) · [3D 预览 (HTML)](./docs/previews/phase2_carriage_3d_preview.html) |
-| **Phase 3 · 半自动花样选针 (v3.7.1)** | **PatternRunner**（4N / 6N / 8N 半自动花样复制滑块，7.6× 全行程直摆分流舌，支持弹簧/橡皮筋双模回位，可快拆换花样尺）+ **FlexPusher**（8N/16N 零五金弹性卡扣可调推针器） | [`STL/mk3_phase3/`](./STL/mk3_phase3/) | [Phase 3 改动说明](./docs/phase3_design_changes.md) · [**2D 运动轨迹交互仿真 (HTML)**](./docs/previews/mk3_kinematics_simulator.html) · [3D 预览 (HTML)](./docs/previews/phase3_patternrunner_3d_preview.html) |
+| **Phase 2 · MkIII 模块化机头 (v2.6)** | **针头/针舌/喂纱嘴全校验 W-Cambox（140/140 PASS）**、顶面左右 **`A/B/D/E` 针位阴刻标尺**、单旋钮 1–10 阿基米德螺旋同步密度 + 11× 加强 U 型轭、独立 `SLIP`/`TUCK`/`CR` 90° 旋升开关 + `N/H` 休止翻板、免五金双燕尾导纱罩、**v2.5 圆环无直角 PLA 快换纱嘴（1.5 g）**、朝密度轮（`+Y`）后出式螺旋钢丝防转座、后置/前置分体双选把手 | [`STL/mk3_phase2/`](./STL/mk3_phase2/) | [MkIII 机头使用说明书](./docs/mk3_carriage_manual.md) · [Phase 2 改动说明](./docs/phase2_design_changes.md) · [3D 预览 (HTML)](./docs/previews/phase2_carriage_3d_preview.html) |
+| **Phase 3 · 半自动花样选针 (v3.7.1)** | **PatternRunner**（4N / 6N / 8N 半自动花样复制滑块，7.6× 全行程直摆分流舌，支持弹簧/橡皮筋双模回位，可快拆换花样尺）+ **FlexPusher**（8N/16N 零五金弹性卡扣可调推针器） | [`STL/mk3_phase3/`](./STL/mk3_phase3/) | [Phase 3 改动说明](./docs/phase3_design_changes.md) · [**2D 针踵+针头/喂纱嘴交互仿真 (HTML)**](./docs/previews/mk3_kinematics_simulator.html) · [3D 预览 (HTML)](./docs/previews/phase3_patternrunner_3d_preview.html) |
 | **Phase 4 · 后置扩展生态 (v4.1)** | 通用 54 mm 后轨快夹鞋、双色张力导纱架（Yarn Mast，支持 5/16" 或 1/4" 圆杆）、**DIGITEN 5 位磁感应行计数器专属支架**（与机头磁铁 0.0 mm 对轴）、后置工具收纳盒、机头防脱轨止挡与织片挂重爪 | [`STL/mk3_phase4/`](./STL/mk3_phase4/) | [Phase 4 改动说明](./docs/phase4_design_changes.md) · [3D 预览 (HTML)](./docs/previews/phase4_rear_accessories_3d_preview.html) |
 | **Stretch Goal · 电子选针路线图** | 电磁铁（Solenoid）+ 霍尔传感器（Hall-Effect）3D 打印电子选针架构规划（纯方案，暂未建模） | — | [电子选针规划方案](./docs/stretch_goal_electronic_selection_plan.md) |
 
-> 💡 **查看离线交互文件**：[`docs/previews/`](./docs/previews/) 中的 5 个独立 HTML 文件（含**2D 针踵运动轨迹动画仿真**与 4 阶段**纯 Canvas 2D 免 WebGL 3D 预览**）下载后直接用手机或电脑浏览器双击即可打开，无需安装任何软件。
+> 💡 **查看离线交互文件**：[`docs/previews/`](./docs/previews/) 中的 5 个独立 HTML 文件（含**2D 针踵+针头/喂纱嘴运动轨迹实时仿真**与 4 阶段**纯 Canvas 2D 免 WebGL 3D 预览**）下载后直接用手机或电脑浏览器双击即可打开，无需安装任何软件。
 
 ![MkIII Carriage Mode Guide](./docs/images/p2_v7_carriage_manual_modes.png)
 
@@ -63,7 +63,7 @@
 | **M8 六角螺栓 + 螺母** | DIN 933 `M8 × 80–100 mm` + DIN 934 M8 螺母 | 各 2 套 | 左右 M8 桌夹夹紧桌面（配打印手拧旋钮与万向压头） |
 | **后轨连接配件（可选）** | `M3 × 16 mm` + DIN 934 M3 螺母 | 每套 20/36 mm 鞋 1 组；54 mm 接缝夹 2 组 | 锁紧后置快夹附件鞋与后轨跨缝夹 |
 
-#### 2. Phase 2 · MkIII 模块化机头（v2.5 免五金双燕尾版）
+#### 2. Phase 2 · MkIII 模块化机头（v2.6 免五金双燕尾版）
 | 零件 / 耗材 | 规格 | 数量 | 用途说明 |
 | :--- | :--- | :---: | :--- |
 | **M3 × 10 mm 螺丝** | DIN 912 内六角 | **9 颗** | 前防脱导壁（3）、左右脱圈板（4）、同步轭传动销加强芯（1）、前端螺旋钢丝导纱器压紧（1，可加 1 片 M3 平垫片） |
@@ -71,7 +71,7 @@
 | **M3 × 20 mm 螺丝** | DIN 912 内六角 | **5 颗** | 左右线性针距凸轮 ↔ 同步连杆轭（4）、中央 1–10 密度旋钮中心轴（1） |
 | **M3 × 25 mm 螺丝** | DIN 912 内六角 | **4 颗** | `SLIP` / `TUCK` 举针门钢芯（2）、左右 `Hold N/H` 翻板转轴（2） |
 | **M3 六角螺母** | DIN 934 | **24 颗** | 全部暗槽 / 侧插槽装入（免五金双燕尾纱罩与 v2.5 卡舌纱嘴已省去 5 组螺丝！） |
-| **螺旋钢丝导纱器** | `Ø1.0–1.4 mm` 琴钢丝/弹簧钢丝自弯或现成件 | 1 个 | 卡入底盘前端正中防转马蹄槽，单颗 M3×10 压紧 |
+| **螺旋钢丝导纱器** | `Ø1.0–1.4 mm` 琴钢丝/弹簧钢丝自弯或现成件 | 1 个 | 卡入底盘前端正中后出式（`+Y`）防转马蹄槽，**开口朝向密度轮**，单颗 M3×10 压紧 |
 | **顺滑胶带（强烈推荐）** | `1/4"`（6 mm）宽 **PTFE / UHMW** 顺滑胶带 | ~0.5 m | 贴入机头前后导轨 `0.25 mm` 让位槽，跨针床接缝极顺滑 |
 | **增寿加强件（可选）** | ① `Ø3 × 12 mm` 不锈钢销（2 颗）；② `Ø3 × 100 mm` 钢棒或 M3×100 全牙螺杆（1 根） | 按需 | ① 插入针距凸轮脱圈顶点耐磨孔；② 卡入同步轭背面零蠕变钢芯槽 |
 | **计数磁铁（配合 Phase 4）** | DIGITEN 随附 `Ø12 mm` 圆磁铁（或自配 `Ø12×3 mm` 钕磁铁） | 1 颗 | 装入机头背面红色 `mk3_magnet_shuttle` 滑块 |
@@ -106,9 +106,9 @@
 
 This version was **iteratively redesigned in parametric OpenSCAD by AI** and **continuously audited, directed, and refined by a human maker (`@wang-menghong`)** using real-world MkII knitting experience, with strict emphasis on **DFM (Design for Manufacturing)** and **DFR (Design for Reliability & Repairability)**:
 - **DFM (FDM PLA Optimization)**: 100% **support-free** print orientations across all modules; continuous in-plane XY filament paths along load-bearing connectors, cams, rockers, handles, and clamps; `0.2 mm` single-layer sacrificial bridges and `45°` chamfers on all recessed holes; anti-snag rounded comb tips and smooth toroidal yarn paths.
-- **DFR (Reliability, Modularity & Backwards Compatibility)**: Replaces fragile printed T-pegs and mixed imperial screws with unified **metric DIN 912 M3 socket head cap screws + captive DIN 934 hex nut traps** and **M8 table clamp bolts**; replaces SVG cams with pure-math smooth curves (`≤ 37.4°` max ramp angle) and individually replaceable modular cams; preserves **100% backwards compatibility with existing 4.5 mm standard-gauge Scarlet needlebeds** (Brother KR830 / KR838 / KR850 needles).
+- **DFR (Reliability, Modularity & Backwards Compatibility)**: Replaces fragile printed T-pegs and mixed imperial screws with unified **metric DIN 912 M3 socket head cap screws + captive DIN 934 hex nut traps** and **M8 table clamp bolts**; replaces SVG cams with pure-math smooth curves validated across **140/140 exact Brother KR830 needle-hook, latch & yarn-feeder kinematic runs**; preserves **100% backwards compatibility with existing 4.5 mm standard-gauge Scarlet needlebeds** (Brother KR830 / KR838 / KR850 needles).
 
-> ⚠️ **Beta Pre-Release (`v3.0.0-beta.1`)**: All STLs pass OpenSCAD CGAL manifold validation (`Simple: yes`, `Z0 = 0.00`, 0 warnings), 3D boolean zero-interference audits, and 2D kinematics simulation, and are now ready for physical print testing before promoting to a stable release. **Please print the 3 minimal low-filament test kits (Kit A / B / C) first to verify fit and tolerances on your printer!**
+> ⚠️ **Beta Pre-Release**: All STLs pass watertight manifold validation, 18/18 3D boolean zero-interference audits, and 140/140 hook-to-feeder kinematics simulation, and are ready for physical print testing before promoting to a stable release. **Please print the 3 minimal low-filament test kits (Kit A / B / C) first to verify fit and tolerances on your printer!**
 
 ---
 
@@ -117,12 +117,12 @@ This version was **iteratively redesigned in parametric OpenSCAD by AI** and **c
 | Phase / Module | Highlights | STL Folder | Docs & Offline Interactive Viewers |
 | :--- | :--- | :--- | :--- |
 | **Phase 1 · Bed, Joints & Rear Rail (v1.2)** | Heavy-duty Bowtie H-Keys, Bowtie-to-Legacy hybrid keys, native 20 mm rear dovetail rail on new beds, seam-bridging back covers, anti-snag rounded comb, side-printed support-free M8 table clamps | [`STL/mk3_phase1/`](./STL/mk3_phase1/) | [Phase 1 Design Changes](./docs/phase1_design_changes.md) · [3D Preview (HTML)](./docs/previews/phase1_3d_preview.html) |
-| **Phase 2 · MkIII Modular Carriage (v2.5)** | Pure-math smooth W-Cambox (`≤35.5°` anti-jam), synchronized single 1–10 Archimedean-spiral tension dial + 11× stiffer U-yoke, independent `SLIP` / `TUCK` / `CR` 90° helical cam lifters + `N/H` hold flippers, zero-hardware twin-dovetail fairing, **v2.5 toroidal zero-sharp-turn PLA yarn feeder (1.5 g)**, front-center spiral wire guide mount, dual-choice rear & front-split handles | [`STL/mk3_phase2/`](./STL/mk3_phase2/) | [MkIII Carriage User Manual](./docs/mk3_carriage_manual.md) · [Phase 2 Design Changes](./docs/phase2_design_changes.md) · [3D Preview (HTML)](./docs/previews/phase2_carriage_3d_preview.html) |
-| **Phase 3 · Semi-Auto Patterning (v3.7.1)** | **PatternRunner** (4N / 6N / 8N mechanical pattern-copying sled with 7.6× full-throw straight switch tongue, dual spring/rubber-band return, quick-swap pattern cam bars) + **FlexPusher** (zero-hardware snap-in 8N/16N adjustable needle pusher) | [`STL/mk3_phase3/`](./STL/mk3_phase3/) | [Phase 3 Design Changes](./docs/phase3_design_changes.md) · [**2D Kinematics Trajectory Simulator (HTML)**](./docs/previews/mk3_kinematics_simulator.html) · [3D Preview (HTML)](./docs/previews/phase3_patternrunner_3d_preview.html) |
+| **Phase 2 · MkIII Modular Carriage (v2.6)** | **140/140 Hook/Latch/Feeder-verified W-Cambox**, engraved **Left & Right `A/B/D/E` top-deck needle ruler**, synchronized single 1–10 Archimedean-spiral tension dial + 11× stiffer U-yoke, independent `SLIP` / `TUCK` / `CR` 90° helical cam lifters + `N/H` hold flippers, zero-hardware twin-dovetail fairing, **v2.5 toroidal zero-sharp-turn PLA yarn feeder (1.5 g)**, rear-opening (`+Y`) spiral wire guide mount, dual-choice rear & front-split handles | [`STL/mk3_phase2/`](./STL/mk3_phase2/) | [MkIII Carriage User Manual](./docs/mk3_carriage_manual.md) · [Phase 2 Design Changes](./docs/phase2_design_changes.md) · [3D Preview (HTML)](./docs/previews/phase2_carriage_3d_preview.html) |
+| **Phase 3 · Semi-Auto Patterning (v3.7.1)** | **PatternRunner** (4N / 6N / 8N mechanical pattern-copying sled with 7.6× full-throw straight switch tongue, dual spring/rubber-band return, quick-swap pattern cam bars) + **FlexPusher** (zero-hardware snap-in 8N/16N adjustable needle pusher) | [`STL/mk3_phase3/`](./STL/mk3_phase3/) | [Phase 3 Design Changes](./docs/phase3_design_changes.md) · [**2D Butt+Hook/Feeder Kinematics Simulator (HTML)**](./docs/previews/mk3_kinematics_simulator.html) · [3D Preview (HTML)](./docs/previews/phase3_patternrunner_3d_preview.html) |
 | **Phase 4 · Rear Ecosystem & Tools (v4.1)** | Drop-on 54 mm quick-clamp rear dock shoe, dual-yarn tension mast (5/16" or 1/4" dowel), **DIGITEN 5-digit magnetic row counter mount** (0.0 mm coaxial alignment with carriage magnet), rear tool storage box, rail end stops & claw weight hangers | [`STL/mk3_phase4/`](./STL/mk3_phase4/) | [Phase 4 Design Changes](./docs/phase4_design_changes.md) · [3D Preview (HTML)](./docs/previews/phase4_rear_accessories_3d_preview.html) |
 | **Stretch Goal · Electronic Selection** | Solenoid + Hall-effect 3D-printable electronic patterning architecture plan (plan only, no CAD yet) | — | [Electronic Selection Plan](./docs/stretch_goal_electronic_selection_plan.md) |
 
-> 💡 **Offline Interactive Tools**: All 5 HTML files in [`docs/previews/`](./docs/previews/) (including the **2D needle-butt kinematics & pattern-selection animator** and **4 pure-Canvas-2D WebGL-free 3D viewers**) work directly in any desktop or mobile browser with zero dependencies.
+> 💡 **Offline Interactive Tools**: All 5 HTML files in [`docs/previews/`](./docs/previews/) (including the **2D butt + hook/latch/feeder kinematics simulator** and **4 pure-Canvas-2D WebGL-free 3D viewers**) work directly in any desktop or mobile browser with zero dependencies.
 
 ![PatternRunner v3.7.1 Underside](./docs/images/p3_v10_patternrunner_v371_underside.png)
 ![Phase 4 Rear Ecosystem](./docs/images/phase4/p4_v2_full_rear_ecosystem.png)

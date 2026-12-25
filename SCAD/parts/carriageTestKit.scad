@@ -86,7 +86,7 @@ module mk3TestChassisCoupon() {
         tuckDy = TEST_TUCK_XY[1] - TUCK_POST_XY[1];
         translate([tuckDx, tuckDy, MK3_DECK_Z0 - 0.1])
         linear_extrude(MK3_RETRACT_POCKET_Z1 - MK3_DECK_Z0 + 0.1)
-        offset(delta = tolLoose) raisingLowerProfile2D(r = 0.8);
+        offset(delta = tolLoose) raisingLowerProfile2D(r = 1.4);
 
         translate([TEST_TUCK_XY[0], TEST_TUCK_XY[1], MK3_DECK_Z0 - 1])
         linear_extrude(MK3_DECK_H + 2)
@@ -95,18 +95,16 @@ module mk3TestChassisCoupon() {
             square([8.0, 5.2 + 2 * tolSlide], center = true);
         }
 
-        // --- Embedded Test Feature C: Spiral Steel Wire Anti-Rotation Horseshoe Groove at [126.0, -116.5] ---
-        translate([126.0, -116.5, MK3_DECK_Z1 - 1.2]) {
-            linear_extrude(2.0)
+        // --- Embedded Test Feature C: Spiral Steel Wire Anti-Rotation Horseshoe Groove (+Y toward Dial) at [126.0, -116.5] ---
+        translate([126.0, -116.5, MK3_DECK_Z1 - 1.2])
+        linear_extrude(1.6) {
             difference() {
-                circle(r = 3.9, $fn = 28);
-                circle(r = 2.1, $fn = 28);
-                translate([0, -5.0]) square([10, 10], center = true);
+                circle(r = 3.7, $fn = 28);
+                circle(r = 1.9, $fn = 24);
+                translate([-5, 0]) square([10, 5]);
             }
-            for (sx = [-3.0, 3.0]) {
-                translate([sx, -2.6, 0])
-                cube([1.8, 5.2, 2.0], center = true);
-            }
+            translate([-3.7, -0.2]) square([1.8, 6.2], center = false);
+            translate([ 1.9, -0.2]) square([1.8, 6.2], center = false);
         }
     }
 }

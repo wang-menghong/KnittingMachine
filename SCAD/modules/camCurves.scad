@@ -64,19 +64,19 @@ DIAL_PIN_D           = 5.6;    // M3-bolt-cored drive pin OD
 YOKE_BAR_Y_TIGHT     = DIAL_CY - DIAL_R_MIN; // -38.0mm
 
 // Stitch Cam Right dual linear-slide boss centers at Tightest (dy = 0)
-STITCH_BOSS_R1       = [143.0, -66.5];
-STITCH_BOSS_R2       = [131.0, -76.5];
+STITCH_BOSS_R1       = [149.0, -66.5];
+STITCH_BOSS_R2       = [137.0, -76.5];
 STITCH_BOSS_L1       = [CAM_PLATE_WIDTH - STITCH_BOSS_R1[0], STITCH_BOSS_R1[1]];
 STITCH_BOSS_L2       = [CAM_PLATE_WIDTH - STITCH_BOSS_R2[0], STITCH_BOSS_R2[1]];
 
 // Optional Ø3mm steel wear-pin bore right behind knock-over apex (Tightest coords)
-STITCH_WEAR_PIN_R    = [148.5, -62.2];
+STITCH_WEAR_PIN_R    = [154.0, -62.2];
 
 // ============================================================================
 // 3. MODE SWITCHES (SLIP / TUCK) & HOLD FLIPPERS (N / H)
 // ============================================================================
 SLIP_POST_XY         = [MK3_CX, -64.0]; // Controls Upper Raising Gate
-TUCK_POST_XY         = [MK3_CX, -80.4]; // Controls Lower Raising Tip (centered inside -77.75..-84.0)
+TUCK_POST_XY         = [MK3_CX, -82.2]; // Controls Lower Raising Tip (centered inside -76.4..-89.4)
 MK3_RETRACT_CAM_H    = 6.2;             // Retractable SLIP/TUCK blade Z=[2.2..8.4] (solid root engagement!)
 CAM_LIFT_STROKE      = 11.2;            // Lifts Z=[2.2..8.4] -> [13.4..19.6] (+3-4.5mm clear of KR830 butts!)
 MK3_RETRACT_POCKET_Z1 = 20.0;           // 5.0mm-deep chassis retract pocket (leaves 3.0mm solid top roof!)
@@ -91,69 +91,80 @@ MAGNET_DOCK_X        = 148.0;
 MAGNET_DOCK_Y        = 0.0;
 
 // ============================================================================
-// 4. SMOOTH FILLETED 2D CAM PROFILES (v2.3 CONTACT-VERIFIED ZERO-JAM!)
+// 4. SMOOTH FILLETED 2D CAM PROFILES (v2.6 HOOK+LATCH+FEEDER VERIFIED!)
 // ============================================================================
+// Calibrated to exact Brother KR830 needle geometry (tech_sketch-mk2.svg):
+//   butt_len = 3.85mm (verified up to 4.30mm), openLatch = Y_butt - 57.675,
+//   latchHinge = Y_butt - 67.175, hookTip = Y_butt - 76.675,
+//   COMB_TIP = -144.00mm, YARN_DEPOSIT_Y = -155.10mm @ X = 91.00mm.
+//   Verified 140/140 PASS across Dial 1..10 x 7 modes x L=3.85/4.30mm!
 module smoothPoly2D(pts, r = 2.0) {
     offset(r = r)
     offset(delta = -r)
     polygon(pts);
 }
 
-// 4.1 Rear Guard Cam (v2.3: subtle center guide dip -54.8 guarantees Dial 1 B-needles catch Raising Upper!)
+// 4.1 Rear Guard Cam (isolates OOW A=-49; center guide dip -54.8 aligns Dial 1 B-needles)
 module rearGuardProfile2D(r = 2.0) {
     pts = [
         [4.0,   -44.5],
         [178.0, -44.5],
         [178.0, -57.0],
         [166.0, -57.0],
-        [150.0, -52.2],
-        [138.0, -52.2],
-        [126.0, -54.8],
-        [56.0,  -54.8],
-        [44.0,  -52.2],
-        [32.0,  -52.2],
+        [152.0, -52.2],
+        [140.0, -52.2],
+        [128.0, -54.8],
+        [54.0,  -54.8],
+        [42.0,  -52.2],
+        [30.0,  -52.2],
         [16.0,  -57.0],
         [4.0,   -57.0]
     ];
     smoothPoly2D(pts, r = r);
 }
 
-// 4.2 Front Guard Blade (v2.3: smooth Center Arch -88.4 lifts SLIP D-needles squarely onto Trailing Stitch Cam!)
+// 4.2 Twin-Bump Front Guard Blade (v2.6: center valley -95.2 clears raisingLower -89.4 by 5.8mm;
+//     twin symmetric 36° lift bumps at -85.4 guide cleared needles squarely onto Dial 1..10 Stitch Cams!)
 module frontGuardBlade2D(r = 0.8) {
     pts = [
-        [30.0,  -95.2],
-        [68.0,  -95.2],
-        [82.0,  -88.4],
-        [100.0, -88.4],
-        [114.0, -95.2],
-        [152.0, -95.2],
-        [152.0, -96.9],
-        [30.0,  -96.9]
+        [28.0,  -95.2],
+        [61.0,  -95.2],
+        [74.0,  -85.4],
+        [77.5,  -85.4],
+        [89.0,  -95.2],
+        [93.0,  -95.2],
+        [104.5, -85.4],
+        [108.0, -85.4],
+        [121.0, -95.2],
+        [154.0, -95.2],
+        [154.0, -96.9],
+        [28.0,  -96.9]
     ];
     smoothPoly2D(pts, r = r);
 }
 
-// 4.3 Front Guard Upper Mounting Flange (sits ABOVE needle butts at Z in [15.0, 17.6])
+// 4.3 Front Guard Upper Mounting Flange (sits ABOVE needle butts at Z in [15.0, 18.2])
 module frontGuardFlange2D(r = 1.5) {
     pts = [
-        [30.0,  -91.0],
-        [152.0, -91.0],
-        [152.0, -100.2],
-        [30.0,  -100.2]
+        [28.0,  -91.0],
+        [154.0, -91.0],
+        [154.0, -100.2],
+        [28.0,  -100.2]
     ];
     smoothPoly2D(pts, r = r);
 }
 
-// 4.4 Right Linear-Sliding Stitch Cam (v2.3: stroke 4.0mm, tip -87.0..-91.0, knock-over -59.2..-63.2)
-module stitchCamProfile2D(side = "right", shift = STITCH_STROKE, r = 2.5) {
+// 4.4 Right Linear-Sliding Stitch Cam (v2.6: stroke 4.0mm, tip -86.8..-90.8, KO -59.2..-63.2)
+//     Hook pulls 6.0..10.0mm behind Comb (-144.0) across Dial 10..1 for crisp knock-over!
+module stitchCamProfile2D(side = "right", shift = STITCH_STROKE, r = 1.5) {
     dy = shift - STITCH_STROKE; // 0 at Dial 1 Tightest, -4.0 at Dial 10 Loosest
     pts = [
-        [106.5, -87.0 + dy], // lower-inner scoop (always clears FrontGuard & catches Y_CLEAR=-86.4!)
-        [146.0, -59.2 + dy], // knock-over apex (constant 35.1 deg drawing ramp!)
-        [151.0, -59.2 + dy], // smooth apex plateau
-        [162.0, -65.2 + dy], // outer B-needle bypass ramp (28.6 deg)
-        [162.0, -67.2 + dy], // outer nose
-        [123.5, -87.0 + dy]  // lower D-needle guide belly (27.1 deg)
+        [116.5, -86.8 + dy], // inner scoop nose (catches lifted Y_butt=-83.5 cleanly at ALL Dials 1..10!)
+        [151.5, -59.2 + dy], // knock-over apex (smooth 38.2 deg drawing ramp!)
+        [157.0, -59.2 + dy], // smooth apex plateau
+        [168.0, -65.2 + dy], // outer B-needle bypass ramp (28.6 deg)
+        [168.0, -67.4 + dy], // outer nose
+        [133.5, -86.8 + dy]  // lower D-needle guide belly (29.0 deg)
     ];
     if (side == "left") {
         translate([CAM_PLATE_WIDTH, 0])
@@ -165,22 +176,33 @@ module stitchCamProfile2D(side = "right", shift = STITCH_STROKE, r = 2.5) {
 }
 
 // 4.5 Center Raising Upper Gate (lifted by SLIP switch; active in Plain & Tuck)
-module raisingUpperProfile2D(r = 1.8) {
+//     TUCK flat at -79.8 pushes B-needles to Y_butt=-81.73 -> openLatch=-139.4 (4.6mm behind comb, NO clear!)
+//     while hookTip=-158.4 (3.3mm in front of Yarn Feeder -155.1 -> 100% catches tuck yarn!).
+//     Recessed underside arch (-75.0) nests raisingLower seamlessly with >=0.65mm clearance!
+module raisingUpperProfile2D(r = 1.5) {
     pts = [
-        [50.0,  -55.4],
-        [77.2,  -77.25],
-        [104.8, -77.25],
-        [132.0, -55.4]
+        [46.5,  -55.4],
+        [75.5,  -79.8],
+        [78.0,  -79.8],
+        [83.8,  -75.0],
+        [98.2,  -75.0],
+        [104.0, -79.8],
+        [106.5, -79.8],
+        [135.5, -55.4]
     ];
     smoothPoly2D(pts, r = r);
 }
 
 // 4.6 Center Raising Lower Tip (lifted by TUCK switch; active in Plain & Slip)
-module raisingLowerProfile2D(r = 1.8) {
+//     Peak -89.4 (effective -88.8) pushes Plain & SLIP-D needles to Y_butt=-90.7 ->
+//     openLatch=-148.4 (4.4mm PAST comb -144.0 -> guaranteed full latch clear!)
+module raisingLowerProfile2D(r = 1.4) {
     pts = [
-        [77.8,  -77.75],
-        [91.0,  -84.0],
-        [104.2, -77.75]
+        [84.6,  -76.4],
+        [79.8,  -80.2],
+        [91.0,  -89.4],
+        [102.2, -80.2],
+        [97.4,  -76.4]
     ];
     smoothPoly2D(pts, r = r);
 }

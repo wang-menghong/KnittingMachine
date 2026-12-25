@@ -299,27 +299,42 @@ module mk3PreviewSpiralWireGuide() {
     translate([YARN_GUIDE_BOLT[0], YARN_GUIDE_BOLT[1], MK3_DECK_Z1])
     cylinder(h = 3.0, d = 5.5, $fn = 20);
 
-    // Bent Ø1.2mm spring steel wire rising forward-upward into a crisp 3-turn spiral pigtail over Yarn Funnel!
+    // Bent Ø1.2mm spring steel wire matching user's real installation (photo-2.jpg):
+    // Clamped under M3 screw -> exits REARWARD (+Y, toward Tension Dial) -> rises steeply upward
+    // and forms a 2.8-turn conical pigtail whose WIDE OPEN MOUTH faces +Y (toward Tension Dial / Yarn Mast)!
+    // Stays strictly Y <= -94.0 so it clears TUCK LiftCap (Y = -82.2 +/- 8.0) by >= 4mm even when lifted!
     color("#cbd5e1")
     union() {
+        // Clamping loop tail sitting inside rear-exit (+Y) anti-rotation groove
         hull() {
-            translate([YARN_GUIDE_BOLT[0] - 1.9, YARN_GUIDE_BOLT[1], MK3_DECK_Z1 + 0.6]) sphere(d = 1.2, $fn = 10);
-            translate([YARN_GUIDE_BOLT[0] - 1.9, YARN_GUIDE_BOLT[1] - 7.0, MK3_DECK_Z1 + 1.0]) sphere(d = 1.2, $fn = 10);
+            translate([YARN_GUIDE_BOLT[0] - 2.8, YARN_GUIDE_BOLT[1] - 0.8, MK3_DECK_Z1 + 0.5]) sphere(d = 1.2, $fn = 10);
+            translate([YARN_GUIDE_BOLT[0] - 2.8, YARN_GUIDE_BOLT[1] + 5.2, MK3_DECK_Z1 + 0.8]) sphere(d = 1.2, $fn = 10);
         }
+        // Stem rising steeply upward & slightly rearward (+Y) toward spiral base
         hull() {
-            translate([YARN_GUIDE_BOLT[0] - 1.9, YARN_GUIDE_BOLT[1] - 7.0, MK3_DECK_Z1 + 1.0]) sphere(d = 1.2, $fn = 10);
-            translate([YARN_GUIDE_BOLT[0] + 5.5, YARN_GUIDE_BOLT[1] - 16.0, MK3_DECK_Z1 + 10.0]) sphere(d = 1.2, $fn = 10);
+            translate([YARN_GUIDE_BOLT[0] - 2.8, YARN_GUIDE_BOLT[1] + 5.2, MK3_DECK_Z1 + 0.8]) sphere(d = 1.2, $fn = 10);
+            translate([YARN_GUIDE_BOLT[0] + 4.2, YARN_GUIDE_BOLT[1] + 9.0, MK3_DECK_Z1 + 11.5]) sphere(d = 1.2, $fn = 10);
         }
-        nPts = 38;
+        // 2.8-turn conical helical pigtail expanding UP (+Z) and REARWARD (+Y, opening facing Tension Dial!)
+        nPts = 42;
         for (i = [0 : nPts - 1]) {
             t0 = i / nPts;
             t1 = (i + 1) / nPts;
             a0 = t0 * 360 * 2.8;
             a1 = t1 * 360 * 2.8;
-            r0 = 5.5 + t0 * 4.5;
-            r1 = 5.5 + t1 * 4.5;
-            p0 = [YARN_GUIDE_BOLT[0] + r0 * cos(a0), YARN_GUIDE_BOLT[1] - 16.0 - t0 * 8.0 + r0 * sin(a0) * 0.65, MK3_DECK_Z1 + 10.0 + t0 * 20.0];
-            p1 = [YARN_GUIDE_BOLT[0] + r1 * cos(a1), YARN_GUIDE_BOLT[1] - 16.0 - t1 * 8.0 + r1 * sin(a1) * 0.65, MK3_DECK_Z1 + 10.0 + t1 * 20.0];
+            r0 = 4.2 + t0 * 5.0;
+            r1 = 4.2 + t1 * 5.0;
+            // Helix axis leans toward +Y (+35° from vertical), opening directly toward Tension Dial (+Y) with +8mm TUCK clearance!
+            p0 = [
+                YARN_GUIDE_BOLT[0] + r0 * cos(a0),
+                YARN_GUIDE_BOLT[1] + 9.0 + t0 * 8.5 + r0 * sin(a0) * 0.50,
+                MK3_DECK_Z1 + 11.5 + t0 * 22.0 - r0 * sin(a0) * 0.32
+            ];
+            p1 = [
+                YARN_GUIDE_BOLT[0] + r1 * cos(a1),
+                YARN_GUIDE_BOLT[1] + 9.0 + t1 * 8.5 + r1 * sin(a1) * 0.50,
+                MK3_DECK_Z1 + 11.5 + t1 * 22.0 - r1 * sin(a1) * 0.32
+            ];
             hull() {
                 translate(p0) sphere(d = 1.2, $fn = 10);
                 translate(p1) sphere(d = 1.2, $fn = 10);

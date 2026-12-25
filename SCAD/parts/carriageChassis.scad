@@ -189,8 +189,8 @@ module mk3CarriageChassis() {
         //     Allows 6.2mm cam blades (Z=2.2..8.4) to retract +11.2mm to Z=13.4..19.6 (+3-4.5mm clear of KR830 butts!)
         translate([0, 0, MK3_DECK_Z0 - 0.1])
         linear_extrude(MK3_RETRACT_POCKET_Z1 - MK3_DECK_Z0 + 0.1) {
-            offset(delta = tolLoose) raisingUpperProfile2D(r = 1.8);
-            offset(delta = tolLoose) raisingLowerProfile2D(r = 0.8);
+            offset(delta = tolLoose) raisingUpperProfile2D(r = 1.5);
+            offset(delta = tolLoose) raisingLowerProfile2D(r = 1.4);
         }
 
         // Double-flat anti-rotation key bores (Ø7.3mm clipped to 5.7mm in Y -> fits Ø6.8x5.2mm key stem cleanly!)
@@ -203,11 +203,13 @@ module mk3CarriageChassis() {
             }
         }
 
-        // --- 4. Front Guard T-flange mounting pocket (Z = 15.0 .. 18.3, above needle butts!) ---
+        // --- 4. Front Guard T-flange + twin-bump mounting pocket (Z = 15.0 .. 18.3, above needle butts!) ---
         translate([0, 0, MK3_DECK_Z0 - 0.1])
         linear_extrude(3.4)
-        offset(delta = tolSlide)
-        frontGuardFlange2D(r = 1.5);
+        offset(delta = tolSlide) {
+            frontGuardFlange2D(r = 1.5);
+            frontGuardBlade2D(r = 0.8);
+        }
 
         // Front Guard 3x M3 bolts (countersunk from top deck Z=23.0; 0.2mm bridge for upside-down print)
         for (p = FRONT_GUARD_BOLTS) {
@@ -272,17 +274,18 @@ module mk3CarriageChassis() {
         sideEntryNutSlot(af = M3_NUT_AF, h = M3_NUT_H + 0.15, slotLen = 8.0, rot = 30);
 
         // Anti-rotation recessed 1.8mm wire-tail locking channel on top deck (Z = 21.8 .. 23.1)
-        // Locks bent Ø1.0-1.5mm spiral steel wire tail cleanly under M3 screw head / washer!
+        // v2.6: Horseshoe wraps FRONT (-Y) of M3 screw and exits REARWARD (+Y, toward Tension Dial!)
+        // so the spiral guide rises cleanly toward the Tension Dial with its open mouth facing +Y!
         translate([YARN_GUIDE_BOLT[0], YARN_GUIDE_BOLT[1], MK3_DECK_Z1 - 1.2])
         linear_extrude(1.6) {
             difference() {
                 circle(r = 3.7, $fn = 28);
                 circle(r = 1.9, $fn = 24);
-                translate([-5, -5]) square([10, 5]);
+                translate([-5, 0]) square([10, 5]);
             }
-            // Twin straight forward exit grooves (supports left-hand OR right-hand wound spiral wires!)
-            translate([-2.8, -5.0]) square([1.8, 5.2], center = false);
-            translate([ 1.0, -5.0]) square([1.8, 5.2], center = false);
+            // Twin straight REARWARD (+Y) exit grooves (supports left-hand OR right-hand wound spiral wires!)
+            translate([-3.7, -0.2]) square([1.8, 6.2], center = false);
+            translate([ 1.9, -0.2]) square([1.8, 6.2], center = false);
         }
 
         // --- 8B. OPTION B: FRONT SPLIT TWIN-WING HANDLE MOUNTS (4x M3x16 + FRONT SIDE-ENTRY NUT SLOTS!) ---
@@ -328,7 +331,7 @@ module mk3CarriageChassis() {
         rotate([-90, 0, 0])
         cylinder(h = 10.0, d = M3_TAP, $fn = 24);
 
-        // --- 10. Clean embossed top-deck indicator labels (0.6mm deep on Z=23.0) ---
+        // --- 10. Clean engraved top-deck indicator labels (0.6mm deep on Z=23.0, zero overhang!) ---
         translate([SLIP_POST_XY[0] - 24, SLIP_POST_XY[1] - 2.0, MK3_DECK_Z1 - 0.55])
         linear_extrude(0.8)
         text("SLIP", size = 4.2, halign = "center", font = "Liberation Sans:style=Bold");
@@ -336,6 +339,65 @@ module mk3CarriageChassis() {
         translate([TUCK_POST_XY[0] + 24, TUCK_POST_XY[1] - 2.0, MK3_DECK_Z1 - 0.55])
         linear_extrude(0.8)
         text("TUCK", size = 4.2, halign = "center", font = "Liberation Sans:style=Bold");
+
+        // --- 11. LEFT & RIGHT EDGE NEEDLE POSITION RULER (A / B / D / E on Z = 23.0!) ---
+        //     Exact butt center alignment lines so knitter can read needle positions on BOTH sides:
+        //       A = -49.0 (OOW), B = -59.5 (Work/Home), D = -79.5 (Pre-Select), E = -99.5 (Hold)
+        //     B & D receive bold emphasized pointer ticks for instant visual alignment!
+        needleMarks = [
+            ["A", TRACK_Y_A, 4.2, 1.0,  0.0],
+            ["B", TRACK_Y_B, 5.8, 1.4,  0.0],
+            ["D", TRACK_Y_D, 5.8, 1.4,  0.0],
+            ["E", TRACK_Y_E, 4.2, 1.0, -3.5] // E letter shifted -3.5mm forward to clear Hold lever at H (-95.2)!
+        ];
+        for (side = [-1, 1]) {
+            for (m = needleMarks) {
+                lbl   = m[0];
+                ty    = m[1];
+                tLen  = m[2];
+                tW    = m[3];
+                lblDy = m[4];
+                isKey = (lbl == "B" || lbl == "D");
+
+                // Crisp edge pointer bar + triangular V-pointer right at outer deck edge (X=0 / X=182)
+                translate([0, ty, MK3_DECK_Z1 - 0.60])
+                linear_extrude(0.9) {
+                    if (side == -1) {
+                        // Left edge (X = -0.2 .. tLen)
+                        polygon([
+                            [-0.2, -tW * 0.85],
+                            [ 1.6, -tW * 0.50],
+                            [tLen, -tW * 0.50],
+                            [tLen,  tW * 0.50],
+                            [ 1.6,  tW * 0.50],
+                            [-0.2,  tW * 0.85]
+                        ]);
+                    } else {
+                        // Right edge (X = CAM_PLATE_WIDTH - tLen .. CAM_PLATE_WIDTH + 0.2)
+                        polygon([
+                            [CAM_PLATE_WIDTH + 0.2,  -tW * 0.85],
+                            [CAM_PLATE_WIDTH - 1.6,  -tW * 0.50],
+                            [CAM_PLATE_WIDTH - tLen, -tW * 0.50],
+                            [CAM_PLATE_WIDTH - tLen,  tW * 0.50],
+                            [CAM_PLATE_WIDTH - 1.6,   tW * 0.50],
+                            [CAM_PLATE_WIDTH + 0.2,   tW * 0.85]
+                        ]);
+                    }
+                }
+
+                // Bold engraved position letter right beside pointer tick (100% clear of bolts & Yoke!)
+                lblX = (side == -1) ? (tLen + 3.8) : (CAM_PLATE_WIDTH - tLen - 3.8);
+                translate([lblX, ty + lblDy, MK3_DECK_Z1 - 0.60])
+                linear_extrude(0.9)
+                text(
+                    lbl,
+                    size   = isKey ? 5.2 : 4.2,
+                    halign = "center",
+                    valign = "center",
+                    font   = "Liberation Sans:style=Bold"
+                );
+            }
+        }
     }
 }
 

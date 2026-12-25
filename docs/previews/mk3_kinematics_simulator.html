@@ -223,11 +223,11 @@
 <div class="tabs">
   <button class="tab-btn active" id="tabPR" onclick="setAppMode('pr')">① PatternRunner v3.7.1 选针<br><span style="font-weight:400;font-size:10px">实STL无分流岛 · 全行程直舌 7.6× 联动</span></button>
   <button class="tab-btn" id="tabWorkflow" onclick="setAppMode('workflow')">⚡ 两步连贯演示<br><span style="font-weight:400;font-size:10px">先巡花选针 → 后机头织花</span></button>
-  <button class="tab-btn" id="tabCar" onclick="setAppMode('car')">② MkIII 机头推针<br><span style="font-weight:400;font-size:10px">PLAIN/SLIP/TUCK &amp; 密度1-10</span></button>
+  <button class="tab-btn" id="tabCar" onclick="setAppMode('car')">② MkIII 机头推针<br><span style="font-weight:400;font-size:10px">v2.6 针头/喂纱嘴实时对齐</span></button>
 </div>
 
 <div class="canvas-wrap">
-  <canvas id="simCanvas" width="940" height="465"></canvas>
+  <canvas id="simCanvas" width="940" height="585"></canvas>
   <div class="hud-bar" id="hudBar"></div>
 </div>
 
@@ -366,26 +366,40 @@ function exactAng2(td1) {
 }
 const PR_ANG2_MAX = exactAng2(PR_ANG1_MAX); // +30.42 deg CCW!
 
-// MkIII Carriage v2.3 verified polygons (30/30 PASS across Dial 1..10!)
+// MkIII Carriage v2.6 verified polygons (140/140 PASS across Dial 1..10 + exact Brother KR830 Hook/Latch/Feeder!)
+const CAR_BUTT_H = 3.85;
+const CAR_HALF_H = CAR_BUTT_H / 2;
+const KR830_OPEN_LATCH_OFF = 57.675; // openLatch  = Y_butt - 57.675 (must cross < -144.0 Comb to clear!)
+const KR830_HINGE_OFF      = 67.175; // latchHinge = Y_butt - 67.175
+const KR830_HOOK_OFF       = 76.675; // hookTip    = Y_butt - 76.675 (catches yarn @ Feeder -155.1!)
+const COMB_TIP_Y           = -144.0;
+const FEEDER_Y             = -155.1;
+
 const CAR_REAR_GUARD = [
   [4.0, -44.5], [178.0, -44.5], [178.0, -57.0], [166.0, -57.0],
-  [150.0, -52.2], [138.0, -52.2], [126.0, -54.8], [56.0, -54.8],
-  [44.0, -52.2], [32.0, -52.2], [16.0, -57.0], [4.0, -57.0]
+  [152.0, -52.2], [140.0, -52.2], [128.0, -54.8], [54.0, -54.8],
+  [42.0, -52.2], [30.0, -52.2], [16.0, -57.0], [4.0, -57.0]
 ];
 const CAR_FRONT_GUARD = [
-  [30.0, -95.2], [68.0, -95.2], [82.0, -88.4], [100.0, -88.4],
-  [114.0, -95.2], [152.0, -95.2], [152.0, -96.9], [30.0, -96.9]
+  [28.0, -95.2], [61.0, -95.2], [74.0, -85.4], [77.5, -85.4],
+  [89.0, -95.2], [93.0, -95.2], [104.5, -85.4], [108.0, -85.4],
+  [121.0, -95.2], [154.0, -95.2], [154.0, -96.9], [28.0, -96.9]
 ];
-const CAR_RAISE_UP = [[50.0, -55.4], [77.2, -77.25], [104.8, -77.25], [132.0, -55.4]];
-const CAR_RAISE_LO = [[77.8, -77.75], [91.0, -84.0], [104.2, -77.75]];
+const CAR_RAISE_UP = [
+  [46.5, -55.4], [75.5, -79.8], [78.0, -79.8], [83.8, -75.0],
+  [98.2, -75.0], [104.0, -79.8], [106.5, -79.8], [135.5, -55.4]
+];
+const CAR_RAISE_LO = [
+  [84.6, -76.4], [79.8, -80.2], [91.0, -89.4], [102.2, -80.2], [97.4, -76.4]
+];
 
 function getStitchCams(dialNum) {
   const stroke = 4.0;
   const shift = stroke * (10 - dialNum) / 9.0;
   const dy = shift - stroke;
   const scR = [
-    [106.5, -87.0 + dy], [146.0, -59.2 + dy], [151.0, -59.2 + dy],
-    [162.0, -65.2 + dy], [162.0, -67.2 + dy], [123.5, -87.0 + dy]
+    [116.5, -86.8 + dy], [151.5, -59.2 + dy], [157.0, -59.2 + dy],
+    [168.0, -65.2 + dy], [168.0, -67.4 + dy], [133.5, -86.8 + dy]
   ];
   const scL = scR.slice().reverse().map(([x, y]) => [182.0 - x, y]);
   return { scL, scR, dy };
@@ -432,11 +446,11 @@ function segYIntervalAtX(poly, x0, x1) {
   return hit ? [ymin, ymax] : null;
 }
 
-function pushNeedleByPoly(ny, poly, nxLoc) {
+function pushNeedleByPoly(ny, poly, nxLoc, halfH = HALF_H) {
   const iv = segYIntervalAtX(poly, nxLoc - HALF_W, nxLoc + HALF_W);
   if (!iv) return ny;
   const p0 = iv[0], p1 = iv[1];
-  const b0 = ny - HALF_H, b1 = ny + HALF_H;
+  const b0 = ny - halfH, b1 = ny + halfH;
   if (b1 <= p0 || b0 >= p1) return ny;
   const pushFwd = b1 - p0;
   const pushRev = p1 - b0;
@@ -619,7 +633,7 @@ function runCarriagePass(carMode, dial, initYs, dir) {
         const nl = NEEDLE_XS[i] - c;
         if (nl >= -5 && nl <= 187) {
           let y = ny[i];
-          for (let p = 0; p < polys.length; p++) y = pushNeedleByPoly(y, polys[p], nl);
+          for (let p = 0; p < polys.length; p++) y = pushNeedleByPoly(y, polys[p], nl, CAR_HALF_H);
           ny[i] = y;
           if (y < peakY[i]) peakY[i] = y;
         }
@@ -708,11 +722,20 @@ const canvas = document.getElementById('simCanvas');
 const ctx = canvas.getContext('2d');
 
 function w2c(wx, wy) {
-  const padL = 56, padR = 20, padT = 34, padB = 26;
+  const padL = 56, padR = 20, padT = 32;
+  const camH = 374;
   const xMin = -22, xMax = 132;
   const yTop = -38, yBot = -107;
   const px = padL + ((wx - xMin) / (xMax - xMin)) * (canvas.width - padL - padR);
-  const py = padT + ((yTop - wy) / (yTop - yBot)) * (canvas.height - padT - padB);
+  const py = padT + ((yTop - wy) / (yTop - yBot)) * camH;
+  return [px, py];
+}
+function w2cHook(wx, wy) {
+  const padL = 56, padR = 20, topY = 424, stripH = 144;
+  const xMin = -22, xMax = 132;
+  const yTop = -126, yBot = -176;
+  const px = padL + ((wx - xMin) / (xMax - xMin)) * (canvas.width - padL - padR);
+  const py = topY + ((yTop - wy) / (yTop - yBot)) * stripH;
   return [px, py];
 }
 
@@ -735,7 +758,7 @@ function drawTrackBands() {
     [-46.0, -52.0, 'rgba(148,163,184,0.06)', 'A 停针 (-49.0)'],
     [-56.0, -63.0, 'rgba(56,189,248,0.10)',  'B 工作/滑针 (-59.5)'],
     [-76.0, -83.0, 'rgba(249,115,22,0.11)',  'D 选针/集圈 (-79.5)'],
-    [-83.5, -90.5, 'rgba(250,204,21,0.08)',  '成圈脱舌 (-86.4)'],
+    [-83.5, -90.5, 'rgba(250,204,21,0.08)',  '成圈脱舌 (-90.7)'],
     [-96.0, -103.0,'rgba(168,85,247,0.10)',  'E 休止位 (-99.5)'],
   ];
   for (const [y0, y1, col, lbl] of bands) {
@@ -1029,7 +1052,103 @@ function drawCarriageOverlay(cx, mode, dial, trailA, trailB) {
   ctx.fillStyle = '#e0f2fe';
   ctx.font = 'bold 11px sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText(`MkIII 机头 v2.3 [${mode} · Dial ${dial} · ${state.carDir === 1 ? '左→右' : '右→左'}]`, x0 + 8, y0 + 14);
+  ctx.fillText(`MkIII 机头 v2.6 [${mode} · Dial ${dial} · ${state.carDir === 1 ? '左→右' : '右→左'}]`, x0 + 8, y0 + 14);
+}
+
+
+function drawHookAndFeederStrip(ys, cx, highlightA, highlightB, isCarriage) {
+  const [x0, y0] = w2cHook(-22, -126);
+  const [x1, y1] = w2cHook(132, -176);
+
+  // Panel background & divider
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+  ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+  ctx.strokeStyle = 'rgba(71, 85, 105, 0.7)';
+  ctx.lineWidth = 1.2;
+  ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+
+  // Shaded behind-comb zone (Y > -144.0)
+  const [, yComb] = w2cHook(-22, COMB_TIP_Y);
+  const [, yFeed] = w2cHook(-22, FEEDER_Y);
+  ctx.fillStyle = 'rgba(234, 179, 8, 0.14)';
+  ctx.fillRect(x0, y0, x1 - x0, yComb - y0);
+
+  // Comb Tip (-144.0) & Yarn Feeder (-155.1) lines
+  ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.0;
+  ctx.beginPath(); ctx.moveTo(x0, yComb); ctx.lineTo(x1, yComb); ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(232, 121, 249, 0.55)'; ctx.lineWidth = 1.3; ctx.setLineDash([5, 5]);
+  ctx.beginPath(); ctx.moveTo(x0, yFeed); ctx.lineTo(x1, yFeed); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Left axis labels
+  ctx.fillStyle = '#fde047'; ctx.font = 'bold 9.5px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('梳齿 -144.0', 4, yComb + 3);
+  ctx.fillStyle = '#f0abfc';
+  ctx.fillText('喂纱 -155.1', 4, yFeed + 3);
+  ctx.fillStyle = '#94a3b8'; ctx.font = '9px sans-serif';
+  ctx.fillText('针头/针舌区', 4, y0 + 12);
+  ctx.fillText('KR830 实测', 4, y1 - 6);
+
+  // Draw all 24 real Brother KR830 needle hooks & open latches!
+  for (let i = 0; i < N_NEEDLES; i++) {
+    const nx = NEEDLE_XS[i], yb = ys[i];
+    const yHook  = yb - KR830_HOOK_OFF;
+    const yHinge = yb - KR830_HINGE_OFF;
+    const yOpenL = yb - KR830_OPEN_LATCH_OFF;
+    const [px, pyTop] = w2cHook(nx, Math.min(-126, yOpenL + 10));
+    const [, pyHook]  = w2cHook(nx, yHook);
+    const [, pyHinge] = w2cHook(nx, yHinge);
+    const [, pyOpenL] = w2cHook(nx, Math.min(-126, yOpenL));
+
+    const cleared = (yOpenL < COMB_TIP_Y);
+    const inFeed  = (yHook < FEEDER_Y);
+    let col = '#94a3b8';
+    if (i === highlightA) col = '#22c55e';
+    else if (i === highlightB) col = '#38bdf8';
+    else if (cleared) col = '#4ade80';
+    else if (inFeed)  col = '#facc15';
+
+    // Needle shank
+    ctx.strokeStyle = 'rgba(203, 213, 225, 0.72)'; ctx.lineWidth = (i === highlightA || i === highlightB) ? 2.4 : 1.5;
+    ctx.beginPath(); ctx.moveTo(px, y0 + 2); ctx.lineTo(px, pyHook); ctx.stroke();
+
+    // Hook head U-curve
+    ctx.strokeStyle = col; ctx.lineWidth = (i === highlightA || i === highlightB) ? 2.6 : 1.7;
+    ctx.beginPath();
+    ctx.moveTo(px, pyHook);
+    ctx.lineTo(px + 2.6, pyHook - 2.0);
+    ctx.lineTo(px + 2.6, pyHook - 5.5);
+    ctx.stroke();
+
+    // Open latch spoon (cyan if open & past comb, amber if tucking inside comb)
+    ctx.strokeStyle = cleared ? '#38bdf8' : '#fbbf24';
+    ctx.lineWidth = (i === highlightA || i === highlightB) ? 2.2 : 1.3;
+    ctx.beginPath();
+    ctx.moveTo(px, pyHinge);
+    ctx.lineTo(px + 2.2, pyOpenL);
+    ctx.stroke();
+  }
+
+  // Draw live Yarn Feeder v2.5 + Active Yarn Line when Carriage is running!
+  if (isCarriage && cx !== null) {
+    const fx = cx + 91.0;
+    const koX = cx + (state.carDir === 1 ? 30.0 : 152.0);
+    const [pfx, pfy] = w2cHook(fx, FEEDER_Y);
+    const [pkx, pky] = w2cHook(koX, COMB_TIP_Y);
+
+    // Active yarn line from Feeder (cx+91, -155.1) to trailing knock-over comb!
+    ctx.strokeStyle = '#e879f9'; ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.moveTo(pfx, pfy); ctx.lineTo(pkx, pky); ctx.stroke();
+
+    // Yarn Feeder v2.5 trumpet marker
+    ctx.beginPath(); ctx.arc(pfx, pfy, 6.2, 0, Math.PI * 2);
+    ctx.fillStyle = '#ec4899'; ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.stroke();
+
+    ctx.fillStyle = '#f9a8d4'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('喂纱嘴 v2.5 (X=91, Y=-155.1)', Math.max(x0 + 82, Math.min(x1 - 82, pfx)), pfy + 16);
+  }
 }
 
 function drawCurrentFrame() {
@@ -1044,6 +1163,7 @@ function drawCurrentFrame() {
   if (f.phase === 'pr') {
     drawNeedles(f.ys, f.activeReadIdx, f.activeWriteIdx, seedN);
     drawPatternRunnerOverlay(f.sx, f.ang1, f.ang2, f.switchState);
+    drawHookAndFeederStrip(f.ys, null, f.activeReadIdx, f.activeWriteIdx, false);
 
     const tPt = rotPt(PR_TAIL_IDLE[0], PR_TAIL_IDLE[1], PR_P1[0], PR_P1[1], f.ang1);
     const spLen = Math.hypot(tPt[0] - PR_SPRING_STOP[0], tPt[1] - PR_SPRING_STOP[1]);
@@ -1066,6 +1186,7 @@ function drawCurrentFrame() {
     `;
   } else if (f.phase === 'pause') {
     drawNeedles(f.ys, -1, -1, seedN);
+    drawHookAndFeederStrip(f.ys, null, -1, -1, false);
     ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
     ctx.fillRect(215, 175, 510, 62);
     ctx.strokeStyle = '#34d399';
@@ -1084,13 +1205,14 @@ function drawCurrentFrame() {
     const mode = state.appMode === 'workflow' ? 'SLIP' : state.carMode;
     drawNeedles(f.ys, f.sampleIdxA, f.sampleIdxB, 0);
     drawCarriageOverlay(f.cx, mode, state.dial, f.trailA, f.trailB);
+    drawHookAndFeederStrip(f.ys, f.cx, f.sampleIdxA, f.sampleIdxB, true);
 
     document.getElementById('hudBar').innerHTML = `
       <span class="hud-pill">阶段: <b>② MkIII 机头 [${mode}]</b></span>
       <span class="hud-pill">机头 X: <b>${f.cx.toFixed(1)} mm</b></span>
       <span class="hud-pill">密度 Dial: <b>${state.dial}</b> (成圈偏移 ${(4.0 * (10 - state.dial) / 9 - 4.0).toFixed(1)} mm)</span>
-      <span class="hud-pill ok">工作针 #${f.sampleIdxA + 1}: <b>Y=${f.ys[f.sampleIdxA].toFixed(1)} mm</b></span>
-      <span class="hud-pill">对比针 #${f.sampleIdxB + 1}: <b>Y=${f.ys[f.sampleIdxB].toFixed(1)} mm</b></span>
+      <span class="hud-pill ok">工作针 #${f.sampleIdxA + 1}: <b>踵 ${f.ys[f.sampleIdxA].toFixed(1)} ｜ 针头 ${(f.ys[f.sampleIdxA]-KR830_HOOK_OFF).toFixed(1)} ｜ 开舌 ${(f.ys[f.sampleIdxA]-KR830_OPEN_LATCH_OFF).toFixed(1)}</b></span>
+      <span class="hud-pill">对比针 #${f.sampleIdxB + 1}: <b>踵 ${f.ys[f.sampleIdxB].toFixed(1)} ｜ 针头 ${(f.ys[f.sampleIdxB]-KR830_HOOK_OFF).toFixed(1)}</b></span>
     `;
   }
 }

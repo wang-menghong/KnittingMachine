@@ -63,15 +63,19 @@ module mk3FrontGuardCam() {
     flangeH = 3.2; // Z = 15.0 .. 18.2 (seated into chassis underside pocket)
     difference() {
         union() {
-            // Narrow 2.4mm active guide blade between Knit (-90) and Hold (-99.5)
+            // Active twin-bump guide blade (Z = 2.2 .. 15.1, overlaps cleanly into Z=15.0..18.2 flange!)
             translate([0, 0, MK3_CAM_Z0])
-            chamferExtrude(h = MK3_CAM_H + 0.1, cBot = 0.3, cTop = 0)
+            chamferExtrude(h = MK3_CAM_H + 0.2, cBot = 0.3, cTop = 0)
             frontGuardBlade2D(r = 0.8);
 
-            // Wide 9.2mm upper T-flange strictly ABOVE needle butts (Z = 15.0..18.2)
+            // Unified upper T-flange + bump roof strictly ABOVE needle butts (Z = 15.0..18.2)
+            // Single 2D union eliminates coplanar Z=18.2 seam & prints UPSIDE-DOWN with 0.0° overhang!
             translate([0, 0, MK3_CAM_Z1])
             chamferExtrude(h = flangeH, cBot = 0, cTop = elephantChamfer)
-            frontGuardFlange2D(r = 1.5);
+            union() {
+                frontGuardFlange2D(r = 1.5);
+                frontGuardBlade2D(r = 0.8);
+            }
         }
         // 3x M3x10 bolts from chassis top -> captive M3 hex nuts inside T-flange
         for (p = FRONT_GUARD_BOLTS) {
@@ -87,9 +91,9 @@ module mk3FrontGuardCam() {
 }
 
 // ============================================================================
-// 3. LINEAR-SLIDING STITCH CAM (LEFT & RIGHT, CONSTANT 35.5° RAMP)
+// 3. LINEAR-SLIDING STITCH CAM (LEFT & RIGHT, CONSTANT 38.2° RAMP)
 // ============================================================================
-// `shift` in [0.0 (Dial 10 Loose) .. 5.5 (Dial 1 Tight)]
+// `shift` in [0.0 (Dial 10 Loose) .. 4.0 (Dial 1 Tight)]
 module mk3StitchCam(side = "right", shift = STITCH_STROKE) {
     dy = shift - STITCH_STROKE;
     b1 = (side == "right") ? STITCH_BOSS_R1 : STITCH_BOSS_L1;
@@ -102,7 +106,7 @@ module mk3StitchCam(side = "right", shift = STITCH_STROKE) {
             // Main constant-angle cam body (Z = 2.2 .. 15.0)
             translate([0, 0, MK3_CAM_Z0])
             chamferExtrude(h = MK3_CAM_H, cBot = elephantChamfer, cTop = 0)
-            stitchCamProfile2D(side = side, shift = shift, r = 2.5);
+            stitchCamProfile2D(side = side, shift = shift, r = 1.5);
 
             // Dual precision cylindrical shoulder guide bosses (Ø7.0mm, Z = 15.0 .. 23.25)
             // Ride inside parallel chassis Y-slots and clamp rigidly to Tension Yoke Bar!
@@ -129,7 +133,7 @@ module mk3StitchCam(side = "right", shift = STITCH_STROKE) {
 // ============================================================================
 // 4. SPLIT CENTER RAISING CAM: UPPER GATE (SLIP) & LOWER TIP (TUCK)
 // ============================================================================
-// v2.5.1 Kinematics Fix:
+// v2.5.1/v2.6 Kinematics Fix:
 //   - Active blade height = MK3_RETRACT_CAM_H (6.2mm, Z = 2.2..8.4) -> solid root
 //     engagement on Brother KR830 butts; lifts +11.2mm cleanly into 5.0mm chassis
 //     underside retract pocket (Z = 13.4..19.6 -> +3-4.5mm above KR830 butts!).
@@ -154,7 +158,7 @@ module mk3RaisingUpperGate(liftZ = 0) {
         union() {
             translate([0, 0, MK3_CAM_Z0])
             chamferExtrude(h = MK3_RETRACT_CAM_H, cBot = elephantChamfer, cTop = 0.3)
-            raisingUpperProfile2D(r = 1.8);
+            raisingUpperProfile2D(r = 1.5);
 
             // Double-flat anti-rotation key stem (M3x25 steel bolt carries all bending load!)
             _retractKeyStem(SLIP_POST_XY, bladeTopZ - 0.1, stemTopZ);
@@ -175,9 +179,9 @@ module mk3RaisingLowerTip(liftZ = 0) {
         union() {
             translate([0, 0, MK3_CAM_Z0])
             chamferExtrude(h = MK3_RETRACT_CAM_H, cBot = elephantChamfer, cTop = 0.3)
-            raisingLowerProfile2D(r = 0.8);
+            raisingLowerProfile2D(r = 1.4);
 
-            // Double-flat anti-rotation key stem (fits cleanly inside 6.25mm-deep triangle!)
+            // Double-flat anti-rotation key stem (centered at [91.0, -82.2]!)
             _retractKeyStem(TUCK_POST_XY, bladeTopZ - 0.1, stemTopZ);
         }
         // Central M3x25 steel core bolt (countersunk 3.6mm from cam underside + 0.2mm bridge)
@@ -402,8 +406,8 @@ if (partMode == "rear_guard") {
     translate([-MK3_CX, -60, MK3_CAM_Z1 + 3.2]) rotate([180, 0, 0]) mk3FrontGuardCam();
     translate([-175, 75, -MK3_CAM_Z0]) mk3StitchCam("right", STITCH_STROKE);
     translate([80, 75, -MK3_CAM_Z0]) mk3StitchCam("left", STITCH_STROKE);
-    translate([-MK3_CX, 125, -MK3_CAM_Z0]) mk3RaisingUpperGate(0);
-    translate([-MK3_CX, 100, -MK3_CAM_Z0]) mk3RaisingLowerTip(0);
+    translate([-MK3_CX, 133, -MK3_CAM_Z0]) mk3RaisingUpperGate(0);
+    translate([-MK3_CX, 102, -MK3_CAM_Z0]) mk3RaisingLowerTip(0);
     translate([-32, -18, 0]) mk3LiftCamLever("S", -1, 0);
     translate([ 32, -18, 0]) mk3LiftCamLever("T",  1, 0);
     translate([-12, -38, 0]) mk3LiftCap();
