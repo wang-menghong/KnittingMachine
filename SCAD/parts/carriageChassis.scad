@@ -85,8 +85,8 @@ module mk3RailChannel(yCenter) {
 // 2. LINEAR STITCH CAM Y-GUIDE SLOT CUTTER
 // ============================================================================
 module stitchGuideSlot(bossXY) {
-    slotW   = 7.0 + 2 * tolSlide; // 7.50mm wide slot for 7.0mm Stitch Cam shoulder boss
-    slotLen = STITCH_STROKE + 0.5; // 6.0mm travel (dy from 0 down to -5.5)
+    slotW   = 7.0 + 2 * tolPrecise; // v2.9: 7.28mm precision linear slot for Ø7.0mm boss (0.14mm/side!)
+    slotLen = STITCH_STROKE + 0.5;  // 6.0mm travel (dy from 0 down to -5.5)
     // Boss sits at bossXY at Tightest (dy=0) and bossXY-[0,5.5] at Loosest
     hull() {
         translate([bossXY[0], bossXY[1] + 0.2, MK3_DECK_Z0 - 1])
@@ -138,31 +138,26 @@ module mk3CarriageChassis() {
                 cTop = 0
             );
 
-            // (d) MKIII v2.4 TWIN HEAVY-DUTY FRONT DOVETAIL TENONS (ZERO-HARDWARE FAIRING LOCK!)
-            //     Protrudes forward from Y = -121.0 to Y = -132.0 across Z = 10.5 .. 23.0 (12.5mm engagement!)
-            //     Prints UPSIDE-DOWN starting DEAD FLAT at Z_world = 23.0 -> LITERAL 0.0° OVERHANG!
+            // (d) MKIII v2.9 TWIN HEAVY-DUTY FRONT DOVETAIL TENONS (ZERO-HARDWARE FAIRING LOCK!)
+            //     Uses shared `fairingDovetailProfile2D(0)` so slanted 15.3° flanks are 100% parallel
+            //     to Fairing's female mortise (`fairingDovetailProfile2D(tolSnug)`) with exact 0.10mm gap!
             for (dx = FAIRING_DOVE_XS) {
                 translate([dx, 0, 0])
                 difference() {
-                    // Extruded male dovetail trapezoid with 45-deg bottom lead-in chamfer (Z = 10.5..11.5)
-                    hull() {
-                        translate([0, 0, FAIRING_DOVE_Z0 + 1.0])
-                        linear_extrude(FAIRING_DOVE_Z1 - FAIRING_DOVE_Z0 - 1.0)
-                        polygon([
-                            [-FAIRING_DOVE_W_ROOT / 2, FAIRING_DOVE_Y0 + 1.0],
-                            [ FAIRING_DOVE_W_ROOT / 2, FAIRING_DOVE_Y0 + 1.0],
-                            [ FAIRING_DOVE_W_TIP  / 2, FAIRING_DOVE_Y0 - FAIRING_DOVE_DEPTH],
-                            [-FAIRING_DOVE_W_TIP  / 2, FAIRING_DOVE_Y0 - FAIRING_DOVE_DEPTH]
-                        ]);
-                        // 1.0mm x 45-deg chamfer at bottom edge (Z = 10.5) for effortless upward Fairing slide-in!
-                        translate([0, 0, FAIRING_DOVE_Z0])
-                        linear_extrude(0.1)
-                        polygon([
-                            [-(FAIRING_DOVE_W_ROOT / 2 - 0.8), FAIRING_DOVE_Y0 + 1.0],
-                            [ (FAIRING_DOVE_W_ROOT / 2 - 0.8), FAIRING_DOVE_Y0 + 1.0],
-                            [ (FAIRING_DOVE_W_TIP  / 2 - 0.9), FAIRING_DOVE_Y0 - FAIRING_DOVE_DEPTH + 0.9],
-                            [-(FAIRING_DOVE_W_TIP  / 2 - 0.9), FAIRING_DOVE_Y0 - FAIRING_DOVE_DEPTH + 0.9]
-                        ]);
+                    union() {
+                        hull() {
+                            translate([0, 0, FAIRING_DOVE_Z0 + 1.0])
+                            linear_extrude(FAIRING_DOVE_Z1 - FAIRING_DOVE_Z0 - 1.0)
+                            fairingDovetailProfile2D(0);
+                            // 0.8mm x 45-deg bottom lead-in chamfer (Z=10.5) for effortless upward Fairing slide-in!
+                            translate([0, 0, FAIRING_DOVE_Z0])
+                            linear_extrude(0.1)
+                            fairingDovetailProfile2D(-0.8);
+                        }
+                        // Straight root fusion tab into Chassis front wall (preserves exact 15.3° flank slope!)
+                        translate([0, FAIRING_DOVE_Y0 + 0.6, FAIRING_DOVE_Z0])
+                        linear_extrude(FAIRING_DOVE_Z1 - FAIRING_DOVE_Z0)
+                        square([FAIRING_DOVE_W_ROOT - 0.4, 1.4], center = true);
                     }
                     // Horizontal 45-deg Snap-Detent V-Groove at Z = FAIRING_SNAP_Z (16.5mm) on front face!
                     // Catches Fairing's integral compliant PLA snap tongue against downward gravity drop!
@@ -185,29 +180,29 @@ module mk3CarriageChassis() {
         stitchGuideSlot(STITCH_BOSS_L2);
 
         // --- 3. Retractable SLIP & TUCK Cam Underside Pocket (Z=15..20) + Double-Flat Anti-Rotation Roof Bores ---
-        //     v2.8: Unified retract pocket bridges the 0.70mm gap between upper & lower pockets (ZERO fragile septum!)
+        //     v2.9: Calibrated 0.20mm pocket clearance (was 0.35mm) + 0.14mm/side key bore (was 0.25mm)!
         translate([0, 0, MK3_DECK_Z0 - 0.1])
         linear_extrude(MK3_RETRACT_POCKET_Z1 - MK3_DECK_Z0 + 0.1) {
-            offset(delta = tolLoose) raisingUpperProfile2D(r = 1.5);
-            offset(delta = tolLoose) raisingLowerProfile2D(r = 1.4);
+            offset(delta = 0.20) raisingUpperProfile2D(r = 1.5);
+            offset(delta = 0.20) raisingLowerProfile2D(r = 1.4);
             translate([MK3_CX, -76.0]) square([24.0, 4.0], center = true);
         }
 
-        // Double-flat anti-rotation key bores (v2.8: Ø9.7mm clipped to 8.1mm in Y -> fits Ø9.2x7.6mm key stem cleanly!)
+        // Double-flat anti-rotation key bores (v2.9: Ø9.48mm clipped to 7.88mm in Y -> crisp zero-twist lift!)
         for (p = [SLIP_POST_XY, TUCK_POST_XY]) {
             translate([p[0], p[1], MK3_DECK_Z0 - 1])
             linear_extrude(MK3_DECK_H + 2)
             intersection() {
-                circle(d = 9.2 + 2 * tolSlide, $fn = 32);
-                square([10.5, 7.6 + 2 * tolSlide], center = true);
+                circle(d = 9.2 + 2 * tolPrecise, $fn = 32);
+                square([10.5, 7.6 + 2 * tolPrecise], center = true);
             }
         }
 
         // --- 4. Front Guard Heavy-Duty 5.4mm T-flange + twin-bump mounting pocket (Z = 15.0 .. 20.5) ---
-        //     v2.8: Leaves 2.50mm solid top deck roof (Z=20.5..23.0) + 2.00mm septum to raisingLower pocket!
+        //     v2.9: Tightened to tolSnug (0.10mm, was 0.25mm) -> crisp zero-rattle static locating pocket!
         translate([0, 0, MK3_DECK_Z0 - 0.1])
-        linear_extrude(5.6)
-        offset(delta = tolSlide) {
+        linear_extrude(5.55)
+        offset(delta = tolSnug) {
             frontGuardFlange2D(r = 1.5);
             frontGuardBlade2D(r = 0.8);
         }
@@ -226,10 +221,10 @@ module mk3CarriageChassis() {
             translate([p[0], p[1], MK3_DECK_Z0 - 1])
             cylinder(h = MK3_DECK_H - M3_NUT_H - layerHeight + 0.6, d = M3_CLEAR, $fn = 28);
         }
-        // Alignment dowel sockets (4.0mm + tolSlide) on Z=15.0 underside
+        // Alignment dowel sockets (v2.9: 4.0mm + 2*0.12 = 4.24mm snug locating fit!)
         for (dx = [52.0, 130.0]) {
             translate([dx, -48.5, MK3_DECK_Z0 - 0.1])
-            cylinder(h = 2.2, d = 4.0 + 2 * tolSlide, $fn = 24);
+            cylinder(h = 2.2, d = 4.0 + 2 * 0.12, $fn = 24);
         }
 
         // --- 6. Central Tension Dial M3 pivot bore + captive hex nut pocket + 10 detent dimples ---
@@ -405,22 +400,22 @@ module mk3CarriageChassis() {
 // ============================================================================
 // Holds DIGITEN's included Ø12.0 x 3.5mm neodymium magnet flush at Y = 0
 module mk3MagnetShuttle(skipOffset = 0) {
-    clr = tolSlide;
+    clr = tolSnug; // v2.9: 0.10mm snug thumb-friction hold (stays put in COUNT or SKIP!)
     translate([MAGNET_DOCK_X, 0, 15.0 + skipOffset])
     difference() {
         union() {
-            // Dovetail plug mating into chassis rear wall (Y in [-5.2, 0.0], >=2.08mm magnet rim!)
+            // Dovetail plug mating into chassis rear wall (Y in [-5.4, 0.0], >=2.2mm magnet rim!)
             rotate([90, 0, 0])
-            linear_extrude(5.2)
+            linear_extrude(5.4)
             polygon([
-                [-(10.5 - clr), -7.2],
-                [ (10.5 - clr), -7.2],
+                [-(10.5 - clr), -7.35],
+                [ (10.5 - clr), -7.35],
                 [ ( 8.5 - clr),  8.0],
                 [-( 8.5 - clr),  8.0]
             ]);
             // Grip tab at top (Z = 7.5 .. 11.5, fuses 0.5mm solidly into Z=8.0 dovetail body -> 1 single solid shell!)
-            translate([0, -2.6, 7.5])
-            chamferBox(w = 16.0, d = 5.2, h = 4.0, r = 1.0, cBot = 0, cTop = 0.5);
+            translate([0, -2.7, 7.5])
+            chamferBox(w = 16.0, d = 5.4, h = 4.0, r = 1.0, cBot = 0, cTop = 0.5);
         }
         // Ø12.0mm magnet press-fit pocket on rear face (Y = -3.7 .. +0.2)
         translate([0, -COUNTER_MAGNET_H - 0.2, 0])

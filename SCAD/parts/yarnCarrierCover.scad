@@ -40,7 +40,7 @@ FAIRING_REAR_Y   = FAIRING_DOVE_Y0; // -121.0mm (flush with Chassis front wall �
 // 1. MKIII v2.4 ZERO-HARDWARE DOVETAIL YARN CARRIER FAIRING (ZERO SUPPORTS!)
 // ============================================================================
 module mk3YarnCarrierFairing() {
-    clr = tolSlide; // 0.25mm smooth slide fit on dovetails
+    clr = tolSnug; // v2.9: 0.10mm perpendicular snug fit (zero wobble on calibrated printers!)
     difference() {
         union() {
             // (a) Monolithic Horizontal Front Apron spanning Y in [-184.5, -121.0], Z in [5.0, 10.5]
@@ -89,20 +89,20 @@ module mk3YarnCarrierFairing() {
         // --- 1. Twin Open-Top Vertical Female Dovetail Mortises (Z = 10.5 .. 23.5, SOLID Z=10.5 FLOOR!) ---
         for (dx = FAIRING_DOVE_XS) {
             translate([dx, 0, 0]) {
-                // Female dovetail pocket (opens cleanly at rear Y=-121 & top Z=23, stops on solid floor Z=10.5!)
+                // v2.9: Shared fairingDovetailProfile2D(tolSnug) -> 100% parallel flanks, exact 0.10mm gap!
                 translate([0, 0, FAIRING_DOVE_Z0])
                 linear_extrude(FAIRING_DOVE_Z1 - FAIRING_DOVE_Z0 + 2.0)
-                polygon([
-                    [-(FAIRING_DOVE_W_ROOT / 2 + clr), FAIRING_DOVE_Y0 + 2.0],
-                    [ (FAIRING_DOVE_W_ROOT / 2 + clr), FAIRING_DOVE_Y0 + 2.0],
-                    [ (FAIRING_DOVE_W_TIP  / 2 + clr), FAIRING_DOVE_Y0 - FAIRING_DOVE_DEPTH - clr],
-                    [-(FAIRING_DOVE_W_TIP  / 2 + clr), FAIRING_DOVE_Y0 - FAIRING_DOVE_DEPTH - clr]
-                ]);
+                union() {
+                    fairingDovetailProfile2D(clr);
+                    // Clean straight rear exit past Y = -121.0 (does NOT distort the 15.3° flanks!)
+                    translate([0, FAIRING_DOVE_Y0 + 1.1])
+                    square([FAIRING_DOVE_W_ROOT + 2 * clr / cos(15.3), 2.2], center = true);
+                }
 
                 // Integral Compliant PLA Snap-Detent Spring Leaf (8.0mm wide x 1.8mm thick x 11.8mm tall!)
                 // (a) Open-front relief bay cutting ALL THE WAY OUT past Y=-150 (ZERO front membrane!)
-                //     Leaves exact 1.8mm elastic leaf wall (Y = -134.05 .. -132.25)!
-                translate([0, -143.05, FAIRING_DOVE_Z0 + 0.5])
+                //     Leaves exact 1.8mm elastic leaf wall (Y = -133.90 .. -132.10)!
+                translate([0, -142.90, FAIRING_DOVE_Z0 + 0.5])
                 chamferBox(w = 10.4, d = 18.0, h = FAIRING_DOVE_Z1 - FAIRING_DOVE_Z0 + 2.0, r = 0.6, cBot = 0, cTop = 0);
 
                 // (b) Perfectly symmetric twin 1.2mm flexure slits cutting COMPLETELY THROUGH the 1.8mm leaf!
@@ -123,15 +123,19 @@ module mk3YarnCarrierFairing() {
         }
 
         // --- 3. INTEGRATED 45-DEG DOVETAIL RECEIVER + ZERO-HARDWARE SNAP POCKET FOR FEEDER INSERT ---
-        //     Full 9.0mm solid 45-deg dovetail engagement (Y = -150.5 .. -141.5) + 3.2mm snap-catch bridge!
-        translate([MK3_CX, -141.5, FAIRING_APRON_Z0 - 0.1])
+        //     v2.9: Exact parallel slope ([±10.5 @ Z=5.0] -> [±6.8 @ Z=10.5]) with vertical relief extensions -> 0.000mm^3 clash!
+        translate([MK3_CX, -141.5, FAIRING_APRON_Z0])
         rotate([90, 0, 0])
         linear_extrude(14.0)
         polygon([
-            [-10.5, -0.2],
-            [ 10.5, -0.2],
-            [  6.8,  FAIRING_APRON_H + 0.4],
-            [ -6.8,  FAIRING_APRON_H + 0.4]
+            [-10.5, -0.3],
+            [ 10.5, -0.3],
+            [ 10.5,  0.0],
+            [  6.8,  FAIRING_APRON_H],
+            [  6.8,  FAIRING_APRON_H + 0.3],
+            [ -6.8,  FAIRING_APRON_H + 0.3],
+            [ -6.8,  FAIRING_APRON_H],
+            [-10.5,  0.0]
         ]);
 
         // Open-top cantilever channel for Feeder Insert's rear snap-latch arm (Z = 8.7 .. 10.7 -> 0° overhang!)
@@ -156,7 +160,7 @@ module mk3YarnCarrierFairing() {
         translate([dx, FAIRING_DOVE_Y0 - FAIRING_DOVE_DEPTH - clr, FAIRING_SNAP_Z])
         rotate([0, 90, 0])
         linear_extrude(7.4, center = true)
-        polygon([[-1.1, -0.4], [1.1, -0.4], [0, 0.85]]);
+        polygon([[-1.1, -0.4], [1.1, -0.4], [0, 0.80]]);
     }
 }
 

@@ -25,8 +25,10 @@ numNeedles = 20;             // 20 needles -> 90.0mm bed width (easy 20-needle c
 // 2. GRANULAR 3D-PRINTING (PLA) TOLERANCES & DFM SETTINGS
 // ============================================================================
 tolerance       = 0.20; // Legacy alias kept for compatibility with existing modules
+tolSnug         = 0.10; // Static dovetails (Fairing, Magnet Shuttle), bolted cam locating pockets
+tolPrecise      = 0.14; // Precision linear sliding cam slots, double-flat key bores, dial spiral
 tolTight        = 0.15; // Captive hex nut traps, press-fits
-tolSlide        = 0.25; // Bowtie keys, rear dock shoes, sliding mechanisms
+tolSlide        = 0.25; // Bowtie keys, rear dock shoes, loose sliding clearances
 tolLoose        = 0.35; // Free-running clearances, carriage rail clearance
 elephantChamfer = 0.40; // 45-deg bottom chamfer to eliminate first-layer elephant's foot
 layerHeight     = 0.20; // Used for 1-layer sacrificial bridge membranes in counterbores

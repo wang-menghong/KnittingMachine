@@ -205,7 +205,7 @@ module mk3RaisingLowerTip(liftZ = 0) {
 //     100% clear of all levers & collars!
 module mk3LiftCamLever(label = "S", armDir = -1, engagedAngle = 0) {
     od = 17.8; // v2.7: widened for Ø10.4mm LiftCap hub (still 0.4mm clear between SLIP & TUCK!)
-    id = 11.0; // Clears Ø10.4mm LiftCap hub by +0.30mm/side!
+    id = 10.8; // v2.9: calibrated +0.20mm/side smooth fit over Ø10.4mm LiftCap hub (was 11.0)
     baseH = 2.6;
     liftH = CAM_LIFT_STROKE; // 11.2mm vertical rise
     nSteps = 18;

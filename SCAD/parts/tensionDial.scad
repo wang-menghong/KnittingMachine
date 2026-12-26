@@ -127,7 +127,7 @@ module mk3TensionDial(dialNum = 5) {
     hubZ0   = MK3_DECK_Z1;          // 23.0mm
     wheelZ0 = MK3_DECK_Z1 + 5.95;   // 28.95mm (0.20mm clearance above 5.5mm Yoke top 28.75mm!)
     wheelH  = 10.2;                 // Dial top at Z = 39.15mm
-    slotW   = DIAL_PIN_D + 2 * tolSlide; // 6.10mm spiral slot for Ø5.6mm drive pin
+    slotW   = DIAL_PIN_D + 2 * 0.15; // 5.90mm spiral slot for Ø5.6mm drive pin (crisp low-backlash fit!)
 
     translate([DIAL_CX, DIAL_CY, 0])
     rotate([0, 0, angRot])

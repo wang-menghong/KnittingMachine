@@ -1,27 +1,32 @@
-# MkIII Modular 3D-Printable Flatbed Knitting Machine (`v3.0.0-beta.4`)
+# MkIII Modular 3D-Printable Flatbed Knitting Machine (`v3.0.0-beta.5`)
 
 > **语言切换 / Language:** [**中文说明**](#中文) | [**English**](#english)  
-> **当前版本 / Release:** `v3.0.0-beta.4`（公测预览版 · 待实打验证后转稳定版 / Beta Pre-Release — ready for physical print testing）
+> **当前版本 / Release:** `v3.0.0-beta.5`（公测预览版 · 已按首轮实打测试件照片精调机头全部燕尾榫与凸轮公差 / Beta Pre-Release — carriage dovetail & cam clearances calibrated from physical print tests）
 
 ---
 
-## 本次更新主要改动（`v3.0.0-beta.4` vs `v3.0.0-beta.3`） / What's New in `v3.0.0-beta.4`
+## 本次更新主要改动（`v3.0.0-beta.5` vs `v3.0.0-beta.4`） / What's New in `v3.0.0-beta.5`
 
-- **针床升级至 20 针 / `22.0 mm` 高度 + 半圆 U 形底部浅槽（Needlebed v1.3）**：
-  - 单块针床统一为 **20 针（`90.0 mm` 宽）**，配合压针条配色后极易按 20 针整数倍计数（`4 块已打印旧床 + 6 块新床 = 200 针`），床高与槽深完全对齐已打印的 `22.0 mm` / `7.50 mm` / `4.60 mm` 旧床，旧后盖、旧压针条与旧搁机板均 **100% 保留复用**。
-  - 参考实机改良 SCAD，为针槽（`R0.75 mm`）与针梳槽（`R1.50 mm`）增加**平滑半圆 U 形底部浅槽**，托稳织针自动定心并彻底消除薄梳齿根部 90° 应力集中，同时完整保留 `R0.75 mm` 圆头防勾线梳齿与 `2 mm` 瀑面倒角。
-  - *EN*: Standardized needlebed modules to **20 needles (`90 mm` wide, `22.0 mm` tall)** with **semicircular U-bottom cradle slots** (`R0.75 mm` needle channel + `R1.50 mm` comb trough + `7.50 mm` depth) matching existing printed beds while retaining anti-snag bullnose teeth & chamfers.
-- **新增兼容旧版搁机板（Legacy Rest）的重型 M8 桌夹（`STL/needle_bed/tableClamp_m8_for_legacy_rest.stl`）**：
-  - 专为已打印的 `carriageRest_nut.scad` 底部 **`50 × 119 × 6 mm` 矩形槽 + 4×M4 螺母暗槽**精确适配（`0.000 mm³` 零干涉），完整保留 **`85 mm`** 无遮挡桌板开口；以 `11 mm` 侧卧连续 XY 纤维 C 型臂 + 双 45° 内加强筋 + 下沉式 DIN 934 M8 螺母暗槽彻底取代原版易断 `6 mm` 薄臂与英制螺母，直接通用 MkIII 的 M8 手拧旋钮与分体万向压垫。
-  - *EN*: Added drop-in side-printed heavy-duty M8 C-clamp (`tableClamp_m8_for_legacy_rest.stl`) matching the exact `50×119×6 mm` rectangular pocket & 4×M4 bolt pattern of already-printed `carriageRest_nut.scad`, preserving the full **`85 mm`** unobstructed opening with `11 mm` continuous-XY-fiber arms and DIN 934 M8 nut trap.
-- **机头喂纱嘴与脱圈压片 Z 向同步（`-0.85 mm`）**：
-  - 随 `7.50 mm` 槽深（Brother KR830 针钩中心 `Z = -4.00 mm`），同步下移单/双色圆环喂纱嘴（`mk3_yarn_feeder_insert` / `mk3_yarn_feeder_dual_color`）、左右脱圈压片（`mk3_stripper_left/right`）与机头最小测试盘；机头主体、导纱罩、全部 14 个凸轮、PatternRunner 及 FlexPusher **完全无需改动**。
-  - *EN*: Auto-synced single/dual-color toroidal yarn feeders, L/R stripper plates, and the all-in-one carriage test plate (`-0.85 mm` Z) to match the `7.50 mm` slot depth (`-4.00 mm` hook center). Chassis, fairing, all 14 cams, PatternRunner, and FlexPusher remain 100% unchanged.
-- **后置扩展配件（`STL/accessories/`）暂保持 `v3.0.0-beta.3` 不变**：
-  - 保留已打印测试件对照基准，待用户上机实测反馈后置接口偏好后再统一适配。
-  - *EN*: Rear accessories (`STL/accessories/`) are intentionally held at `v3.0.0-beta.3` pending physical test feedback on rear dock preference.
+基于用户实打 `mk3_test_carriage_all_in_one.stl` 后的反馈照片，针对高精度现代 FDM 打印机新增 `tolSnug = 0.10 mm` 与 `tolPrecise = 0.14 mm` 两档紧配公差，全面收紧机头全部偏松配合并修复两处燕尾斜率误差（全部 9 组收紧接口经 3D 布尔 `0.000 mm³` 零干涉校验）：
+
+- **导纱罩 ↔ 机头双燕尾榫（修复斜率偏差 + 收紧至 `0.10 mm` 等宽紧配）**：原版公母燕尾多边形起点 Y 差 `1.0 mm` 导致两侧斜率不一致且根部缝隙过大；现改用共享 [`fairingDovetailProfile2D()`](./SCAD/modules/carriageScrews.scad) 真法向偏置，双斜面 100% 平行、全段均匀 `0.10 mm` 零晃动贴合。
+- **背面磁铁滑块（`mk3_magnet_shuttle`）**：燕尾侧隙由 `0.25 mm` 收紧至 **`0.10 mm`**、深度由 `5.2 mm` 增至 **`5.4 mm`**（入 `5.6 mm` 槽），单指推动带清晰阻尼，在 COUNT / SKIP 位置稳固不自滑。
+- **快换喂纱嘴 45° 燕尾榫（单/双色同步修复斜率 + 收紧至 `0.12 mm`）**：同步修正导纱罩与测试块上的 45° 燕尾母槽斜率，公差由 `0.25 mm` 收紧至 **`0.12 mm`**，编织拉线零松动。
+- **底面凸轮定位槽与滑动导槽全面收紧**：前防脱导壁（Front Guard）静态定位槽 **`0.25 → 0.10 mm`**；左右针距凸轮（Stitch Cam）线性滑槽 **`7.50 → 7.28 mm`（单边 `0.14 mm`）**；后导壁定位销孔 **`4.50 → 4.24 mm`**；SLIP/TUCK 双平面防转孔 **`+0.25 → +0.14 mm/边`**、收起让位腔 **`0.35 → 0.20 mm`**；密度盘螺旋槽 **`6.10 → 5.90 mm`**；旋升拨杆内孔 **`11.0 → 10.8 mm`**。
+- *EN*: Added print-calibrated `tolSnug = 0.10 mm` & `tolPrecise = 0.14 mm` tolerances based on physical test-kit prints: fixed slope mismatch & tightened Fairing↔Chassis dovetails (`0.10 mm` parallel), Feeder↔Fairing 45° dovetails (`0.12 mm` parallel), Magnet Shuttle (`0.10 mm`, self-holding slide), Front Guard pocket (`0.10 mm`), Stitch Cam Y-slots (`7.28 mm`), Rear Guard dowels (`4.24 mm`), SLIP/TUCK bores (`0.14 mm/side`), Tension Dial spiral (`5.90 mm`), and Lift Lever bore (`10.8 mm`). All 10 affected carriage STLs (incl. `mk3_test_carriage_all_in_one.stl`) rebuilt & verified `0.000 mm³`.
+
+![MkIII Carriage v2.9 Print-Calibrated Tight Tolerances](./docs/images/v3_beta5_carriage_fit_calibration.png)
+
+<details>
+<summary><b>查看上版改动 / Previous Release (`v3.0.0-beta.4` — 20N/22mm U-Bottom Bed + Legacy-Rest M8 Clamp)</b></summary>
+
+- **针床升级至 20 针 / `22.0 mm` 高度 + 半圆 U 形底部浅槽（Needlebed v1.3）**：单块统一为 20 针（`90.0 mm` 宽，`4 旧 + 6 新 = 200 针`），槽深 `7.50 mm` + 半圆 U 形底部浅槽，100% 兼容已打印旧床/旧后盖/旧压针条/旧搁机板。
+- **新增兼容旧版搁机板（Legacy Rest）的重型 M8 桌夹（`tableClamp_m8_for_legacy_rest.stl`）**：精确匹配 `50 × 119 × 6 mm` 矩形槽 + 4×M4 孔，保留完整 `85 mm` 开口，侧印 `11 mm` 连续 XY 纤维 C 臂 + DIN 934 M8 螺母暗槽。
+- **机头喂纱嘴与脱圈压片 Z 向同步（`-0.85 mm`）**；后置扩展配件（`STL/accessories/`）暂保持 `v3.0.0-beta.3` 待实测反馈。
 
 ![MkIII v3.0.0-beta.4 What's New](./docs/images/v3_beta4_whats_new.png)
+
+</details>
 
 ---
 
@@ -54,7 +59,7 @@
 
 ![Module 1 Needle Bed Assembled and Exploded](./docs/images/readme_mod1_needlebed_exploded.png)
 
-#### 模块 2：`STL/mk3_carriage/` — MkIII 模块化手摇编织机头（v2.8）
+#### 模块 2：`STL/mk3_carriage/` — MkIII 模块化手摇编织机头（v2.9）
 - **核心功能**：沿针床前后导轨往复推拉完成成圈编织。机头内采用纯数学生成的低压力角（`≤ 35.5°`）**W 形模块化凸轮箱**，彻底消除旧版 SVG 折角卡针问题。
 - **主要机构与亮点**：
   - **单旋钮 1–10 同步密度系统**：顶部阿基米德螺旋刻度盘通过 **11× 加厚 U 型同步连杆轭**（背面预留 `Ø3×100 mm` 钢棒零蠕变槽）驱动左右针距凸轮做纯直线升降，左右往返密度完全一致。
@@ -124,7 +129,7 @@
 | 模块目录 | 版本与核心功能 | STL 数量 | 详细文档 & 交互式预览 |
 | :--- | :--- | :---: | :--- |
 | [**`STL/needle_bed/`**](./STL/needle_bed/) | **针床与连接体系 (v1.3)**：20 针/22 mm 半圆 U 槽新床、蝴蝶 H 键、新老过渡键、跨缝 M3 后盖、防勾圆头梳齿、M8 侧印桌夹（**含 Legacy Rest 4×M4 / 85 mm 专版**） | 20 | [Phase 1 改动说明](./docs/phase1_design_changes.md) · [3D 预览 (HTML)](./docs/previews/phase1_3d_preview.html) |
-| [**`STL/mk3_carriage/`**](./STL/mk3_carriage/) | **MkIII 模块化机头 (v2.8)**：Z 同步单/双色圆环喂纱嘴与压布片、140/140 校验 W-Cambox、顶面 `A/B/D/E` 标尺、1–10 同步密度盘 + 11× 加强轭、`SLIP`/`TUCK`/`HOLD` 独立拨杆、免五金双燕尾罩 | 25 | [MkIII 机头使用说明书](./docs/mk3_carriage_manual.md) · [Phase 2 改动说明](./docs/phase2_design_changes.md) · [3D 预览 (HTML)](./docs/previews/phase2_carriage_3d_preview.html) |
+| [**`STL/mk3_carriage/`**](./STL/mk3_carriage/) | **MkIII 模块化机头 (v2.9)**：Z 同步单/双色圆环喂纱嘴与压布片、140/140 校验 W-Cambox、顶面 `A/B/D/E` 标尺、1–10 同步密度盘 + 11× 加强轭、`SLIP`/`TUCK`/`HOLD` 独立拨杆、免五金双燕尾罩 | 25 | [MkIII 机头使用说明书](./docs/mk3_carriage_manual.md) · [Phase 2 改动说明](./docs/phase2_design_changes.md) · [3D 预览 (HTML)](./docs/previews/phase2_carriage_3d_preview.html) |
 | [**`STL/pattern_runner/`**](./STL/pattern_runner/) | **PatternRunner 半自动选针滑块 (v3.8)**：4N / 6N / 8N 半自动花样复制滑块、零悬空直摆分流舌、可快换纯平花样尺、弹簧/橡皮筋双模顶罩、24/24 校验通过 | 10 | [Phase 3 改动说明](./docs/phase3_design_changes.md) · [**2D 针头挂线与双色纱嘴仿真 (HTML)**](./docs/previews/mk3_kinematics_simulator.html) · [3D 预览 (HTML)](./docs/previews/phase3_patternrunner_3d_preview.html) |
 | [**`STL/flex_pusher/`**](./STL/flex_pusher/) | **FlexPusher 免五金可调推针器**：8N / 16N 零五金一体打印转轴 + 弹性 C 扣齿片 + 限深挡块 | 6 | [Phase 3 改动说明](./docs/phase3_design_changes.md) |
 | [**`STL/accessories/`**](./STL/accessories/) | **后置扩展生态 (v4.1 · 暂留 beta.3 待实测)**：54 mm 后轨快拆鞋、双色输线架、DIGITEN 5 位磁感应行计数器支架、收纳盒、防脱轨止挡与挂重爪 | 10 | [Phase 4 改动说明](./docs/phase4_design_changes.md) · [3D 预览 (HTML)](./docs/previews/phase4_rear_accessories_3d_preview.html) |
@@ -164,7 +169,7 @@
 | `carriageRest_L_bowtie.stl` / `R_bowtie` / `R_legacy` | 新版 MkIII 搁机板（已有旧 Rest 可跳过） | 按需 | ~285 g | `◆ 25% / 4 墙` | 已有 `22 mm` 旧 Rest 可 100% 复用无需重打 |
 | `legacyRearRailAdapter.stl` / `rearRailSplice_print.stl` | 旧床后轨条 / 后轨跨缝夹（暂留 beta.3） | 待实测后定 | ~14 g | `◆ 30% / 4 墙` | 后置接口实测确认后再按需打印 |
 
-#### 2. `STL/mk3_carriage/` — MkIII 模块化机头（v2.8，Z 同步单色 & 双色喂纱嘴）
+#### 2. `STL/mk3_carriage/` — MkIII 模块化机头（v2.9，Z 同步单色 & 双色喂纱嘴）
 | STL 文件 | 归属用途 | 建议打印数量 | 约耗材(单件) | 打印设置建议 | 备注 |
 | :--- | :--- | :---: | :---: | :--- | :--- |
 | `mk3_test_carriage_all_in_one.stl` | **Kit B 机头迷你调试套** | 1（先打调试） | ~55 g | `○ 20% / 3 墙` | **14 件全包一盘打**（含 9 个可复用的正式小件与新版喂纱嘴） |
@@ -174,8 +179,8 @@
 | `mk3_tension_yoke.stl` | 11× 加强 U 型同步密度连杆轭 | 1 | ~22.1 g | **`★ 100% / 5 墙`** | 100% 实心保刚度（背面可卡入 `Ø3×100` 钢棒） |
 | `mk3_tension_dial.stl` | 1–10 阿基米德螺旋密度旋钮 | 1 | ~14 g | `◆ 30% / 4 墙` | 数字面朝下倒扣平印 |
 | `mk3_stripper_left.stl` + `mk3_stripper_right.stl` | 左/右防勾脱圈压片（v2.8 Z 同步） | 各 1 | ~15.5 g | **`★ 100% / 5 墙`** | 鼻面朝下立印（`0` 支撑），同步 `7.50 mm` 槽深 |
-| `mk3_yarn_feeder_insert.stl` | **单色圆环无直角 PLA 快换纱嘴**（v2.8 Z 同步） | 1–2 | ~2.8 g | **`★ 100% / 5 墙`** | `0.16 mm` 层高更丝滑！顶面朝下倒扣平印 |
-| `mk3_yarn_feeder_dual_color.stl` | **双色（提花/添纱）圆环快换纱嘴**（v2.8 Z 同步） | 1（可选） | ~3.7 g | **`★ 100% / 5 墙`** | Port A(`-155.1`) + Port B(`-163.5`) 双侧全通开口不缠线 |
+| `mk3_yarn_feeder_insert.stl` | **单色圆环无直角 PLA 快换纱嘴**（v2.9 紧配+Z 同步） | 1–2 | ~2.8 g | **`★ 100% / 5 墙`** | `0.16 mm` 层高更丝滑！顶面朝下倒扣平印 |
+| `mk3_yarn_feeder_dual_color.stl` | **双色（提花/添纱）圆环快换纱嘴**（v2.9 紧配+Z 同步） | 1（可选） | ~3.7 g | **`★ 100% / 5 墙`** | Port A(`-155.1`) + Port B(`-163.5`) 双侧全通开口不缠线 |
 | `mk3_carriage_handle_rear.stl` **或** `handle_front_split.stl` | 后置高拱把手 **或** 前置分体双把手（二选一） | 任选 1 | ~22 g / 14 g | `◆ 35% / 4 墙` | 均避让前端螺旋钢丝导纱器 |
 | `mk3_magnet_shuttle.stl` | 背面 DIGITEN `Ø12` 磁铁滑块 | 1 | ~1.3 g | **`★ 100% / 5 墙`** | 计数 / 跳过行一键切换 |
 
@@ -221,7 +226,7 @@
   - **背胶海绵压针条**：`1/4"–3/8"` 宽高密度背胶海绵条（200 针约 1 m）；
   - **针床紧固件**：每块新床 `4× M3×20`（后盖）+ `2× M3×25`（压针条）+ `6× M3` 六角螺母；
   - **桌夹紧固件**：`2× M8×100–120 mm` 六角螺栓 + `2× M8` 六角螺母（`85 mm` 开口选 110–120 mm；`65 mm` 开口选 90–100 mm）；连接旧 `carriageRest_nut` 用 **`8× M4×18–20 mm`**（盘头/低头，头高 ≤ 3.6 mm）+ `8× M4` 螺母；连接新 MkIII 燕尾 Rest 用 `8× M3×20 mm` + `8× M3` 螺母。
-- **MkIII 模块化机头（v2.8）**：`9× M3×10`、`7× M3×16`、`5× M3×20`、`4× M3×25` + **`22×` M3 六角螺母**；`1×` `Ø1.0–1.4 mm` 螺旋钢丝导纱器（开口朝密度轮）；`~0.5 m` `1/4"` **PTFE/UHMW** 顺滑胶带；可选 `2× Ø3×12 mm` 不锈钢耐磨销 + `1× Ø3×100 mm` 钢棒；`1× Ø12 mm` 计数磁铁。
+- **MkIII 模块化机头（v2.9）**：`9× M3×10`、`7× M3×16`、`5× M3×20`、`4× M3×25` + **`22×` M3 六角螺母**；`1×` `Ø1.0–1.4 mm` 螺旋钢丝导纱器（开口朝密度轮）；`~0.5 m` `1/4"` **PTFE/UHMW** 顺滑胶带；可选 `2× Ø3×12 mm` 不锈钢耐磨销 + `1× Ø3×100 mm` 钢棒；`1× Ø12 mm` 计数磁铁。
 - **PatternRunner（v3.8）& FlexPusher**：FlexPusher = **0 五金**；PatternRunner 完整版 = `6× M3×16` + `1× M3×10/12` + `7× M3` 螺母 + `1×` 圆珠笔拉簧（`OD 4–5 × L 15–20 mm`）**或** `1×` #16/#18 橡皮筋（无导轨测试块需 `4× M3×16` + `1× M3×10/12` + `5× M3` 螺母）。
 - **后置扩展配件**：每套 54 mm 后轨底座 `4× M3×16` + `4× M3` 螺母；输线架需 `5/16"`(8 mm) 或 `1/4"`(6.35 mm) 圆棒（40–45 cm）+ `2× M3×16` + `2× M3×25` + `4× M3` 螺母 + `2×` 圆珠笔压簧 + 2 段剪直回形针 + 可选 `1.2 mm` 琴钢丝；计数器需 **DIGITEN 5 位 LCD 磁感应计数器**（面板 `64×38 mm`，含 `M12` 探头与磁铁）+ `2× M3×12` + `2× M3` 螺母；止挡需 `2× M3×14` + `2× M3` 螺母；挂重爪可挂 Home Depot `1/2"` Fender Washers。
 
@@ -252,7 +257,7 @@ It was **iteratively redesigned in parametric OpenSCAD by AI** and **continuousl
 
 ![Module 1 Needle Bed Assembled and Exploded](./docs/images/readme_mod1_needlebed_exploded.png)
 
-#### Module 2: `STL/mk3_carriage/` — MkIII Modular Hand Carriage (`v2.8`)
+#### Module 2: `STL/mk3_carriage/` — MkIII Modular Hand Carriage (`v2.9`)
 - **What it does**: Glides along the bed's front/rear `8×8 mm` rails to form knit, slip, tuck, Fair-Isle/plating, and short-row hold stitches via a smooth (`≤ 35.5°` pressure angle) modular W-Cambox.
 - **Key features**: Single **1–10 Archimedean-spiral Tension Dial** driving both linear stitch cams simultaneously via an **11× stiffer U-shaped Tension Yoke** (with rear `Ø3×100 mm` steel rod slot); independent **`SLIP`**, **`TUCK`**, and **`HOLD (N/H)`** levers (see [MkIII Carriage User Manual](./docs/mk3_carriage_manual.md)); **zero-hardware twin-dovetail fairing**; **1-second quick-swap Single & Dual-Color (Fair-Isle/Plating) toroidal PLA feeders** (zero sharp turns, Z-synced to `7.50 mm` slots); rear-facing (`+Y`) spiral steel wire yarn guide; embossed left/right **`A / B / D / E`** top-deck needle ruler; rear DIGITEN counter magnet shuttle.
 
@@ -302,7 +307,7 @@ It was **iteratively redesigned in parametric OpenSCAD by AI** and **continuousl
 | Folder | Module & Highlights | STLs | Docs & Offline Viewers |
 | :--- | :--- | :---: | :--- |
 | [**`STL/needle_bed/`**](./STL/needle_bed/) | **Needle Bed & Clamps (v1.3)**: 20N/22 mm U-bottom beds, Bowtie & Hybrid keys, M3 bridge covers, M8 side-printed clamps (**incl. Legacy-Rest 4×M4 / 85 mm edition**) | 20 | [Phase 1 Changes](./docs/phase1_design_changes.md) · [3D Preview (HTML)](./docs/previews/phase1_3d_preview.html) |
-| [**`STL/mk3_carriage/`**](./STL/mk3_carriage/) | **MkIII Carriage (v2.8)**: Z-synced Single & Dual-Color toroidal feeders & strippers, 140/140-verified W-Cambox, top `A/B/D/E` ruler, 1–10 dial + 11× U-yoke, `SLIP`/`TUCK`/`HOLD`, zero-hardware fairing | 25 | [Carriage User Manual](./docs/mk3_carriage_manual.md) · [Phase 2 Changes](./docs/phase2_design_changes.md) · [3D Preview (HTML)](./docs/previews/phase2_carriage_3d_preview.html) |
+| [**`STL/mk3_carriage/`**](./STL/mk3_carriage/) | **MkIII Carriage (v2.9)**: Z-synced Single & Dual-Color toroidal feeders & strippers, 140/140-verified W-Cambox, top `A/B/D/E` ruler, 1–10 dial + 11× U-yoke, `SLIP`/`TUCK`/`HOLD`, zero-hardware fairing | 25 | [Carriage User Manual](./docs/mk3_carriage_manual.md) · [Phase 2 Changes](./docs/phase2_design_changes.md) · [3D Preview (HTML)](./docs/previews/phase2_carriage_3d_preview.html) |
 | [**`STL/pattern_runner/`**](./STL/pattern_runner/) | **PatternRunner (v3.8)**: 4N / 6N / 8N mechanical pattern copier, zero-overhang full-throw switch tongue, swappable flat cam bars, dual spring/band cover, 24/24 PASS | 10 | [Phase 3 Changes](./docs/phase3_design_changes.md) · [**2D Hook & Dual-Color Feeder Simulator (HTML)**](./docs/previews/mk3_kinematics_simulator.html) · [3D Preview (HTML)](./docs/previews/phase3_patternrunner_3d_preview.html) |
 | [**`STL/flex_pusher/`**](./STL/flex_pusher/) | **FlexPusher**: Zero-hardware 8N / 16N snap-in adjustable pattern pusher | 6 | [Phase 3 Changes](./docs/phase3_design_changes.md) |
 | [**`STL/accessories/`**](./STL/accessories/) | **Rear Ecosystem (v4.1 · held at beta.3)**: 54 mm quick-clamp shoe, dual-color Yarn Mast, DIGITEN row counter mount, storage box, end stops & claw weights | 10 | [Phase 4 Changes](./docs/phase4_design_changes.md) · [3D Preview (HTML)](./docs/previews/phase4_rear_accessories_3d_preview.html) |
@@ -325,7 +330,7 @@ It was **iteratively redesigned in parametric OpenSCAD by AI** and **continuousl
 | **`STL/needle_bed/`** | `backCover_bridge_m3.stl` · `backCover_std_m3.stl` · `endL/endR_m3.stl` · `spongeBar_std_m3.stl` *(20N; skip for existing old beds)* | per new bed | 5–14 g | `◆ 25–30% / 4 walls` |
 | **`STL/needle_bed/`** | **`tableClamp_m8_for_legacy_rest.stl`** *(fits existing printed `carriageRest_nut.scad`, 4×M4 + 85 mm gap)* **OR** `tableClamp_m8_print.stl` *(MkIII dovetail rest, 65 mm gap)* | 2 | 95 / 65 g | **`★ 40–100% / 5 walls`** |
 | **`STL/needle_bed/`** | `clampHead_m8_knob.stl` (2) · `clampHead_m8_pad.stl` (2) · `carriageRest_L/R_*` *(optional if reusing old rests)* | 2 sets | 24 / 9 g | **`★ 100% / 5 walls`** |
-| **`STL/mk3_carriage/`** | `mk3_test_carriage_all_in_one.stl` *(Kit B — complete 14-part single plate incl. cams, levers, dial, shuttle & v2.8 feeder!)* | 1 | ~55 g | `○ 20% / 3 walls` |
+| **`STL/mk3_carriage/`** | `mk3_test_carriage_all_in_one.stl` *(Kit B — complete 14-part single plate incl. cams, levers, dial, shuttle & v2.9 calibrated fit!)* | 1 | ~55 g | `○ 20% / 3 walls` |
 | **`STL/mk3_carriage/`** | `mk3_carriage_chassis.stl` (1) · `mk3_yarn_carrier_fairing.stl` (1) · `mk3_tension_dial.stl` (1) | 1 ea | 140 / 45 / 14 g | `◆ 25–30% Gyroid / 4 walls` |
 | **`STL/mk3_carriage/`** | **`mk3_cam_kit_plate.stl`** *(all 14 modular cams on 1 plate! Plus 12 individual STLs for 2-min single-part replacement)* | **1 plate** | **~79.5 g** | **`★ 100% / 5 walls`** |
 | **`STL/mk3_carriage/`** | `mk3_tension_yoke.stl` (1) · `mk3_stripper_left/right.stl` (1 ea, Z-synced) · `mk3_magnet_shuttle.stl` (1) | 1 set | 22 / 15.5 / 1.3 g | **`★ 100% / 5 walls`** |
@@ -346,7 +351,7 @@ It was **iteratively redesigned in parametric OpenSCAD by AI** and **continuousl
 > **Unified Fastener Standard**: All M3 fasteners use standard **DIN 912 M3 SHCS** + **DIN 934 M3 Hex Nuts (5.5 mm AF)** — **zero heat-set inserts**. *(Only the Legacy-Rest table clamp retains 4×M4 bolts to match already-printed `carriageRest_nut.scad`.)*
 
 - **Needle Bed & M8 Clamps**: Brother **KR830/KR838/KR850** needles (20/bed; 200 total); `1/4"–3/8"` high-density self-adhesive foam strip; `4× M3×20` + `2× M3×25` + `6× M3` nuts per new bed; `2× M8×100–120` hex bolts & M8 nuts for table clamps; **`8× M4×18–20` (head height ≤ 3.6 mm) + `8× M4` nuts** if mounting `tableClamp_m8_for_legacy_rest` to existing `carriageRest_nut.scad` *(or `8× M3×20` + `8× M3` nuts for new MkIII dovetail rests)*.
-- **MkIII Carriage (`v2.8`)**: `9× M3×10`, `7× M3×16`, `5× M3×20`, `4× M3×25` SHCS + **`22×` DIN 934 M3 hex nuts**; `1×` `Ø1.0–1.4 mm` spiral steel wire yarn guide (open mouth facing `+Y` Tension Dial); `~0.5 m` of `1/4"` **PTFE/UHMW** slick tape; optional `2× Ø3×12 mm` stainless wear pins + `1× Ø3×100 mm` steel rod for Tension Yoke; `1× Ø12 mm` magnet for DIGITEN counter.
+- **MkIII Carriage (`v2.9`)**: `9× M3×10`, `7× M3×16`, `5× M3×20`, `4× M3×25` SHCS + **`22×` DIN 934 M3 hex nuts**; `1×` `Ø1.0–1.4 mm` spiral steel wire yarn guide (open mouth facing `+Y` Tension Dial); `~0.5 m` of `1/4"` **PTFE/UHMW** slick tape; optional `2× Ø3×12 mm` stainless wear pins + `1× Ø3×100 mm` steel rod for Tension Yoke; `1× Ø12 mm` magnet for DIGITEN counter.
 - **PatternRunner (`v3.8`) & FlexPusher**: FlexPusher = **0 hardware**. PatternRunner full = `6× M3×16` + `1× M3×10/12` + `7× M3` nuts + `1×` ballpoint pen spring (`OD 4–5 × L 15–20 mm`) **OR** `1×` #16/#18 rubber band. *(Rail-free test puck uses `4× M3×16` + `1× M3×10/12` + `5× M3` nuts.)*
 - **Rear Accessories**: Each 54 mm dock shoe = `4× M3×16` + `4× M3` nuts (`3×` shoes for Mast + Counter + Box). Yarn Mast = `5/16"` (8 mm) or `1/4"` (6.35 mm) dowel (40–45 cm) + `2× M3×16` + `2× M3×25` + `4× M3` nuts + `2×` pen springs + 2 straightened paperclips + optional K&S `0.047"` music wire. DIGITEN Counter = DIGITEN 5-Digit Magnetic Counter (`64×38 mm`, `M12` Hall sensor) + `2× M3×12` + `2× M3` nuts. End stops = `2× M3×14` + `2× M3` nuts; Claw weights = `1/2"` Fender Washers.
 

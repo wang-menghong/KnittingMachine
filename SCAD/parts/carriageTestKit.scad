@@ -86,13 +86,13 @@ module mk3TestChassisCoupon() {
         tuckDy = TEST_TUCK_XY[1] - TUCK_POST_XY[1];
         translate([tuckDx, tuckDy, MK3_DECK_Z0 - 0.1])
         linear_extrude(MK3_RETRACT_POCKET_Z1 - MK3_DECK_Z0 + 0.1)
-        offset(delta = tolLoose) raisingLowerProfile2D(r = 1.4);
+        offset(delta = 0.20) raisingLowerProfile2D(r = 1.4);
 
         translate([TEST_TUCK_XY[0], TEST_TUCK_XY[1], MK3_DECK_Z0 - 1])
         linear_extrude(MK3_DECK_H + 2)
         intersection() {
-            circle(d = 9.2 + 2 * tolSlide, $fn = 32);
-            square([10.5, 7.6 + 2 * tolSlide], center = true);
+            circle(d = 9.2 + 2 * tolPrecise, $fn = 32);
+            square([10.5, 7.6 + 2 * tolPrecise], center = true);
         }
 
         // --- Embedded Test Feature C: Spiral Steel Wire Anti-Rotation Horseshoe Groove (+Y toward Dial) at [126.0, -115.0] ---
@@ -136,15 +136,19 @@ module mk3TestFairingFeederCoupon() {
         translate([cx, -168.5 + TEST_FEED_YOFF, FAIRING_APRON_Z0 - 2])
         cylinder(h = 12, r = 18.0, $fn = 48);
 
-        // Exact production 45° Feeder Dovetail receiver (Y = -158.5 .. -149.5)
-        translate([cx, -141.5 + TEST_FEED_YOFF, FAIRING_APRON_Z0 - 0.1])
+        // Exact production 45° Feeder Dovetail receiver (Y = -158.5 .. -149.5, v2.9 exact parallel slope!)
+        translate([cx, -141.5 + TEST_FEED_YOFF, FAIRING_APRON_Z0])
         rotate([90, 0, 0])
         linear_extrude(14.0)
         polygon([
-            [-10.5, -0.2],
-            [ 10.5, -0.2],
-            [  6.8,  FAIRING_APRON_H + 0.4],
-            [ -6.8,  FAIRING_APRON_H + 0.4]
+            [-10.5, -0.3],
+            [ 10.5, -0.3],
+            [ 10.5,  0.0],
+            [  6.8,  FAIRING_APRON_H],
+            [  6.8,  FAIRING_APRON_H + 0.3],
+            [ -6.8,  FAIRING_APRON_H + 0.3],
+            [ -6.8,  FAIRING_APRON_H],
+            [-10.5,  0.0]
         ]);
 
         // Open-top cantilever channel for Feeder Insert's rear snap-latch arm

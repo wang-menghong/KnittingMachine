@@ -218,9 +218,9 @@ module _feederInnerBoreVoidCustom(throatR = FEEDER_THROAT_R, torusR = FEEDER_TOR
     ));
 }
 
-// Shared v2.4 Zero-Hardware 45° Dovetail Tongue + Rear Compliant Snap-Latch (fits identical Fairing slot!)
+// Shared v2.9 Zero-Hardware 45° Dovetail Tongue + Rear Compliant Snap-Latch (calibrated 0.12mm snug fit!)
 module _feederDovetailAndSnapBase() {
-    clr = tolSlide;
+    clr = 0.12;
     union() {
         // Full 5.5mm-thick 45° dovetail slide tongue mating directly into v2.4 Fairing
         translate([MK3_CX, -141.8, FEEDER_DOVE_Z0])

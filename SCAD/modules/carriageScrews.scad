@@ -40,6 +40,17 @@ FAIRING_DOVE_Z0    = 10.5;          // Flush with Fairing apron top (hard upward
 FAIRING_DOVE_Z1    = MK3_DECK_Z1;   // 23.0mm (prints dead-flat on bed when Chassis inverted!)
 FAIRING_SNAP_Z     = 16.5;          // Integral 45-deg snap-detent notch height
 
+// Shared exact 2D dovetail trapezoid (true perpendicular offset -> 100% identical parallel flanks!)
+module fairingDovetailProfile2D(expand = 0) {
+    offset(delta = expand)
+    polygon([
+        [-FAIRING_DOVE_W_ROOT / 2, FAIRING_DOVE_Y0],
+        [ FAIRING_DOVE_W_ROOT / 2, FAIRING_DOVE_Y0],
+        [ FAIRING_DOVE_W_TIP  / 2, FAIRING_DOVE_Y0 - FAIRING_DOVE_DEPTH],
+        [-FAIRING_DOVE_W_TIP  / 2, FAIRING_DOVE_Y0 - FAIRING_DOVE_DEPTH]
+    ]);
+}
+
 // Front-Center Spiral Steel Wire Yarn Guide Clamp (1x M3x10 + anti-rotation wire groove!)
 // v2.7: shifted inward to Y=-115.2 (5.8mm from front wall -> 2.75mm head wall!)
 YARN_GUIDE_BOLT    = [MK3_CX, -115.2];
