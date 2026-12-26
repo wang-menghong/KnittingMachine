@@ -219,16 +219,47 @@
 
 ### 各模块五金件与非 3D 打印件 BOM 清单（中文）
 
-> **统一螺丝标准**：除兼容旧版 `carriageRest_nut.scad` 的桌夹保留 **M4** 外，全机其余紧固件全部统一为 **DIN 912 M3 内六角螺丝（SHCS）+ DIN 934 M3 六角螺母** 与 **M8 桌夹螺栓**，**零热熔螺母**。
+> **统一螺丝标准**：除兼容旧版 `carriageRest_nut.scad` 的桌夹保留 **M4** 外，全机其余紧固件全部统一为 **DIN 912 M3 内六角圆柱头螺丝（SHCS）** + **DIN 934 M3 六角螺母（对边 5.5 mm）** 与 **M8 桌夹螺栓**，全部内置六角暗槽/侧插槽，**零热熔螺母**。
 
-- **针床与 M8 桌夹**：
-  - **横机织针**：Brother **KR830 / KR838 / KR850** 专用织针（每块 20 针床需 20 根，200 针共 200 根）；
-  - **背胶海绵压针条**：`1/4"–3/8"` 宽高密度背胶海绵条（200 针约 1 m）；
-  - **针床紧固件**：每块新床 `4× M3×20`（后盖）+ `2× M3×25`（压针条）+ `6× M3` 六角螺母；
-  - **桌夹紧固件**：`2× M8×100–120 mm` 六角螺栓 + `2× M8` 六角螺母（`85 mm` 开口选 110–120 mm；`65 mm` 开口选 90–100 mm）；连接旧 `carriageRest_nut` 用 **`8× M4×18–20 mm`**（盘头/低头，头高 ≤ 3.6 mm）+ `8× M4` 螺母；连接新 MkIII 燕尾 Rest 用 `8× M3×20 mm` + `8× M3` 螺母。
-- **MkIII 模块化机头（v2.9）**：`9× M3×10`、`7× M3×16`、`5× M3×20`、`4× M3×25` + **`22×` M3 六角螺母**；`1×` `Ø1.0–1.4 mm` 螺旋钢丝导纱器（开口朝密度轮）；`~0.5 m` `1/4"` **PTFE/UHMW** 顺滑胶带；可选 `2× Ø3×12 mm` 不锈钢耐磨销 + `1× Ø3×100 mm` 钢棒；`1× Ø12 mm` 计数磁铁。
-- **PatternRunner（v3.8）& FlexPusher**：FlexPusher = **0 五金**；PatternRunner 完整版 = `6× M3×16` + `1× M3×10/12` + `7× M3` 螺母 + `1×` 圆珠笔拉簧（`OD 4–5 × L 15–20 mm`）**或** `1×` #16/#18 橡皮筋（无导轨测试块需 `4× M3×16` + `1× M3×10/12` + `5× M3` 螺母）。
-- **后置扩展配件**：每套 54 mm 后轨底座 `4× M3×16` + `4× M3` 螺母；输线架需 `5/16"`(8 mm) 或 `1/4"`(6.35 mm) 圆棒（40–45 cm）+ `2× M3×16` + `2× M3×25` + `4× M3` 螺母 + `2×` 圆珠笔压簧 + 2 段剪直回形针 + 可选 `1.2 mm` 琴钢丝；计数器需 **DIGITEN 5 位 LCD 磁感应计数器**（面板 `64×38 mm`，含 `M12` 探头与磁铁）+ `2× M3×12` + `2× M3` 螺母；止挡需 `2× M3×14` + `2× M3` 螺母；挂重爪可挂 Home Depot `1/2"` Fender Washers。
+#### 1. 针床、压针条、搁机板与 M8 桌夹
+| 零件 / 耗材 | 规格 | 数量 | 用途说明 |
+| :--- | :--- | :---: | :--- |
+| **横机织针** | Brother **KR830 / KR838 / KR850** 专用织针 | 每块针床 20 根（200 针需 200 根） | 必须选用 Brother 4.5 mm 标准针距对应型号 |
+| **背胶海绵压针条** | `1/4"–3/8"` 宽高密度背胶防撞海绵条 | 与总针床等长（200 针约 1 m） | 贴于 `spongeBar` 底面压稳织针 |
+| **M3 × 20 mm 螺丝** | DIN 912 内六角 | 每块新床 4 颗（+ 新 MkIII 搁机板桌夹 8 颗） | 后盖固定（每床 4 颗）；若使用新 MkIII 燕尾搁机板则再配 8 颗锁桌夹 |
+| **M3 × 25 mm 螺丝** | DIN 912 内六角 | 每块新床 2 颗 | 压针条（Sponge Bar）贯通锁紧 |
+| **M3 六角螺母** | DIN 934 | 与以上 M3 螺丝等量 | 放入针床底面及桌夹六角暗槽 |
+| **M4 × 18–20 mm 螺丝 + 螺母** | **盘头 / 低头**（头高 ≤ 3.6 mm）+ DIN 934 M4 螺母 | **各 8 颗**（仅兼容旧搁机板桌夹） | 仅 `tableClamp_m8_for_legacy_rest.stl` 锁接已打印旧 `carriageRest_nut.scad` 使用 |
+| **M8 六角螺栓 + 螺母** | DIN 933 `M8 × 100–120 mm` + DIN 934 M8 螺母 | 各 2 套 | 左右 M8 桌夹夹紧桌面（`85 mm` 开口选 110–120 mm；`65 mm` 开口选 90–100 mm） |
+
+#### 2. MkIII 模块化机头（v2.9 公差校准版）
+| 零件 / 耗材 | 规格 | 数量 | 用途说明 |
+| :--- | :--- | :---: | :--- |
+| **M3 × 10 mm 螺丝** | DIN 912 内六角 | **9 颗** | 前防脱导壁（3）、左右脱圈板（4）、同步轭传动销加强芯（1）、前端螺旋钢丝导纱器压紧（1，可加 1 片 M3 平垫片） |
+| **M3 × 16 mm 螺丝** | DIN 912 内六角 | **7 颗** | 后防脱导壁（3）、任选一版把手（后置高拱把 或 前置分体双把，均用 4 颗） |
+| **M3 × 20 mm 螺丝** | DIN 912 内六角 | **5 颗** | 左右线性针距凸轮 ↔ 同步连杆轭（4）、中央 1–10 密度旋钮中心轴（1） |
+| **M3 × 25 mm 螺丝** | DIN 912 内六角 | **4 颗** | `SLIP` / `TUCK` 举针门钢芯（2）、左右 `Hold N/H` 翻板转轴（2，顶面穿入直攻 12.8 mm 深加厚 Boss） |
+| **M3 六角螺母** | DIN 934 | **22 颗** | 全部暗槽 / 侧插槽装入（免五金双燕尾纱罩与卡舌纱嘴省 5 组，休止翻板顶攻再省 2 颗） |
+| **螺旋钢丝导纱器** | `Ø1.0–1.4 mm` 琴钢丝/弹簧钢丝自弯或现成件 | 1 个 | 卡入底盘前端正中后出式（`+Y`）防转马蹄槽，**开口朝向密度轮**，单颗 M3×10 压紧 |
+| **顺滑胶带（强烈推荐）** | `1/4"`（6 mm）宽 **PTFE / UHMW** 顺滑胶带 | ~0.5 m | 贴入机头前后导轨 `0.25 mm` 让位槽，跨针床接缝极顺滑 |
+| **增寿加强件（可选）** | ① `Ø3 × 12 mm` 不锈钢销（2 颗）；② `Ø3 × 100 mm` 钢棒或 M3×100 螺杆（1 根） | 按需 | ① 插入左右针距凸轮脱圈顶点后方的 `Ø3.15 mm` 耐磨竖孔；② 卡入同步连杆轭（Yoke）背面的横向 C 形钢芯槽 |
+| **计数磁铁（配合后置计数器）** | DIGITEN 随附 `Ø12 mm` 圆磁铁（或自配 `Ø12×3 mm` 钕磁铁） | 1 颗 | 装入机头背面 `mk3_magnet_shuttle` 滑块 |
+
+#### 3. PatternRunner v3.8 & FlexPusher
+| 模块 | 零件 / 耗材 | 规格与数量 | 用途说明 |
+| :--- | :--- | :--- | :--- |
+| **FlexPusher** | **无需任何五金** | **0 件** | 100% 纯 3D 打印免五金弹性卡扣 |
+| **PatternRunner v3.8（完整版）** | DIN 912 M3 + DIN 934 螺母 | `6× M3×16` + `1× M3×10/12` + `7× M3` 螺母 | 顶罩（4）+ 主枢轴 `P1/P2`（2）+ 1A/1B 锁紧 `K1`（1） |
+| **PatternRunner（无导轨测试块）** | DIN 912 M3 + DIN 934 螺母 | `4× M3×16` + `1× M3×10/12` + `5× M3` 螺母 | 迷你回位桥（2）+ `P1/P2`（2）+ `K1`（1） |
+| **回位弹性件** | 拉簧 **或** 橡皮筋（二选一） | ① 圆珠笔小拉簧（`OD 4–5 × L 15–20 mm`）**或** ② 普通 #16/#18 橡皮筋 1 根 | `grip_cover_dual` 双模式原生兼容 |
+
+#### 4. 后置扩展配件（导纱架、计数器、收纳盒、止挡与挂重爪）
+| 模块 | 零件 / 耗材 | 规格与数量 | 用途说明 |
+| :--- | :--- | :--- | :--- |
+| **54 mm 后轨快拆底座（每套）** | DIN 912 `M3×16` + DIN 934 M3 螺母 | 每套 `4× M3×16` + `4× M3` 螺母 | 2 颗夹紧后轨 + 2 颗锁上方配件（3 大配件共需 3 套） |
+| **双色输线架（Yarn Mast）** | 立杆 + M3 + 弹簧/过线柱 | ① `5/16"`(8 mm) 或 `1/4"`(6.35 mm) 木圆棒/铝杆（40–45 cm，Home Depot）；② `2× M3×16` + `2× M3×25` + `4× M3` 螺母；③ `2×` 圆珠笔压簧 + 2 段剪直回形针；④ 可选 K&S `0.047"`(1.2 mm) 琴钢丝（或用 PLA 臂） | 双通道张力盘 + 金属过线防锯槽 |
+| **DIGITEN 磁感应计数器支架** | 计数器本体 + M3 | ① **DIGITEN 5 位 LCD 磁感应计数器**（面板 `64×38 mm`，含 `M12` 霍尔探头与磁铁）；② `2× M3×12` + `2× M3` 螺母 | 25° 仰角高位直读 |
+| **防脱轨止挡 + 挂重爪（可选）** | M3 + 钢垫片 | ① `2× M3×14` + `2× M3` 螺母；② Home Depot **`1/2"` Fender Washers** 按需套挂 | 防掉针与廉价织片配重 |
 
 ---
 ---
@@ -350,10 +381,45 @@ It was **iteratively redesigned in parametric OpenSCAD by AI** and **continuousl
 
 > **Unified Fastener Standard**: All M3 fasteners use standard **DIN 912 M3 SHCS** + **DIN 934 M3 Hex Nuts (5.5 mm AF)** — **zero heat-set inserts**. *(Only the Legacy-Rest table clamp retains 4×M4 bolts to match already-printed `carriageRest_nut.scad`.)*
 
-- **Needle Bed & M8 Clamps**: Brother **KR830/KR838/KR850** needles (20/bed; 200 total); `1/4"–3/8"` high-density self-adhesive foam strip; `4× M3×20` + `2× M3×25` + `6× M3` nuts per new bed; `2× M8×100–120` hex bolts & M8 nuts for table clamps; **`8× M4×18–20` (head height ≤ 3.6 mm) + `8× M4` nuts** if mounting `tableClamp_m8_for_legacy_rest` to existing `carriageRest_nut.scad` *(or `8× M3×20` + `8× M3` nuts for new MkIII dovetail rests)*.
-- **MkIII Carriage (`v2.9`)**: `9× M3×10`, `7× M3×16`, `5× M3×20`, `4× M3×25` SHCS + **`22×` DIN 934 M3 hex nuts**; `1×` `Ø1.0–1.4 mm` spiral steel wire yarn guide (open mouth facing `+Y` Tension Dial); `~0.5 m` of `1/4"` **PTFE/UHMW** slick tape; optional `2× Ø3×12 mm` stainless wear pins + `1× Ø3×100 mm` steel rod for Tension Yoke; `1× Ø12 mm` magnet for DIGITEN counter.
-- **PatternRunner (`v3.8`) & FlexPusher**: FlexPusher = **0 hardware**. PatternRunner full = `6× M3×16` + `1× M3×10/12` + `7× M3` nuts + `1×` ballpoint pen spring (`OD 4–5 × L 15–20 mm`) **OR** `1×` #16/#18 rubber band. *(Rail-free test puck uses `4× M3×16` + `1× M3×10/12` + `5× M3` nuts.)*
-- **Rear Accessories**: Each 54 mm dock shoe = `4× M3×16` + `4× M3` nuts (`3×` shoes for Mast + Counter + Box). Yarn Mast = `5/16"` (8 mm) or `1/4"` (6.35 mm) dowel (40–45 cm) + `2× M3×16` + `2× M3×25` + `4× M3` nuts + `2×` pen springs + 2 straightened paperclips + optional K&S `0.047"` music wire. DIGITEN Counter = DIGITEN 5-Digit Magnetic Counter (`64×38 mm`, `M12` Hall sensor) + `2× M3×12` + `2× M3` nuts. End stops = `2× M3×14` + `2× M3` nuts; Claw weights = `1/2"` Fender Washers.
+#### 1. Needle Bed, Sponge Bar, Carriage Rests & M8 Clamps
+| Part / Supply | Spec | Qty | Purpose |
+| :--- | :--- | :---: | :--- |
+| **Knitting Needles** | Brother **KR830 / KR838 / KR850** | 20 per bed (200 for 200-needle bed) | Standard 4.5 mm gauge Brother needles |
+| **Sponge Bar Foam** | `1/4"–3/8"` high-density self-adhesive foam strip | Bed length (~1 m for 200N) | Adheres to bottom of `spongeBar` to damp needles |
+| **M3 × 20 mm SHCS** | DIN 912 | 4/new bed (+8 for MkIII dovetail rest clamps) | Back cover (4/bed) + optional MkIII dovetail rest clamps |
+| **M3 × 25 mm SHCS** | DIN 912 | 2/new bed | Through-bolts Sponge Bar |
+| **M3 Hex Nuts** | DIN 934 | Match M3 count | Drop into recessed bottom hex pockets |
+| **M4 × 18–20 mm + Nuts** | **Pan / Low-Head** (head height ≤ 3.6 mm) + DIN 934 M4 nuts | **8 ea** (Legacy-Rest clamp only) | Bolts `tableClamp_m8_for_legacy_rest.stl` to existing `carriageRest_nut.scad` |
+| **M8 Hex Bolts + Nuts** | DIN 933 `M8 × 100–120 mm` + DIN 934 M8 nuts | 2 sets | Table clamps (`110–120 mm` for `85 mm` jaw; `90–100 mm` for `65 mm` jaw) |
+
+#### 2. MkIII Modular Carriage (`v2.9`)
+| Part / Supply | Spec | Qty | Purpose |
+| :--- | :--- | :---: | :--- |
+| **M3 × 10 mm SHCS** | DIN 912 | **9** | Front Guard (3), L/R Strippers (4), Yoke drive-pin steel core (1), spiral wire guide clamp (1) |
+| **M3 × 16 mm SHCS** | DIN 912 | **7** | Rear Guard (3), chosen handle option (Rear Arch OR Front Split, 4 bolts) |
+| **M3 × 20 mm SHCS** | DIN 912 | **5** | L/R Stitch Cams ↔ Tension Yoke (4), central 1–10 Tension Dial pivot (1) |
+| **M3 × 25 mm SHCS** | DIN 912 | **4** | `SLIP`/`TUCK` lift-post steel cores (2), L/R `Hold N/H` flipper pivots (2, top-threaded) |
+| **M3 Hex Nuts** | DIN 934 | **22** | Captive hex pockets & side-entry slots |
+| **Spiral Wire Yarn Guide** | `Ø1.0–1.4 mm` music/spring wire | 1 | Drops into front-center `+Y` anti-rotation horseshoe groove (**open mouth facing Dial**) |
+| **Low-Friction Tape (Rec.)** | `1/4"` (6 mm) **PTFE / UHMW** slick tape | ~0.5 m | Lines the `0.25 mm` guide-rail tape relief grooves |
+| **Optional Reinforcements** | ① `Ø3 × 12 mm` stainless pins (2); ② `Ø3 × 100 mm` steel/M3 rod (1) | Optional | ① Vertical `Ø3.15 mm` wear-pin bores behind L/R Stitch Cam tips; ② Rear snap-in groove on Tension Yoke |
+| **Counter Magnet** | `Ø12 mm` round magnet (included with DIGITEN) | 1 | Seats in rear `mk3_magnet_shuttle` |
+
+#### 3. PatternRunner (`v3.8`) & FlexPusher
+| Module | Part / Supply | Spec & Qty | Purpose |
+| :--- | :--- | :--- | :--- |
+| **FlexPusher** | **Zero hardware** | **0** | 100% 3D-printed snap-fit |
+| **PatternRunner (`v3.8` full)** | DIN 912 M3 + DIN 934 nuts | `6× M3×16` + `1× M3×10/12` + `7× M3` nuts | Grip cover (4) + main pivots `P1/P2` (2) + 1A/1B clamp `K1` (1) |
+| **PatternRunner (test puck)** | DIN 912 M3 + DIN 934 nuts | `4× M3×16` + `1× M3×10/12` + `5× M3` nuts | Return bridge (2) + `P1/P2` (2) + `K1` (1) |
+| **Return Elastic** | Spring **or** Rubber Band | ① Ballpoint pen extension spring (`OD 4–5 × L 15–20 mm`) **OR** ② `1×` #16/#18 rubber band | Native dual-mode `grip_cover_dual` |
+
+#### 4. Rear Accessories
+| Module | Part / Supply | Spec & Qty | Purpose |
+| :--- | :--- | :--- | :--- |
+| **54 mm Rear Dock Shoe (ea)** | DIN 912 `M3×16` + DIN 934 M3 nuts | `4× M3×16` + `4× M3` nuts per shoe | 2 rail clamp bolts + 2 accessory mount bolts (3 shoes total) |
+| **Dual Yarn Mast** | Pole + M3 + springs/wire | `5/16"` (8 mm) or `1/4"` (6.35 mm) dowel (40–45 cm) + `2× M3×16` + `2× M3×25` + `4× M3` nuts + `2×` pen springs + 2 paperclips + opt. `0.047"` music wire | Dual tension discs + metal anti-sawing guides |
+| **DIGITEN Counter Bracket** | Counter + M3 | DIGITEN 5-Digit Magnetic Counter (`64×38 mm`, `M12` Hall sensor) + `2× M3×12` + `2× M3` nuts | 25° tilted high-visibility readout |
+| **End Stops & Claw Weights** | M3 + Washers | `2× M3×14` + `2× M3` nuts; Home Depot `1/2"` Fender Washers | Carriage end stops & low-cost fabric weights |
 
 ---
 
