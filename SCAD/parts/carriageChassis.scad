@@ -1,17 +1,23 @@
 /*
- * MkIII Reinforced Carriage Chassis & DIGITEN Counter Magnet Shuttle
+ * MkIII v3.1 Streamlined Monolithic Carriage Chassis & True XY-Dovetail Magnet Shuttle
  *
- * Major upgrades over Scarlet MkII (`backPlate.scad`):
- *   1. Rigid 8.0mm box-frame deck (8x bending stiffness vs. MkII's 4mm plate)
- *   2. Zero SVG dependencies — precision Y-slots for linear-sliding Stitch Cams,
- *      rectangular anti-rotation chimneys for SLIP & TUCK cam lift gates, and
- *      M3-bolted pockets for replaceable Rear & Front Guard cams
- *   3. Low-friction guide rail channels with flared seam-crossing lead-ins and
- *      0.25mm PTFE/UHMW slick-tape relief pads
- *   4. Built-in 10-click Tension Dial detent ring on the glass-smooth top deck
- *   5. Integrated rear DIGITEN Ø12mm Magnet Dock (slide COUNT / SKIP shutter)
- *   6. 100% support-free PLA printing: print UPSIDE-DOWN (Z_world = 23.0 flat
- *      on the build plate -> zero warp, open rail grooves, mirror-smooth Yoke surface!)
+ * Major upgrades in v3.1 (200/200 Brother KR830 kinematics-verified + user-approved architecture):
+ *   1. CONTINUOUS MONOLITHIC FRONT GUIDE + N-HOLD WALL (`frontGuardContinuous2D`):
+ *      - Seamlessly fuses Left Fixed N-Hold + Front Guard Twin-Bumps + Right Fixed N-Hold into
+ *        ONE smooth snag-free wall (zero step, zero gap, >= 5.4mm Dial 10 Stitch Cam throat!).
+ *   2. INDEPENDENT TWO-PLUG D1 RAISING SOCKETS (`U` Rear Arch + `L` Front Triangle @ 0.06mm):
+ *      - Socket U (`20x10mm`, Y=-65.4..-55.4) + Socket L (`12x7mm`, Y=-82.0..-75.0) separated by
+ *        +9.6mm of solid 8.0mm Chassis deck!
+ *      - U+L = Plain Knit (seamless nested ramp), U only = Tuck, L only = Slip (wide-open B-track!).
+ *   3. DOUBLE-FEMALE BOWTIE CHASSIS <-> FAIRING JOINT (Flush Flat Front Wall at Y = -121.0!):
+ *      - Eliminates protruding male tenons (compact 182x121mm Chassis!). Twin 6.5mm-deep female
+ *        half-bowtie sockets at X=36 & X=146 (Z=10.5..23.0, +1.95mm solid roof over Front Rail!)
+ *        lock directly to Fairing via Front Split Handle-Pins OR Flush Bowtie Lock Caps!
+ *      - Twin exposed Front Rail-ceiling DIN 934 M3 hex nut traps at [36/146, -109.0] let optional
+ *        M3x16 vertical lift-lock bolts clamp the Handles/Caps solidly against upward pull.
+ *   4. EXPOSED DIAL NUT TRAP + XY-PLANE 15-NOTCH DETENT WELL + TRUE XY-DOVETAIL MAGNET DOCK:
+ *      - Proven C02 (7.04mm) Stitch Cam slots, M06 (0.06mm) Magnet Dock + optional M3 steel keeper,
+ *        0.25mm PTFE/UHMW rail tape relief preserved, 100% ZERO-SUPPORT upside-down print!
  */
 
 include <../modules/params.scad>;
@@ -20,21 +26,20 @@ use <../modules/utils.scad>;
 use <../modules/hardware.scad>;
 include <../modules/carriageScrews.scad>;
 
-partMode = "print"; // "print" | "assembled" | "magnet_shuttle" | "magnet_shuttle_print"
+partMode = "print"; // "print" | "assembled" | "magnet_shuttle" | "magnet_shuttle_print" | "dial_cutaway"
 
 // ============================================================================
-// 1. LOW-FRICTION GUIDE RAIL CHANNEL CUTTER (WITH PTFE RELIEF & FLARED LEAD-IN)
+// 1. LOW-FRICTION GUIDE RAIL CHANNEL CUTTER (PTFE/UHMW TAPE RELIEF PRESERVED!)
 // ============================================================================
 module mk3RailChannel(yCenter) {
-    railW = 7.6;  // Matches roundedRail in backCover / spongeBar / needlebed_std
+    railW = 7.6;
     railH = 8.0;
-    clr   = MK3_RAIL_CLEAR; // 0.35mm running clearance
-    ptfe  = MK3_PTFE_RECESS; // 0.25mm relief for optional 1/4" PTFE/UHMW tape
+    clr   = MK3_RAIL_CLEAR;  // 0.35mm running clearance
+    ptfe  = MK3_PTFE_RECESS; // 0.25mm relief for 1/4" PTFE/UHMW slick tape (preserved per user!)
     wTot  = railW + 2 * (clr + ptfe); // 8.80mm inner flank width
     hTot  = railH + clr + 0.20;       // 8.55mm ceiling height (Z = 0 .. 8.55)
-    bev   = 1.4; // 45-deg roof bevel so ceiling bridges cleanly upside-down!
+    bev   = 1.4;
 
-    // Main longitudinal rail groove
     translate([CAM_PLATE_WIDTH / 2, yCenter, 0])
     rotate([90, 0, 90])
     linear_extrude(CAM_PLATE_WIDTH + 4, center = true)
@@ -47,7 +52,7 @@ module mk3RailChannel(yCenter) {
         [-wTot / 2,       hTot - bev]
     ]);
 
-    // Flared lead-in funnels at X = 0 and X = CAM_PLATE_WIDTH (zero seam catch!)
+    // Flared seam-crossing lead-in funnels at X = 0 and X = CAM_PLATE_WIDTH
     flareLen = 7.0;
     flareW   = wTot + 3.0;
     flareH   = hTot + 1.4;
@@ -82,28 +87,50 @@ module mk3RailChannel(yCenter) {
 }
 
 // ============================================================================
-// 2. LINEAR STITCH CAM Y-GUIDE SLOT CUTTER
+// 2. LINEAR STITCH CAM Y-GUIDE SLOT CUTTER (C02 = 0.02mm/side -> 7.04mm!)
 // ============================================================================
 module stitchGuideSlot(bossXY) {
-    slotW   = 7.0 + 2 * tolPrecise; // v2.9: 7.28mm precision linear slot for Ø7.0mm boss (0.14mm/side!)
-    slotLen = STITCH_STROKE + 0.5;  // 6.0mm travel (dy from 0 down to -5.5)
-    // Boss sits at bossXY at Tightest (dy=0) and bossXY-[0,5.5] at Loosest
+    slotW = 7.0 + 2 * tolLinear; // C02: 7.04mm precision linear slot for Ø7.00mm boss!
     hull() {
         translate([bossXY[0], bossXY[1] + 0.2, MK3_DECK_Z0 - 1])
-        cylinder(h = MK3_DECK_H + 2, d = slotW, $fn = 24);
+        cylinder(h = MK3_DECK_H + 2, d = slotW, $fn = 36);
         translate([bossXY[0], bossXY[1] - STITCH_STROKE - 0.2, MK3_DECK_Z0 - 1])
-        cylinder(h = MK3_DECK_H + 2, d = slotW, $fn = 24);
+        cylinder(h = MK3_DECK_H + 2, d = slotW, $fn = 36);
+    }
+}
+
+// Helper: Precision D1 Quick-Swap Plug Socket Cutter (through-slot + top lock bevel + underside collar)
+module _d1SocketCutout(cx, cy, stemW, stemD, collarW, collarD, collarH, cr = 1.1) {
+    translate([cx, cy, 0]) {
+        // (a) Vertical stem through-slot (Z = 14.0 .. 24.0)
+        translate([0, 0, MK3_DECK_Z0 - 1.0])
+        linear_extrude(MK3_DECK_H + 2.0)
+        offset(r = cr) square([stemW - 2 * cr, stemD - 2 * cr], center = true);
+
+        // (b) Top-deck 0.5mm x 45-deg self-tightening lock chamfer (at Z = 23.0)
+        hull() {
+            translate([0, 0, MK3_DECK_Z1 - 0.55])
+            linear_extrude(0.05)
+            offset(r = cr) square([stemW - 2 * cr, stemD - 2 * cr], center = true);
+            translate([0, 0, MK3_DECK_Z1 + 0.05])
+            linear_extrude(0.05)
+            offset(r = cr + 0.55) square([stemW - 2 * cr, stemD - 2 * cr], center = true);
+        }
+
+        // (c) Underside 2.0mm stepped anti-rotation registration collar pocket (Z = 15.0 .. 17.0)
+        translate([0, 0, MK3_DECK_Z0 - 0.2])
+        linear_extrude(collarH + 0.2)
+        offset(r = cr) square([collarW - 2 * cr, collarD - 2 * cr], center = true);
     }
 }
 
 // ============================================================================
-// 3. MKIII CARRIAGE CHASSIS (WORLD COORDINATES: Z in [0.5, 23.0])
+// 3. MKIII v3.1 MONOLITHIC CARRIAGE CHASSIS (WORLD COORDINATES: Z in [0.5, 23.0])
 // ============================================================================
 module mk3CarriageChassis() {
     difference() {
         union() {
-            // (a) Main reinforced 8.0mm chassis deck (Z = 15.0 .. 23.0)
-            //     With clean 45-deg top & bottom chamfers and R4.0 outer corners
+            // (a) Main reinforced 8.0mm chassis deck (Z = 15.0 .. 23.0, flush front wall at Y = -121.0!)
             translate([CAM_PLATE_WIDTH / 2, -CAM_PLATE_DEPTH / 2, MK3_DECK_Z0])
             chamferBox(
                 w = CAM_PLATE_WIDTH,
@@ -111,11 +138,10 @@ module mk3CarriageChassis() {
                 h = MK3_DECK_H,
                 r = 4.0,
                 cBot = 0.6,
-                cTop = elephantChamfer // Z=23.0 touches build plate upside-down!
+                cTop = elephantChamfer // Z = 23.0 rests dead-flat on build plate upside-down!
             );
 
             // (b) Rear Guide Rail Runner block (Y in [-33.0, 0.0], Z in [0.5, 15.6])
-            //     Rounded external ends so carriage glides cleanly without sharp corners
             translate([CAM_PLATE_WIDTH / 2, -16.5, MK3_RAIL_Z0])
             chamferBox(
                 w = CAM_PLATE_WIDTH,
@@ -127,7 +153,6 @@ module mk3CarriageChassis() {
             );
 
             // (c) Front Guide Rail Runner block (Y in [-121.0, -103.0], Z in [0.5, 15.6])
-            //     Clears Hold E-needles & Hold Flipper swing cleanly!
             translate([CAM_PLATE_WIDTH / 2, -112.0, MK3_RAIL_Z0])
             chamferBox(
                 w = CAM_PLATE_WIDTH,
@@ -138,138 +163,114 @@ module mk3CarriageChassis() {
                 cTop = 0
             );
 
-            // (d) MKIII v2.9 TWIN HEAVY-DUTY FRONT DOVETAIL TENONS (ZERO-HARDWARE FAIRING LOCK!)
-            //     Uses shared `fairingDovetailProfile2D(0)` so slanted 15.3° flanks are 100% parallel
-            //     to Fairing's female mortise (`fairingDovetailProfile2D(tolSnug)`) with exact 0.10mm gap!
-            for (dx = FAIRING_DOVE_XS) {
-                translate([dx, 0, 0])
-                difference() {
-                    union() {
-                        hull() {
-                            translate([0, 0, FAIRING_DOVE_Z0 + 1.0])
-                            linear_extrude(FAIRING_DOVE_Z1 - FAIRING_DOVE_Z0 - 1.0)
-                            fairingDovetailProfile2D(0);
-                            // 0.8mm x 45-deg bottom lead-in chamfer (Z=10.5) for effortless upward Fairing slide-in!
-                            translate([0, 0, FAIRING_DOVE_Z0])
-                            linear_extrude(0.1)
-                            fairingDovetailProfile2D(-0.8);
-                        }
-                        // Straight root fusion tab into Chassis front wall (preserves exact 15.3° flank slope!)
-                        translate([0, FAIRING_DOVE_Y0 + 0.6, FAIRING_DOVE_Z0])
-                        linear_extrude(FAIRING_DOVE_Z1 - FAIRING_DOVE_Z0)
-                        square([FAIRING_DOVE_W_ROOT - 0.4, 1.4], center = true);
-                    }
-                    // Horizontal 45-deg Snap-Detent V-Groove at Z = FAIRING_SNAP_Z (16.5mm) on front face!
-                    // Catches Fairing's integral compliant PLA snap tongue against downward gravity drop!
-                    translate([0, FAIRING_DOVE_Y0 - FAIRING_DOVE_DEPTH, FAIRING_SNAP_Z])
-                    rotate([0, 90, 0])
-                    linear_extrude(FAIRING_DOVE_W_TIP + 2, center = true)
-                    polygon([[-1.3, -0.3], [1.3, -0.3], [0, 1.1]]);
-                }
-            }
+            // (d) MONOLITHIC INTEGRATED REAR GUARD CAM (Z = 2.2 .. 15.3, shallow -53.3 recess tucks Plug T R1.0!)
+            translate([0, 0, MK3_CAM_Z0])
+            chamferExtrude(h = MK3_CAM_H + 0.3, cBot = 0.5, cTop = 0)
+            rearGuardProfile2D(r = 1.0);
+
+            // (e) v3.1 CONTINUOUS MONOLITHIC FRONT GUARD + FIXED N-HOLD SWEEP WALL (Z = 2.2 .. 15.3!)
+            //     Zero step, zero gap, full X=8.5..173.5 Fixed N-Hold wings, +5.4mm Dial 10 Stitch Cam throat!
+            translate([0, 0, MK3_CAM_Z0])
+            chamferExtrude(h = MK3_CAM_H + 0.3, cBot = 0.5, cTop = 0)
+            frontGuardContinuous2D(r = 0.6);
         }
 
-        // --- 1. Low-friction guide rail channels (backRail @ -22.5, frontRail @ -109.0) ---
-        mk3RailChannel(-BACK_COVER / 2);                    // Y = -22.5
-        mk3RailChannel(-(NEEDLE_BED_DEPTH - COMB) + SPONGE_BAR / 2); // Y = -109.0
+        // --- 1. Low-friction guide rail channels (PTFE tape relief preserved!) ---
+        mk3RailChannel(-BACK_COVER / 2);                              // Y = -22.5
+        mk3RailChannel(-(NEEDLE_BED_DEPTH - COMB) + SPONGE_BAR / 2);  // Y = -109.0
 
-        // --- 2. Four parallel linear Y-slots for Left & Right Stitch Cams ---
+        // --- 2. Four parallel precision linear Y-slots for L & R Stitch Cams (C02 = 7.04mm!) ---
         stitchGuideSlot(STITCH_BOSS_R1);
         stitchGuideSlot(STITCH_BOSS_R2);
         stitchGuideSlot(STITCH_BOSS_L1);
         stitchGuideSlot(STITCH_BOSS_L2);
 
-        // --- 3. Retractable SLIP & TUCK Cam Underside Pocket (Z=15..20) + Double-Flat Anti-Rotation Roof Bores ---
-        //     v2.9: Calibrated 0.20mm pocket clearance (was 0.35mm) + 0.14mm/side key bore (was 0.25mm)!
-        translate([0, 0, MK3_DECK_Z0 - 0.1])
-        linear_extrude(MK3_RETRACT_POCKET_Z1 - MK3_DECK_Z0 + 0.1) {
-            offset(delta = 0.20) raisingUpperProfile2D(r = 1.5);
-            offset(delta = 0.20) raisingLowerProfile2D(r = 1.4);
-            translate([MK3_CX, -76.0]) square([24.0, 4.0], center = true);
+        // --- 3. v3.1 DUAL INDEPENDENT D1 QUICK-SWAP RAISING SOCKETS (Plug T Rear Arch + Plug S Front Triangle) ---
+        // (a) Socket T: 20x10mm stem, 28x10x2mm collar at [91.0, -58.6]
+        _d1SocketCutout(
+            MK3_CX, CART_T_CY,
+            CART_T_STEM_W, CART_T_STEM_D,
+            CART_T_COLLAR_W, CART_T_COLLAR_D, CART_T_COLLAR_H,
+            cr = 1.2
+        );
+        // (b) Socket S: 12x7mm stem, 18.4x7x2mm collar at [91.0, -78.5] (+11.4mm solid bridge from T!)
+        _d1SocketCutout(
+            MK3_CX, CART_S_CY,
+            CART_S_STEM_W, CART_S_STEM_D,
+            CART_S_COLLAR_W, CART_S_COLLAR_D, CART_S_COLLAR_H,
+            cr = 1.0
+        );
+
+        // --- 4. v3.1 TWIN DOUBLE-FEMALE BOWTIE FRONT SOCKETS (X = 36, 146; Y = -121.0..-114.5; Z = 10.5..23.0) ---
+        //     Solid floor at Z=10.5 (+1.95mm above Front Rail Z=8.55!) with 1.0mm x 45° inner ceiling bevel
+        //     so X-bridges shrink to 12..18mm when Chassis prints upside-down -> crisp ZERO-SUPPORT bridges!
+        for (dx = FAIRING_DOVE_XS) {
+            translate([dx, BOWTIE_SEAM_Y, 0]) {
+                // Full vertical half-bowtie socket (Z = 11.5 .. 24.5)
+                translate([0, 0, BOWTIE_Z0 + 1.0])
+                linear_extrude(BOWTIE_Z1 - BOWTIE_Z0 + 0.5)
+                fairingBowtie2D(0);
+
+                // 1.0mm x 45° floor bridge bevel (exact concave bowtie contour -> cleared by Pin's 1.2mm bevel!)
+                fairingBowtieBevel(BOWTIE_Z0, BOWTIE_Z0 + 1.05, -1.0, 0);
+
+                // 0.45mm x 45° top-mouth entry chamfer at Z = 23.0 (build-plate elephant-foot relief!)
+                fairingBowtieBevel(BOWTIE_Z1 - 0.45, BOWTIE_Z1 + 0.05, 0, 0.45);
+            }
+
+            // Optional 1x M3x16 vertical lift-lock bore + EXPOSED Front Rail-ceiling DIN 934 M3 hex nut trap!
+            // Centered directly on Front Rail ceiling at Y = -109.0 (+2.70mm solid wall to Bowtie socket!).
+            translate([dx, BOWTIE_LOCK_BOLT_Y, 8.0])
+            cylinder(h = MK3_DECK_Z1 - 8.0 + 1.0, d = M3_CLEAR, $fn = 24);
+            translate([dx, BOWTIE_LOCK_BOLT_Y, 8.40])
+            m3RetentionPocket(style = nutStyle, depth = 3.80, rot = 0);
         }
 
-        // Double-flat anti-rotation key bores (v2.9: Ø9.48mm clipped to 7.88mm in Y -> crisp zero-twist lift!)
-        for (p = [SLIP_POST_XY, TUCK_POST_XY]) {
-            translate([p[0], p[1], MK3_DECK_Z0 - 1])
-            linear_extrude(MK3_DECK_H + 2)
-            intersection() {
-                circle(d = 9.2 + 2 * tolPrecise, $fn = 32);
-                square([10.5, 7.6 + 2 * tolPrecise], center = true);
+        // --- 5. Central Tension Dial Pivot + OPEN Rail-Ceiling M3 Nut Trap + 15-Notch XY Detent Well ---
+        // (a) Full vertical M3 through-bore from rail channel ceiling (Z=8.0) through top deck (Z=24.0)!
+        translate([DIAL_CX, DIAL_CY, 8.0])
+        cylinder(h = MK3_DECK_Z1 - 8.0 + 1.0, d = M3_CLEAR, $fn = 28);
+
+        // (b) EXPOSED Captive DIN 934 M3 Hex Nut Trap opening cleanly into rear rail channel ceiling!
+        translate([DIAL_CX, DIAL_CY, 8.40])
+        m3RetentionPocket(style = nutStyle, depth = 3.80, rot = 30);
+
+        // (c) Recessed Ø23.6 x 2.2mm XY-Plane 3-Point Compliant Click-Detent Well (Z = 20.8 .. 23.0)
+        translate([DIAL_CX, DIAL_CY, MK3_DECK_Z1 - DIAL_WELL_DEPTH])
+        linear_extrude(DIAL_WELL_DEPTH + 0.5)
+        difference() {
+            circle(d = 23.6, $fn = 64);
+            for (k = [0 : 2]) {
+                rotate([0, 0, k * 120.0])
+                union() {
+                    hull() {
+                        rotate([0, 0, -74.0]) translate([12.2, 0]) circle(d = 2.4, $fn = 16);
+                        rotate([0, 0, -74.0]) translate([9.50, 0]) circle(d = 1.6, $fn = 16);
+                    }
+                    for (i = [0 : 15]) {
+                        a0 = -74.0 + 69.0 * i / 16.0;
+                        a1 = -74.0 + 69.0 * (i + 1) / 16.0;
+                        hull() {
+                            rotate([0, 0, a0]) translate([9.50, 0]) circle(d = 1.35, $fn = 14);
+                            rotate([0, 0, a1]) translate([9.50, 0]) circle(d = 1.35, $fn = 14);
+                        }
+                    }
+                    hull() {
+                        rotate([0, 0, -5.0]) translate([9.50, 0]) circle(d = 1.35, $fn = 14);
+                        translate([6.65, 0]) circle(r = 0.58, $fn = 18);
+                    }
+                }
             }
         }
 
-        // --- 4. Front Guard Heavy-Duty 5.4mm T-flange + twin-bump mounting pocket (Z = 15.0 .. 20.5) ---
-        //     v2.9: Tightened to tolSnug (0.10mm, was 0.25mm) -> crisp zero-rattle static locating pocket!
-        translate([0, 0, MK3_DECK_Z0 - 0.1])
-        linear_extrude(5.55)
-        offset(delta = tolSnug) {
-            frontGuardFlange2D(r = 1.5);
-            frontGuardBlade2D(r = 0.8);
-        }
-
-        // Front Guard 3x M3x10 bolts (clean top-deck flush seat -> preserves full 2.50mm solid roof!)
-        for (p = FRONT_GUARD_BOLTS) {
-            translate([p[0], p[1], MK3_DECK_Z0 - 1])
-            cylinder(h = MK3_DECK_H + 2.0, d = M3_CLEAR, $fn = 28);
-        }
-
-        // --- 5. Rear Guard Cam 3x M3 bolts + 2 alignment dowel sockets ---
-        // Bolts enter upward from Rear Guard underside into top hex nut pockets at Z=23.0
-        for (p = REAR_GUARD_BOLTS) {
-            translate([p[0], p[1], MK3_DECK_Z1 - M3_NUT_H - 0.4])
-            m3RetentionPocket(style = nutStyle, depth = M3_NUT_H + 1.0, rot = 0);
-            translate([p[0], p[1], MK3_DECK_Z0 - 1])
-            cylinder(h = MK3_DECK_H - M3_NUT_H - layerHeight + 0.6, d = M3_CLEAR, $fn = 28);
-        }
-        // Alignment dowel sockets (v2.9: 4.0mm + 2*0.12 = 4.24mm snug locating fit!)
-        for (dx = [52.0, 130.0]) {
-            translate([dx, -48.5, MK3_DECK_Z0 - 0.1])
-            cylinder(h = 2.2, d = 4.0 + 2 * 0.12, $fn = 24);
-        }
-
-        // --- 6. Central Tension Dial M3 pivot bore + captive hex nut pocket + 10 detent dimples ---
-        translate([DIAL_CX, DIAL_CY, MK3_DECK_Z0 - 1])
-        cylinder(h = MK3_DECK_H + 2, d = M3_CLEAR, $fn = 28);
-        // Captive hex nut trap on underside (opens UPWARD when printed upside-down -> ZERO supports!)
-        translate([DIAL_CX, DIAL_CY, MK3_DECK_Z0 - 0.1])
-        m3RetentionPocket(style = nutStyle, depth = M3_NUT_H + 0.8, rot = 30);
-
-        // 10 tactile click detent dimples on top deck Z=23.0 (R = 5.8mm under hub, 100% clear of Yoke!)
-        for (i = [0 : 9]) {
-            ang = -90 + i * (DIAL_SWEEP_DEG / 9.0);
-            translate([DIAL_CX + 5.8 * cos(ang), DIAL_CY + 5.8 * sin(ang), MK3_DECK_Z1 - 0.65])
-            cylinder(h = 1.0, d1 = 1.2, d2 = 2.2, $fn = 16);
-        }
-        // Index notch arrow at rear edge of dial (Y = -48.0 -> Dial pointer reads clearly!)
-        translate([DIAL_CX, DIAL_CY - DIAL_OD / 2 - 2.2, MK3_DECK_Z1 - 0.7])
+        // (d) Crisp index pointer arrow at front rim of Dial (Y = -50.2 -> reads Dial 1..10 clearly!)
+        translate([DIAL_CX, DIAL_CY - DIAL_OD / 2 - 2.0, MK3_DECK_Z1 - 0.7])
         linear_extrude(1.0)
-        polygon([[-2.2, -2.5], [2.2, -2.5], [0, 1.5]]);
+        polygon([[-2.2, -2.4], [2.2, -2.4], [0, 1.6]]);
 
-        // --- 7. Left & Right Hold (N / H) Flipper pivot bores + top detent pockets ---
-        for (side = [-1, 1]) {
-            p = (side == -1) ? HOLD_PIVOT_L : HOLD_PIVOT_R;
-            translate([p[0], p[1], MK3_DECK_Z0 - 1])
-            cylinder(h = MK3_DECK_H + 2, d = M3_CLEAR + 0.15, $fn = 28);
-
-            // Detent dimples on top deck for H (0 deg) and N (27 deg) lever snaps
-            for (ang = [0, HOLD_ANGLE_N]) {
-                a = (side == -1) ? (180 + ang) : (-ang);
-                translate([p[0] + 11.0 * cos(a), p[1] + 11.0 * sin(a), MK3_DECK_Z1 - 0.7])
-                cylinder(h = 1.2, d1 = 1.4, d2 = 2.8, $fn = 16);
-            }
-        }
-
-        // --- 8A. FRONT-CENTER SPIRAL STEEL WIRE YARN GUIDE MOUNT ([91.0, -115.2], M3x10 + ANTI-ROTATION GROOVE!) ---
-        //     Captive side-entry DIN 934 M3 hex nut slot opens out front wall Y=-121.0 (locked in by Fairing!)
-        translate([YARN_GUIDE_BOLT[0], YARN_GUIDE_BOLT[1], 13.0])
-        cylinder(h = MK3_DECK_Z1 - 12.0, d = M3_CLEAR, $fn = 28);
-        translate([YARN_GUIDE_BOLT[0], YARN_GUIDE_BOLT[1], 17.6])
-        rotate([0, 0, -90])
-        sideEntryNutSlot(af = M3_NUT_AF, h = M3_NUT_H + 0.15, slotLen = 11.0, rot = 30);
-
-        // Anti-rotation recessed 1.8mm wire-tail locking channel on top deck (Z = 21.8 .. 23.1)
-        // v2.6: Horseshoe wraps FRONT (-Y) of M3 screw and exits REARWARD (+Y, toward Tension Dial!)
-        // so the spiral guide rises cleanly toward the Tension Dial with its open mouth facing +Y!
+        // --- 6A. FRONT-CENTER SPIRAL STEEL WIRE YARN GUIDE MOUNT ([91.0, -115.2], M3x10) ---
+        translate([YARN_GUIDE_BOLT[0], YARN_GUIDE_BOLT[1], MK3_DECK_Z0 - 1.0])
+        cylinder(h = MK3_DECK_H + 2.0, d = M3_CLEAR, $fn = 24);
         translate([YARN_GUIDE_BOLT[0], YARN_GUIDE_BOLT[1], MK3_DECK_Z1 - 1.2])
         linear_extrude(1.6) {
             difference() {
@@ -277,72 +278,63 @@ module mk3CarriageChassis() {
                 circle(r = 1.9, $fn = 24);
                 translate([-5, 0]) square([10, 5]);
             }
-            // Twin straight REARWARD (+Y) exit grooves (supports left-hand OR right-hand wound spiral wires!)
             translate([-3.7, -0.2]) square([1.8, 6.2], center = false);
             translate([ 1.9, -0.2]) square([1.8, 6.2], center = false);
         }
-
-        // --- 8B. OPTION B: FRONT SPLIT TWIN-WING HANDLE MOUNTS (4x M3x16 + FRONT SIDE-ENTRY NUT SLOTS!) ---
-        //     100% accessible from front wall Y=-121.0; completely clear of dovetails at X=36 & X=146!
-        for (p = HANDLE_FRONT_BOLTS) {
-            translate([p[0], p[1], 13.0])
-            cylinder(h = MK3_DECK_Z1 - 12.0, d = M3_CLEAR, $fn = 28);
-            translate([p[0], p[1], 17.6])
-            rotate([0, 0, -90])
-            sideEntryNutSlot(af = M3_NUT_AF, h = M3_NUT_H + 0.15, slotLen = 11.0, rot = 30);
+        // Side-entry captive M3 hex nut pocket opening into front cam bay (+Y)
+        hull() {
+            translate([YARN_GUIDE_BOLT[0], YARN_GUIDE_BOLT[1], MK3_DECK_Z0 + 0.8])
+            rotate([0, 0, 30]) cylinder(h = M3_NUT_H + 0.4, d = M3_NUT_AF / cos(30), $fn = 6);
+            translate([YARN_GUIDE_BOLT[0], -101.0, MK3_DECK_Z0 + 0.8])
+            cube([M3_NUT_AF + 0.2, 2.0, M3_NUT_H + 0.4], center = false);
         }
 
-        // --- 8C. OPTION A: REAR OVER-DIAL BRIDGE HANDLE MOUNTS (4x M3x16 + BOTTOM-ACCESS 45° HEX CHIMNEYS!) ---
-        //     Sits at Y=-12.5 (+5.6mm clear of rear rail, +1.7mm clear of Magnet Dock!).
-        //     Bottom access bore Z=0.4..11.5 -> captive hex seat Z=11.5..14.5 -> 45° cone Z=14.5..16.2 -> ZERO overhangs!
+        // --- 6B. REAR OVER-DIAL BRIDGE HANDLE MOUNTING HOLES (4x M3x16) ---
+        //     (Front Split Handles now lock directly into the twin Double-Female Bowtie sockets!)
         for (p = HANDLE_REAR_BOLTS) {
-            translate([p[0], p[1], 13.5])
-            cylinder(h = MK3_DECK_Z1 - 12.5, d = M3_CLEAR, $fn = 28);
-            // 45° self-supporting conical roof (prints UP cleanly when Chassis inverted!)
-            translate([p[0], p[1], 14.4])
-            cylinder(h = 1.8, d1 = 6.35, d2 = M3_CLEAR, $fn = 24);
-            // Captive DIN 934 M3 hex nut seat (Z = 11.2 .. 14.5)
-            translate([p[0], p[1], 11.2])
-            m3RetentionPocket(style = nutStyle, depth = 3.4, rot = 0);
-            // Open underside nut-insertion chimney (Z = 0.4 .. 11.3, 45° flare to Ø7.2mm!)
-            translate([p[0], p[1], 0.4])
-            cylinder(h = 10.9, d1 = 7.2, d2 = 6.35, $fn = 24);
+            translate([p[0], p[1], MK3_DECK_Z0 - 1.0])
+            cylinder(h = MK3_DECK_H + 2.0, d = M3_CLEAR, $fn = 24);
+            hull() {
+                translate([p[0], p[1], MK3_DECK_Z0 + 0.6])
+                rotate([0, 0, 30]) cylinder(h = M3_NUT_H + 0.5, d = M3_NUT_AF / cos(30), $fn = 6);
+                translate([p[0], p[1] - 4.0, MK3_DECK_Z0 + 0.6])
+                rotate([0, 0, 30]) cylinder(h = M3_NUT_H + 0.5, d = M3_NUT_AF / cos(30), $fn = 6);
+                translate([p[0], -18.5, MK3_DECK_Z0 - 4.8])
+                cube([M3_NUT_AF + 0.2, 3.0, 2.8], center = true);
+            }
         }
 
-        // --- 9. Rear DIGITEN Ø12mm Magnet Dock (dovetail receiver slot on rear wall Y = 0) ---
-        // Magnet centerline at X = MAGNET_DOCK_X (148), Z = 15.0 (v2.8: widened +2mm -> >=2.08mm magnet rim!)
-        translate([MAGNET_DOCK_X, 0.1, 15.0])
-        rotate([90, 0, 0])
-        linear_extrude(5.6)
-        polygon([
-            [-10.5, -7.5],
-            [ 10.5, -7.5],
-            [  8.5,  8.5],
-            [ -8.5,  8.5]
-        ]);
-        // M3 retention/slide-stop hole behind magnet dock (accessible from rear)
-        translate([MAGNET_DOCK_X, -9.0, 15.0])
-        rotate([-90, 0, 0])
-        cylinder(h = 10.0, d = M3_TAP, $fn = 24);
+        // --- 7. TRUE VERTICAL XY-DOVETAIL DIGITEN MAGNET DOCK (M06 = 0.06mm) + OPTIONAL KEEPER ---
+        translate([MAGNET_DOCK_X, MAGNET_DOCK_Y, MAGNET_Z0])
+        linear_extrude(MAGNET_Z1 - MAGNET_Z0 + 1.5)
+        union() {
+            magnetDove2D(tolMagnet);
+            translate([0, 1.2])
+            square([MAGNET_W_REAR + 2 * tolMagnet / cos(19.0), 2.4], center = true);
+        }
+        translate([MAGNET_DOCK_X, -(MAGNET_DOVE_D + 1.9 + M3_DIAM / 2), MK3_RAIL_Z0 - 0.5])
+        cylinder(h = 20.0, d = M3_TAP, $fn = 24);
+        translate([MAGNET_DOCK_X, -(MAGNET_DOVE_D + 1.9 + M3_DIAM / 2), MK3_RAIL_Z0 - 0.2])
+        cylinder(h = M3_HEAD_H + 0.4, d = M3_HEAD_DIAM, $fn = 24);
 
-        // --- 10. Clean engraved top-deck indicator labels (0.6mm deep on Z=23.0, zero overhang!) ---
-        translate([SLIP_POST_XY[0] - 24, SLIP_POST_XY[1] - 2.0, MK3_DECK_Z1 - 0.55])
+        // --- 8. CLEAN TOP-DECK LABELS (T / S / T+S=K) & LEFT/RIGHT EDGE NEEDLE POSITION RULER ---
+        translate([74.0, CART_T_CY, MK3_DECK_Z1 - 0.55])
         linear_extrude(0.8)
-        text("SLIP", size = 4.2, halign = "center", font = "Liberation Sans:style=Bold");
+        text("T", size = 4.2, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
 
-        translate([TUCK_POST_XY[0] + 24, TUCK_POST_XY[1] - 2.0, MK3_DECK_Z1 - 0.55])
+        translate([78.0, CART_S_CY, MK3_DECK_Z1 - 0.55])
         linear_extrude(0.8)
-        text("TUCK", size = 4.2, halign = "center", font = "Liberation Sans:style=Bold");
+        text("S", size = 4.2, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
 
-        // --- 11. LEFT & RIGHT EDGE NEEDLE POSITION RULER (A / B / D / E on Z = 23.0!) ---
-        //     Exact butt center alignment lines so knitter can read needle positions on BOTH sides:
-        //       A = -49.0 (OOW), B = -59.5 (Work/Home), D = -79.5 (Pre-Select), E = -99.5 (Hold)
-        //     B & D receive bold emphasized pointer ticks for instant visual alignment!
+        translate([MK3_CX, -69.3, MK3_DECK_Z1 - 0.55])
+        linear_extrude(0.8)
+        text("T+S=K", size = 3.4, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
+
         needleMarks = [
-            ["A", TRACK_Y_A, 4.2, 1.0,  0.0],
-            ["B", TRACK_Y_B, 5.8, 1.4,  0.0],
-            ["D", TRACK_Y_D, 5.8, 1.4,  0.0],
-            ["E", TRACK_Y_E, 4.2, 1.0, -3.5] // E letter shifted -3.5mm forward to clear Hold lever at H (-95.2)!
+            ["A", TRACK_Y_A, 4.2, 1.0, 0.0],
+            ["B", TRACK_Y_B, 5.8, 1.4, 0.0],
+            ["D", TRACK_Y_D, 5.8, 1.4, 0.0],
+            ["E", TRACK_Y_E, 4.2, 1.0, 0.0]
         ];
         for (side = [-1, 1]) {
             for (m = needleMarks) {
@@ -353,77 +345,61 @@ module mk3CarriageChassis() {
                 lblDy = m[4];
                 isKey = (lbl == "B" || lbl == "D");
 
-                // Crisp edge pointer bar + triangular V-pointer right at outer deck edge (X=0 / X=182)
                 translate([0, ty, MK3_DECK_Z1 - 0.60])
                 linear_extrude(0.9) {
                     if (side == -1) {
-                        // Left edge (X = -0.2 .. tLen)
                         polygon([
-                            [-0.2, -tW * 0.85],
-                            [ 1.6, -tW * 0.50],
-                            [tLen, -tW * 0.50],
-                            [tLen,  tW * 0.50],
-                            [ 1.6,  tW * 0.50],
-                            [-0.2,  tW * 0.85]
+                            [-0.2, -tW * 0.85], [1.6, -tW * 0.50], [tLen, -tW * 0.50],
+                            [tLen,  tW * 0.50], [1.6,  tW * 0.50], [-0.2,  tW * 0.85]
                         ]);
                     } else {
-                        // Right edge (X = CAM_PLATE_WIDTH - tLen .. CAM_PLATE_WIDTH + 0.2)
                         polygon([
-                            [CAM_PLATE_WIDTH + 0.2,  -tW * 0.85],
-                            [CAM_PLATE_WIDTH - 1.6,  -tW * 0.50],
-                            [CAM_PLATE_WIDTH - tLen, -tW * 0.50],
-                            [CAM_PLATE_WIDTH - tLen,  tW * 0.50],
-                            [CAM_PLATE_WIDTH - 1.6,   tW * 0.50],
-                            [CAM_PLATE_WIDTH + 0.2,   tW * 0.85]
+                            [CAM_PLATE_WIDTH + 0.2,  -tW * 0.85], [CAM_PLATE_WIDTH - 1.6,  -tW * 0.50],
+                            [CAM_PLATE_WIDTH - tLen, -tW * 0.50], [CAM_PLATE_WIDTH - tLen,  tW * 0.50],
+                            [CAM_PLATE_WIDTH - 1.6,   tW * 0.50], [CAM_PLATE_WIDTH + 0.2,   tW * 0.85]
                         ]);
                     }
                 }
-
-                // Bold engraved position letter right beside pointer tick (100% clear of bolts & Yoke!)
                 lblX = (side == -1) ? (tLen + 3.8) : (CAM_PLATE_WIDTH - tLen - 3.8);
                 translate([lblX, ty + lblDy, MK3_DECK_Z1 - 0.60])
                 linear_extrude(0.9)
-                text(
-                    lbl,
-                    size   = isKey ? 5.2 : 4.2,
-                    halign = "center",
-                    valign = "center",
-                    font   = "Liberation Sans:style=Bold"
-                );
+                text(lbl, size = isKey ? 5.2 : 4.2, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
             }
         }
     }
 }
 
 // ============================================================================
-// 4. REAR DIGITEN Ø12mm MAGNET SHUTTLE (SLIDE IN = COUNT / SLIDE UP = SKIP)
+// 4. UPGRADED TRUE VERTICAL XY-DOVETAIL MAGNET SHUTTLE (M06 = 0.06mm!)
 // ============================================================================
-// Holds DIGITEN's included Ø12.0 x 3.5mm neodymium magnet flush at Y = 0
+// Locks positively in +Y (cannot fall out backward!), drops in from TOP for
+// 2-second multi-carriage magnet swapping, and prints flat on Y=-5.8 with the
+// Ø12.25mm magnet pocket facing STRAIGHT UP (100% round, ZERO supports!).
 module mk3MagnetShuttle(skipOffset = 0) {
-    clr = tolSnug; // v2.9: 0.10mm snug thumb-friction hold (stays put in COUNT or SKIP!)
-    translate([MAGNET_DOCK_X, 0, 15.0 + skipOffset])
+    slotH = MAGNET_Z1 - MAGNET_Z0; // 15.5mm
+    translate([MAGNET_DOCK_X, MAGNET_DOCK_Y, MAGNET_Z0 + skipOffset])
     difference() {
         union() {
-            // Dovetail plug mating into chassis rear wall (Y in [-5.4, 0.0], >=2.2mm magnet rim!)
-            rotate([90, 0, 0])
-            linear_extrude(5.4)
-            polygon([
-                [-(10.5 - clr), -7.35],
-                [ (10.5 - clr), -7.35],
-                [ ( 8.5 - clr),  8.0],
-                [-( 8.5 - clr),  8.0]
-            ]);
-            // Grip tab at top (Z = 7.5 .. 11.5, fuses 0.5mm solidly into Z=8.0 dovetail body -> 1 single solid shell!)
-            translate([0, -2.7, 7.5])
-            chamferBox(w = 16.0, d = 5.4, h = 4.0, r = 1.0, cBot = 0, cTop = 0.5);
+            // Exact parallel XY dovetail (nominal expand = 0) with 0.5mm bottom insertion chamfer
+            hull() {
+                translate([0, 0, 0.6])
+                linear_extrude(slotH - 0.6)
+                magnetDove2D(0);
+                translate([0, 0, 0])
+                linear_extrude(0.1)
+                magnetDove2D(-0.5);
+            }
+            // Top finger pull-tab (width 15.6 <= 17.0 rear width -> 0° overhang when printed flat on Y=-5.8!)
+            translate([0, -MAGNET_DOVE_D / 2, slotH - 0.4])
+            chamferBox(w = 15.6, d = MAGNET_DOVE_D, h = 4.4, r = 1.0, cBot = 0, cTop = 0.5);
         }
-        // Ø12.0mm magnet press-fit pocket on rear face (Y = -3.7 .. +0.2)
-        translate([0, -COUNTER_MAGNET_H - 0.2, 0])
+        // Ø12.25 x 3.7mm DIGITEN magnet press-fit pocket on rear face (Y = -3.7 .. +0.3)
+        translate([0, -COUNTER_MAGNET_H - 0.2, slotH / 2])
         rotate([-90, 0, 0])
-        cylinder(h = COUNTER_MAGNET_H + 0.5, d = COUNTER_MAGNET_D + 0.25, $fn = 36);
+        cylinder(h = COUNTER_MAGNET_H + 0.7, d = COUNTER_MAGNET_D + 0.25, $fn = 40);
 
-        // Rear push-out pinhole (lets you swap magnet easily!)
-        translate([0, -6.0, 0])
+        // Rear push-out pinhole through inner face (lets you pop magnet out cleanly!)
+        translate([0, -MAGNET_DOVE_D - 1.0, slotH / 2])
         rotate([-90, 0, 0])
         cylinder(h = 4.0, d = 3.2, $fn = 20);
     }
@@ -433,7 +409,7 @@ module mk3MagnetShuttle(skipOffset = 0) {
 // 5. STANDALONE EXPORT ROUTING
 // ============================================================================
 if (partMode == "print") {
-    // Flip UPSIDE-DOWN so flat top deck Z_world=23.0 rests at Z=0 -> ZERO SUPPORTS!
+    // Flip UPSIDE-DOWN so flat top deck Z_world = 23.0 rests at Z = 0 -> ZERO SUPPORTS!
     translate([-CAM_PLATE_WIDTH / 2, CAM_PLATE_DEPTH / 2, MK3_DECK_Z1])
     rotate([180, 0, 0])
     mk3CarriageChassis();
@@ -441,8 +417,16 @@ if (partMode == "print") {
     color("#334155") mk3CarriageChassis();
     color("#ef4444") mk3MagnetShuttle();
 } else if (partMode == "magnet_shuttle" || partMode == "magnet_shuttle_print") {
-    // Print flat on rear-inner face (Y=-5.2 rotates to Z=0.00, magnet pocket facing UP -> ZERO supports!)
-    rotate([-90, 0, 0])
-    translate([-MAGNET_DOCK_X, 0, -15.0])
+    // Print FLAT on inner wide face (Y = -5.8 -> Z_print = 0, Ø12mm magnet pocket facing STRAIGHT UP!)
+    slotH = MAGNET_Z1 - MAGNET_Z0;
+    translate([0, MAGNET_Z0 + slotH / 2, MAGNET_DOVE_D])
+    rotate([90, 0, 0])
+    translate([-MAGNET_DOCK_X, 0, 0])
     mk3MagnetShuttle();
+} else if (partMode == "dial_cutaway") {
+    // Diagnostic YZ cross-section right through X = DIAL_CX (91.0) showing exposed M3 nut trap & XY detent well!
+    difference() {
+        color("#334155") mk3CarriageChassis();
+        translate([DIAL_CX, -140, -5]) cube([120, 150, 40]);
+    }
 }

@@ -218,38 +218,33 @@ module _feederInnerBoreVoidCustom(throatR = FEEDER_THROAT_R, torusR = FEEDER_TOR
     ));
 }
 
-// Shared v2.9 Zero-Hardware 45° Dovetail Tongue + Rear Compliant Snap-Latch (calibrated 0.12mm snug fit!)
+// Shared v3.0 6-Axis Captive Rear-Loading 45° Dovetail Tongue (WIDE 22.6mm on top Z=10.5 -> NARROW 15.2mm at bottom Z=5.0!)
+// Mates with Fairing's B04 (0.04mm) closed-roof tunnel and is trapped posteriorly by Chassis front wall (Y=-121.0)!
+// Eliminates the rear snap-latch completely -> 0 fragile tabs, 0 screws, impossible to fall out in ANY axis!
 module _feederDovetailAndSnapBase() {
-    clr = 0.12;
+    doveLen = FEEDER_REAR_Y - FEEDER_STOP_Y; // 27.25mm rigid full-length dovetail spine!
     union() {
-        // Full 5.5mm-thick 45° dovetail slide tongue mating directly into v2.4 Fairing
-        translate([MK3_CX, -141.8, FEEDER_DOVE_Z0])
+        // 1. Nominal flipped 45° dovetail spine (Y = -148.50 .. -121.25, Z = 5.0 .. 10.5)
+        //    Wide 22.6mm face rests FLAT on build plate when printed upside-down -> 0° overhang!
+        translate([MK3_CX, FEEDER_REAR_Y, FEEDER_DOVE_Z0])
         rotate([90, 0, 0])
-        linear_extrude(8.8)
-        polygon([
-            [-(10.5 - clr), 0],
-            [ (10.5 - clr), 0],
-            [ ( 6.8 - clr), FEEDER_DOVE_H],
-            [-( 6.8 - clr), FEEDER_DOVE_H]
-        ]);
+        linear_extrude(doveLen)
+        feederDoveXZ2D(expandX = 0);
 
-        // Sleek self-supporting rear neck gusset (Z = 1.6 .. 5.0, strictly Y <= -146.5 clear of comb!)
+        // 2. Narrow neck bridge connecting dovetail hard stop (Y=-148.5) forward to funnel (Y=-155.1)
+        //    Width 13.6mm fits cleanly through Fairing's 15.4mm front pass-through slot!
+        translate([MK3_CX, -151.0, FEEDER_DOVE_Z0])
+        chamferBox(w = 13.4, d = 6.2, h = FEEDER_DOVE_H, r = 1.8, cBot = 0.3, cTop = elephantChamfer);
+
+        // 3. Sleek self-supporting lower neck gusset (Z = 1.6 .. 5.0, strictly Y <= -146.5 clear of comb!)
         hull() {
             translate([MK3_CX, -148.5, FEEDER_DOVE_Z0 - 0.15])
-            chamferBox(w = 13.0, d = 4.0, h = 0.25, r = 1.8, cBot = 0, cTop = 0);
+            chamferBox(w = 12.6, d = 3.8, h = 0.25, r = 1.6, cBot = 0, cTop = 0);
             translate([MK3_CX, YARN_DEPOSIT_Y + 3.2, FEEDER_DOVE_Z0 - 0.15])
             cylinder(h = 0.25, r = 3.5, $fn = 24);
             translate([MK3_CX, YARN_DEPOSIT_Y + 3.2, 1.6])
             cylinder(h = 0.25, r = 3.1, $fn = 24);
         }
-
-        // v2.4 ZERO-HARDWARE COMPLIANT REAR SNAP-LATCH TAB
-        translate([MK3_CX, -137.5, FEEDER_TOP_Z - 1.6])
-        chamferBox(w = 9.0, d = 10.5, h = 1.6, r = 1.2, cBot = 0, cTop = 0);
-        translate([MK3_CX, -136.5, FEEDER_TOP_Z - 1.55])
-        rotate([0, 90, 0])
-        linear_extrude(8.2, center = true)
-        polygon([[0, -1.6], [0, 1.6], [1.0, 0.3], [1.0, -0.5]]);
     }
 }
 

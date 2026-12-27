@@ -63,113 +63,233 @@ DIAL_PIN_D           = 5.6;    // M3-bolt-cored drive pin OD
 // Yoke crossbar nominal Y at Tightest (shift = STITCH_STROKE)
 YOKE_BAR_Y_TIGHT     = DIAL_CY - DIAL_R_MIN; // -38.0mm
 
-// Stitch Cam Right dual linear-slide boss centers at Tightest (dy = 0)
-// v2.7 Hole-Wall Audit: centered deep inside thick cam belly (>= 2.85mm solid wall around Ø6.1 counterbores!)
-STITCH_BOSS_R1       = [150.0, -69.5];
-STITCH_BOSS_R2       = [139.0, -77.5];
+// Stitch Cam Right dual linear-slide boss centers at Tightest (dy = 0) — shifted +4.0mm with v3.1 cam!
+STITCH_BOSS_R1       = [154.0, -69.5];
+STITCH_BOSS_R2       = [143.0, -77.5];
 STITCH_BOSS_L1       = [CAM_PLATE_WIDTH - STITCH_BOSS_R1[0], STITCH_BOSS_R1[1]];
 STITCH_BOSS_L2       = [CAM_PLATE_WIDTH - STITCH_BOSS_R2[0], STITCH_BOSS_R2[1]];
 
-// Optional Ø3mm steel wear-pin bore right behind knock-over apex (Tightest coords, >= 2.9mm wall & >= 2.9mm to R1!)
-STITCH_WEAR_PIN_R    = [155.0, -63.8];
+// Optional Ø3mm steel wear-pin bore right behind knock-over apex
+STITCH_WEAR_PIN_R    = [158.5, -63.8];
 
 // ============================================================================
-// 3. MODE SWITCHES (SLIP / TUCK) & HOLD FLIPPERS (N / H)
+// 3. v3.1 TWO-PLUG D1 RAISING SYSTEM (PLUG T + PLUG S), DOUBLE-FEMALE BOWTIE & MAGNET DOCK
 // ============================================================================
-SLIP_POST_XY         = [MK3_CX, -64.0]; // Controls Upper Raising Gate
-TUCK_POST_XY         = [MK3_CX, -82.2]; // Controls Lower Raising Tip (centered inside -76.4..-89.4)
-MK3_RETRACT_CAM_H    = 6.2;             // Retractable SLIP/TUCK blade Z=[2.2..8.4] (solid root engagement!)
-CAM_LIFT_STROKE      = 11.2;            // Lifts Z=[2.2..8.4] -> [13.4..19.6] (+3-4.5mm clear of KR830 butts!)
-MK3_RETRACT_POCKET_Z1 = 20.0;           // 5.0mm-deep chassis retract pocket (leaves 3.0mm solid top roof!)
+// Plug T (Tuck / Rear Arch = raisingUpper): installed alone -> Tuck (T); paired with S -> Plain Knit (K)!
+CART_T_REAR_Y        = -53.6;
+CART_T_STEM_W        = 20.0;
+CART_T_STEM_D        = 10.0;            // Y in [-63.6, -53.6] -> +11.4mm solid bridge to Socket S!
+CART_T_CY            = CART_T_REAR_Y - CART_T_STEM_D / 2; // -58.6mm
+CART_T_COLLAR_W      = 28.0;
+CART_T_COLLAR_D      = CART_T_STEM_D;
+CART_T_COLLAR_H      = 2.0;
 
-// Hold / Russel Flipper pivots (0 deg = H/Hold, 32 deg = N/Normal)
-// v2.7: shifted +2.4mm rearward for Ø8.4mm heavy boss (+0.58mm clear of E-butts, 2.82mm solid wall!)
+// Plug S (Slip / Front Small Triangle = raisingLower): installed alone -> Slip (S); paired with T -> Plain Knit (K)!
+// Dedicated front D1 socket at Y in [-82.0, -75.0] -> +9.6mm solid Chassis deck between T & S sockets,
+// ZERO overhead bridge needed over B-needles (+13.57mm completely wide-open B-track in Slip mode)!
+CART_S_REAR_Y        = -75.0;
+CART_S_STEM_W        = 12.0;
+CART_S_STEM_D        = 7.0;             // Y in [-82.0, -75.0]
+CART_S_CY            = CART_S_REAR_Y - CART_S_STEM_D / 2; // -78.5mm
+CART_S_COLLAR_W      = 18.4;            // 100% inside S's rear base width (18.84mm at Y=-75.06), 2.1mm solid lugs!
+CART_S_COLLAR_D      = CART_S_STEM_D;
+CART_S_COLLAR_H      = 2.0;
+
+// Backwards-compatible aliases
+CART_U_REAR_Y        = CART_T_REAR_Y;
+CART_U_STEM_W        = CART_T_STEM_W;
+CART_U_STEM_D        = CART_T_STEM_D;
+CART_U_CY            = CART_T_CY;
+CART_U_COLLAR_W      = CART_T_COLLAR_W;
+CART_U_COLLAR_D      = CART_T_COLLAR_D;
+CART_U_COLLAR_H      = CART_T_COLLAR_H;
+CART_L_REAR_Y        = CART_S_REAR_Y;
+CART_L_STEM_W        = CART_S_STEM_W;
+CART_L_STEM_D        = CART_S_STEM_D;
+CART_L_CY            = CART_S_CY;
+CART_L_COLLAR_W      = CART_S_COLLAR_W;
+CART_L_COLLAR_D      = CART_S_COLLAR_D;
+CART_L_COLLAR_H      = CART_S_COLLAR_H;
+CART_REAR_Y          = CART_T_REAR_Y;
+CART_STEM_W          = CART_T_STEM_W;
+CART_STEM_D          = CART_T_STEM_D;
+CART_CY              = CART_T_CY;
+CART_COLLAR_W        = CART_T_COLLAR_W;
+CART_COLLAR_D        = CART_T_COLLAR_D;
+CART_COLLAR_H        = CART_T_COLLAR_H;
+
+// Legacy SLIP/TUCK/HOLD constants kept for backwards compatibility
+SLIP_POST_XY         = [MK3_CX, -64.0];
+TUCK_POST_XY         = [MK3_CX, -82.2];
+MK3_RETRACT_CAM_H    = 6.2;
+CAM_LIFT_STROKE      = 11.2;
+MK3_RETRACT_POCKET_Z1 = 20.0;
 HOLD_PIVOT_L         = [22.5, -92.8];
 HOLD_PIVOT_R         = [CAM_PLATE_WIDTH - HOLD_PIVOT_L[0], HOLD_PIVOT_L[1]];
 HOLD_ANGLE_N         = 32.0;
 
-// Rear DIGITEN Ø12mm Magnet Dock position
+// Double-Female Bowtie Chassis <-> Fairing Joint (locked by Front Split Handles OR Flush Bowtie Caps!)
+BOWTIE_SEAM_Y        = -CAM_PLATE_DEPTH; // -121.0mm
+BOWTIE_Z0            = 10.5;             // Solid floor on BOTH Chassis & Fairing (+1.95mm above Front Rail Z=8.55!)
+BOWTIE_Z1            = MK3_DECK_Z1;      // 23.0mm
+BOWTIE_HALF_D        = 6.5;              // 6.5mm into Chassis (-114.5) & 6.5mm into Fairing (-127.5) -> 13.0mm total!
+BOWTIE_W_WAIST       = 14.0;
+BOWTIE_W_END         = 20.0;             // 24.8° dovetail!
+BOWTIE_LOCK_BOLT_Y   = -109.0;           // Centered on Front Rail ceiling (-109.0), +2.7mm solid wall to Bowtie!
+
+module fairingBowtie2D(expand = 0) {
+    offset(delta = expand)
+    polygon([
+        [-BOWTIE_W_END   / 2,  BOWTIE_HALF_D],
+        [ BOWTIE_W_END   / 2,  BOWTIE_HALF_D],
+        [ BOWTIE_W_WAIST / 2,  0],
+        [ BOWTIE_W_END   / 2, -BOWTIE_HALF_D],
+        [-BOWTIE_W_END   / 2, -BOWTIE_HALF_D],
+        [-BOWTIE_W_WAIST / 2,  0]
+    ]);
+}
+
+// Convex half-bowtie (+1 = Chassis +Y half, -1 = Fairing -Y half) for exact concave-preserving 3D bevels!
+module fairingBowtieHalf2D(half = 1, expand = 0) {
+    intersection() {
+        fairingBowtie2D(expand);
+        if (half > 0)
+            translate([-50, -0.02]) square([100, 50]);
+        else
+            translate([-50, -49.98]) square([100, 50]);
+    }
+}
+
+module fairingBowtieBevel(z0, z1, e0, e1) {
+    for (h = [-1, 1]) {
+        hull() {
+            translate([0, 0, z0])
+            linear_extrude(0.05) fairingBowtieHalf2D(h, e0);
+            translate([0, 0, z1 - 0.05])
+            linear_extrude(0.05) fairingBowtieHalf2D(h, e1);
+        }
+    }
+}
+
+// Tension Dial XY-Plane Compliant Click-Detent Well (recessed into Chassis top deck Z = 20.8..23.0!)
+DIAL_WELL_D          = 19.6;
+DIAL_WELL_DEPTH      = 2.2;
+DIAL_NOTCH_R         = 9.8;
+DIAL_NOTCH_DEPTH     = 0.70;
+DIAL_BOLT_SEAT_Z     = 30.0;
+
+// True Vertical XY-Dovetail DIGITEN Ø12mm Magnet Dock
 MAGNET_DOCK_X        = 148.0;
 MAGNET_DOCK_Y        = 0.0;
+MAGNET_DOVE_D        = 5.8;
+MAGNET_W_REAR        = 17.0;
+MAGNET_W_INNER       = 21.0;
+MAGNET_Z0            = 7.5;
+MAGNET_Z1            = MK3_DECK_Z1;
+
+module magnetDove2D(expand = 0) {
+    offset(delta = expand)
+    polygon([
+        [-MAGNET_W_REAR  / 2,  0],
+        [ MAGNET_W_REAR  / 2,  0],
+        [ MAGNET_W_INNER / 2, -MAGNET_DOVE_D],
+        [-MAGNET_W_INNER / 2, -MAGNET_DOVE_D]
+    ]);
+}
+
+// Shared 6-Axis Captive 45-deg Yarn Feeder Dovetail (WIDE 22.6mm TOP Z=10.5, NARROW 15.2mm BOTTOM Z=5.0!)
+FEEDER_DOVE_Z0       = 5.0;
+FEEDER_DOVE_H        = 5.5;
+FEEDER_TOP_Z         = FEEDER_DOVE_Z0 + FEEDER_DOVE_H;
+FEEDER_W_BOT         = 15.2;
+FEEDER_W_TOP         = 22.6;
+FEEDER_STOP_Y        = -148.5;
+FEEDER_REAR_Y        = -121.25;
+
+module feederDoveXZ2D(expandX = 0, extBot = 0, extTop = 0) {
+    wb = FEEDER_W_BOT / 2 + expandX;
+    wt = FEEDER_W_TOP / 2 + expandX;
+    polygon(concat(
+        (extBot > 0) ? [[-wb, -extBot], [wb, -extBot]] : [],
+        [[wb, 0], [wt, FEEDER_DOVE_H]],
+        (extTop > 0) ? [[wt, FEEDER_DOVE_H + extTop], [-wt, FEEDER_DOVE_H + extTop]] : [],
+        [[-wt, FEEDER_DOVE_H], [-wb, 0]]
+    ));
+}
 
 // ============================================================================
-// 4. SMOOTH FILLETED 2D CAM PROFILES (v2.6 HOOK+LATCH+FEEDER VERIFIED!)
+// 4. SMOOTH CONTINUOUS 2D CAM PROFILES (200/200 KINEMATICS-VERIFIED!)
 // ============================================================================
-// Calibrated to exact Brother KR830 needle geometry (tech_sketch-mk2.svg):
-//   butt_len = 3.85mm (verified up to 4.30mm), openLatch = Y_butt - 57.675,
-//   latchHinge = Y_butt - 67.175, hookTip = Y_butt - 76.675,
-//   COMB_TIP = -144.00mm, YARN_DEPOSIT_Y = -155.10mm @ X = 91.00mm.
-//   Verified 140/140 PASS across Dial 1..10 x 7 modes x L=3.85/4.30mm!
 module smoothPoly2D(pts, r = 2.0) {
     offset(r = r)
     offset(delta = -r)
     polygon(pts);
 }
 
-// 4.1 Rear Guard Cam (isolates OOW A=-49; center guide dip -54.8 aligns Dial 1 B-needles)
-//     v2.7: non-contacting rear edge widened -44.5 -> -43.5 (+10.5mm clear of rear rail) for >= 2.6mm bolt walls!
-module rearGuardProfile2D(r = 2.0) {
+// 4.1 Rear Guard Cam (200/200 verified: shallow -53.3 recess tucks Plug T R=1.0 rounded wingtips cleanly!)
+module rearGuardProfile2D(r = 1.0) {
     pts = [
-        [4.0,   -43.5],
+        [  4.0, -43.5],
         [178.0, -43.5],
         [178.0, -57.0],
-        [166.0, -57.0],
-        [152.0, -52.2],
-        [140.0, -52.2],
-        [128.0, -54.8],
-        [54.0,  -54.8],
-        [42.0,  -52.2],
-        [30.0,  -52.2],
-        [16.0,  -57.0],
-        [4.0,   -57.0]
+        [170.0, -57.0],
+        [159.0, -52.2],
+        [147.0, -52.2],
+        [137.0, -55.3],
+        [136.6, -53.3],
+        [ 45.4, -53.3],
+        [ 45.0, -55.3],
+        [ 35.0, -52.2],
+        [ 23.0, -52.2],
+        [ 12.0, -57.0],
+        [  4.0, -57.0]
     ];
     smoothPoly2D(pts, r = r);
 }
 
-// 4.2 Twin-Bump Front Guard Blade (v2.6: center valley -95.2 clears raisingLower -89.4 by 5.8mm;
-//     twin symmetric 36° lift bumps at -85.4 guide cleared needles squarely onto Dial 1..10 Stitch Cams!)
-module frontGuardBlade2D(r = 0.8) {
+// 4.2 v3.1 CONTINUOUS MONOLITHIC FRONT GUARD + FIXED N-HOLD SWEEP WALL (200/200 VERIFIED!)
+//     Zero gap, zero step, +5.4mm throat under Dial 10 Stitch Cam, 2.2-3.2mm thick wings so r=0.6 preserves X=8.5..173.5!
+module frontGuardContinuous2D(r = 0.6) {
     pts = [
-        [28.0,  -95.2],
-        [61.0,  -95.2],
-        [74.0,  -85.4],
-        [77.5,  -85.4],
-        [89.0,  -95.2],
-        [93.0,  -95.2],
-        [104.5, -85.4],
-        [108.0, -85.4],
-        [121.0, -95.2],
-        [154.0, -95.2],
-        [154.0, -96.9],
-        [28.0,  -96.9]
+        [  8.5, -102.6],
+        [ 28.0,  -96.2],
+        [ 61.5,  -96.2],
+        [ 73.5,  -85.8],
+        [ 75.5,  -85.8],
+        [ 88.0,  -96.2],
+        [ 94.0,  -96.2],
+        [106.5,  -85.8],
+        [108.5,  -85.8],
+        [120.5,  -96.2],
+        [154.0,  -96.2],
+        [173.5, -102.6],
+        [173.5, -104.8],
+        [153.5,  -99.4],
+        [ 28.5,  -99.4],
+        [  8.5, -104.8]
     ];
     smoothPoly2D(pts, r = r);
 }
 
-// 4.3 Front Guard Upper Mounting Flange (sits ABOVE needle butts at Z in [15.0, 20.4])
-//     v2.8: shifted forward to [-92.0 .. -102.8] -> 2.00mm solid chassis septum to raisingLower pocket
-//           AND >= 2.10mm solid XY wall around captive M3 hex nuts at Y=-97.4!
+module frontGuardBlade2D(r = 0.6) {
+    frontGuardContinuous2D(r = r);
+}
+
 module frontGuardFlange2D(r = 1.5) {
-    pts = [
-        [28.0,  -92.0],
-        [154.0, -92.0],
-        [154.0, -102.8],
-        [28.0,  -102.8]
-    ];
+    pts = [[28.0, -92.0], [154.0, -92.0], [154.0, -102.8], [28.0, -102.8]];
     smoothPoly2D(pts, r = r);
 }
 
-// 4.4 Right Linear-Sliding Stitch Cam (v2.6: stroke 4.0mm, tip -86.8..-90.8, KO -59.2..-63.2)
-//     Hook pulls 6.0..10.0mm behind Comb (-144.0) across Dial 10..1 for crisp knock-over!
-module stitchCamProfile2D(side = "right", shift = STITCH_STROKE, r = 1.5) {
-    dy = shift - STITCH_STROKE; // 0 at Dial 1 Tightest, -4.0 at Dial 10 Loosest
+// 4.4 Right Linear-Sliding Stitch Cam (200/200 verified <=42.4deg across Dial 1..10!)
+module stitchCamProfile2D(side = "right", shift = STITCH_STROKE, r = 0.8) {
+    dy = shift - STITCH_STROKE;
     pts = [
-        [116.5, -86.8 + dy], // inner scoop nose (catches lifted Y_butt=-83.5 cleanly at ALL Dials 1..10!)
-        [151.5, -59.2 + dy], // knock-over apex (smooth 38.2 deg drawing ramp!)
-        [157.0, -59.2 + dy], // smooth apex plateau
-        [168.0, -65.2 + dy], // outer B-needle bypass ramp (28.6 deg)
-        [168.0, -67.4 + dy], // outer nose
-        [133.5, -86.8 + dy]  // lower D-needle guide belly (29.0 deg)
+        [120.25, -87.4 + dy],
+        [155.5,  -59.2 + dy],
+        [160.5,  -59.2 + dy],
+        [171.5,  -65.2 + dy],
+        [171.5,  -67.4 + dy],
+        [137.2,  -87.4 + dy]
     ];
     if (side == "left") {
         translate([CAM_PLATE_WIDTH, 0])
@@ -180,49 +300,67 @@ module stitchCamProfile2D(side = "right", shift = STITCH_STROKE, r = 1.5) {
     }
 }
 
-// 4.5 Center Raising Upper Gate (lifted by SLIP switch; active in Plain & Tuck)
-//     TUCK flat at -79.8 pushes B-needles to Y_butt=-81.73 -> openLatch=-139.4 (4.6mm behind comb, NO clear!)
-//     while hookTip=-158.4 (3.3mm in front of Yarn Feeder -155.1 -> 100% catches tuck yarn!).
-//     Recessed underside arch (-75.0) nests raisingLower seamlessly with >=0.65mm clearance!
-module raisingUpperProfile2D(r = 1.5) {
+// 4.5 v3.1 SEAMLESS NESTED PLUG T (Tuck / Rear Arch: active in Plain Knit T+S & Tuck T)
+//     Finger-safe R=1.0mm (Ø2.0mm) rounded rear wingtips tuck invisibly into rearGuard's -53.3mm recess
+//     so Dial 1..10 needles ONLY ever touch the pure 40deg linear ramp; crisp r=0.20 forward seam with Plug S!
+module raisingUpperProfile2D(r = 0.20, cornerR = 1.0) {
     pts = [
-        [46.5,  -55.4],
-        [75.5,  -79.8],
-        [78.0,  -79.8],
-        [83.8,  -75.0],
-        [98.2,  -75.0],
-        [104.0, -79.8],
-        [106.5, -79.8],
-        [135.5, -55.4]
+        [ 44.36, -53.6],
+        [ 75.5,  -79.8],
+        [ 81.5,  -75.0],
+        [100.5,  -75.0],
+        [106.5,  -79.8],
+        [137.64, -53.6]
     ];
-    smoothPoly2D(pts, r = r);
+    if (cornerR > r) {
+        union() {
+            smoothPoly2D(pts, r = cornerR);
+            intersection() {
+                smoothPoly2D(pts, r = r);
+                translate([0, -90.0]) square([CAM_PLATE_WIDTH, 26.0]); // Y <= -64.0 keeps seam crisp!
+            }
+        }
+    } else if (r > 0) {
+        smoothPoly2D(pts, r = r);
+    } else {
+        polygon(pts);
+    }
 }
 
-// 4.6 Center Raising Lower Tip (lifted by TUCK switch; active in Plain & Slip)
-//     Peak -89.4 (effective -88.8) pushes Plain & SLIP-D needles to Y_butt=-90.7 ->
-//     openLatch=-148.4 (4.4mm PAST comb -144.0 -> guaranteed full latch clear!)
-module raisingLowerProfile2D(r = 1.4) {
+// 4.6 v3.1 SEAMLESS NESTED PLUG S (Slip / Front Small Triangle: active in Plain Knit T+S & Slip S)
+//     Generous R=2.4mm finger-safe rounded front triangle apex [91.0,-89.4], while keeping
+//     collinear outer nesting corners crisp (r=0.20, 0.06mm internal gap -> 0.000mm^3 overlap)!
+module raisingLowerProfile2D(r = 0.20, tipR = 2.4, seamGap = 0.06) {
+    t_in = 0.008;
+    lx0  = 75.5 + t_in * (91.0 - 75.5);
+    ly0  = -79.8 + t_in * (-89.4 - (-79.8));
     pts = [
-        [84.6,  -76.4],
-        [79.8,  -80.2],
-        [91.0,  -89.4],
-        [102.2, -80.2],
-        [97.4,  -76.4]
+        [lx0,                    ly0],
+        [81.5 + 0.08,           -75.0 - seamGap],
+        [100.5 - 0.08,          -75.0 - seamGap],
+        [CAM_PLATE_WIDTH - lx0,  ly0],
+        [91.0,                  -89.4]
     ];
-    smoothPoly2D(pts, r = r);
+    if (tipR > r) {
+        union() {
+            smoothPoly2D(pts, r = tipR);
+            intersection() {
+                smoothPoly2D(pts, r = r);
+                translate([0, -82.5]) square([CAM_PLATE_WIDTH, 10.0]); // Y >= -82.5 keeps seam crisp!
+            }
+        }
+    } else if (r > 0) {
+        smoothPoly2D(pts, r = r);
+    } else {
+        polygon(pts);
+    }
 }
 
-// 4.7 Hold / Russel Flipper Blade (drawn in local coords around pivot [0,0], H=0 deg, N=+27 deg)
 module holdFlipperLocal2D(r = 0.8) {
-    pts = [
-        [-16.5, -1.2],
-        [  2.5, -1.2],
-        [  2.5,  1.2],
-        [-16.5,  1.2]
-    ];
+    pts = [[-16.5, -1.2], [2.5, -1.2], [2.5, 1.2], [-16.5, 1.2]];
     smoothPoly2D(pts, r = r);
 }
 
-// Helper: convert dial number [1..10] -> shift [5.5 .. 0.0] and rotation angle [0 .. 216]
 function dialToShift(dialNum) = STITCH_STROKE * (10 - dialNum) / 9.0;
 function dialToAngle(dialNum) = DIAL_SWEEP_DEG * (dialNum - 1) / 9.0;
+

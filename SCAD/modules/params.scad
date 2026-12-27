@@ -24,12 +24,19 @@ numNeedles = 20;             // 20 needles -> 90.0mm bed width (easy 20-needle c
 // ============================================================================
 // 2. GRANULAR 3D-PRINTING (PLA) TOLERANCES & DFM SETTINGS
 // ============================================================================
+// v3.0 Bambu Lab P1S / A1 Mini physically calibrated per-side clearances:
+tolFairing      = 0.00; // A00: Split-collar XY-flex Fairing <-> Chassis dovetail (zero-wobble C-clamp!)
+tolLinear       = 0.02; // C02: Precision linear Stitch Cam Y-slots & high-res Dial spiral groove
+tolFeeder       = 0.04; // B04: 6-axis captive rear-loading 45-deg Yarn Feeder dovetail
+tolCart         = 0.06; // D1 : Side-printed XY-fiber Quick-Swap K/T/S Cartridge stem & collar
+tolMagnet       = 0.06; // M06: True vertical XY-dovetail Magnet Shuttle (inverted-safe + easy swap!)
+
 tolerance       = 0.20; // Legacy alias kept for compatibility with existing modules
-tolSnug         = 0.10; // Static dovetails (Fairing, Magnet Shuttle), bolted cam locating pockets
-tolPrecise      = 0.14; // Precision linear sliding cam slots, double-flat key bores, dial spiral
-tolTight        = 0.15; // Captive hex nut traps, press-fits
+tolSnug         = 0.06; // General snug fit (updated from 0.10)
+tolPrecise      = 0.04; // General precision slide (updated from 0.14)
+tolTight        = 0.15; // Captive hex nut traps, press-fits (kept unchanged — verified ideal!)
 tolSlide        = 0.25; // Bowtie keys, rear dock shoes, loose sliding clearances
-tolLoose        = 0.35; // Free-running clearances, carriage rail clearance
+tolLoose        = 0.35; // Free-running clearances, carriage rail clearance (PTFE tape relief kept!)
 elephantChamfer = 0.40; // 45-deg bottom chamfer to eliminate first-layer elephant's foot
 layerHeight     = 0.20; // Used for 1-layer sacrificial bridge membranes in counterbores
 

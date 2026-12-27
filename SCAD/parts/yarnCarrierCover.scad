@@ -1,25 +1,25 @@
 /*
- * MkIII v2.4 Zero-Hardware Dovetail Yarn Carrier Fairing & Dual-Choice Handles
+ * MkIII v3.1 Double-Female Bowtie Yarn Carrier Fairing, Handle-Pin Locks & Flush Bowtie Caps
  *
- * Major upgrades in v2.4 (directly incorporating user's physical MkII mod feedback!):
- *   1. ZERO-HARDWARE TWIN DOVETAIL LOCK (Fairing <-> Chassis):
- *        - Eliminated all 4x M3 Fairing mounting bolts!
- *        - Slides straight UP onto Chassis's twin 12.5mm-tall dovetail tenons (X=36, 146)
- *          until the Fairing's solid Z=10.5mm floor seats dead-solid against the tenons
- *          (knitting upward force locks it TIGHTER!), while twin integral compliant PLA
- *          snap-detent clips click into the Z=16.5mm V-grooves against gravity drop!
- *   2. ZERO-HARDWARE SNAP-LATCH FOR QUICK-SWAP YARN FEEDER INSERT:
- *        - Eliminated the last M3x10 feeder lock bolt! Built-in rear snap-catch slot
- *          receives `mk3YarnFeederInsert`'s flat-printed compliant snap tab!
- *   3. UNOBSTRUCTED FRONT-CENTER SPIRAL STEEL WIRE YARN GUIDE ZONE (X=91, Y=-117.5):
- *        - Sculpted 45-deg center saddle drops cleanly below the Chassis's front-center
- *          M3 spiral-wire clamp so yarn flows straight down into the feeder funnel!
- *   4. DUAL-CHOICE ZERO-SUPPORT HANDLES (BOTH STL OPTIONS INCLUDED!):
- *        - Option A (`mk3CarriageHandleRear`): Rear Over-Dial Bridge Handle (Y=-18.5..-6.5,
- *          strictly inside Y=0 clear of DIGITEN sensor & Magnet Shuttle, arches +8.3mm over
- *          Tension Dial while leaving front dial rim wide open for finger adjustment!).
- *        - Option B (`mk3CarriageHandleFrontSplit`): Front Split Twin-Wing Handles leaving a
- *          generous 54mm center opening around the Spiral Steel Wire Guide & full exposed Dial!
+ * Major upgrades in v3.1 (user-approved Double-Female Bowtie + Handle-as-Pin architecture!):
+ *   1. DOUBLE-FEMALE BOWTIE FAIRING <-> CHASSIS JOINT (ZERO protruding tenons, 2x stiffer!):
+ *        - Fairing's twin rear towers at X = 36 & X = 146 are now 100% SOLID ENCLOSED female
+ *          half-bowtie sockets (`Y = -121.0 .. -127.5`, `Z = 10.5 .. 23.0`, `5.5 mm` solid floor,
+ *          `>= 4.5 mm` surrounding walls — NO split-collar kerfs needed!).
+ *   2. OPTION A (`mk3CarriageHandleFrontSplit`): FRONT SPLIT HANDLES AS INTEGRAL BOWTIE PINS!
+ *        - Each front handle drops straight down from above with an integral `12.35 mm`-tall
+ *          vertical Bowtie Locking Pin (`tolFeeder = 0.04 mm` calibrated snug slip fit + `1.2 mm`
+ *          lead-in bevel) locking Chassis & Fairing together simultaneously!
+ *        - Includes 1x optional vertical `M3x16` lift-lock bolt at `[36/146, -109.0]` engaging
+ *          Chassis's exposed Front Rail-ceiling M3 hex nut trap so lifting the carriage by the
+ *          handles NEVER pulls them out!
+ *        - Prints UPSIDE-DOWN flat on the `42x13.5 mm` ergonomic grip top (`<= 41°` rear skirt
+ *          loft -> 100% ZERO SUPPORTS!).
+ *   3. OPTION B (`mk3CarriageHandleRear` + `mk3BowtieLockCaps`):
+ *        - Rear Over-Dial Bridge Handle users lock Fairing <-> Chassis with the sleek low-profile
+ *          `mk3BowtieLockCaps` pair (identical `12.35 mm` Bowtie Pin + `2.6 mm` flush cap plate +
+ *          optional `M3x16` rear lock ear, 100% zero-support upside-down print!).
+ *   4. PROVEN B04 6-AXIS CAPTIVE FEEDER TUNNEL & SPIRAL STEEL WIRE GUIDE CLEARANCE PRESERVED!
  */
 
 include <../modules/params.scad>;
@@ -29,22 +29,20 @@ use <../modules/hardware.scad>;
 include <../modules/carriageScrews.scad>;
 
 partMode = "all_print"; // "fairing_print" | "handle_rear_print" | "handle_front_split_print" |
-                        // "handle_print" (alias -> rear) | "all_print" | "assembled"
+                        // "bowtie_caps_print" | "handle_print" (alias -> rear) | "all_print" | "assembled"
 
 FAIRING_APRON_Z0 = 5.0;  // 5.0mm above comb top (Z=0), flat on print bed!
 FAIRING_APRON_H  = 5.5;  // Rigid 5.5mm monolithic front apron (Z = 5.0 .. 10.5)
 FAIRING_FRONT_Y  = -(NEEDLE_BED_DEPTH + NEEDLE_EXTENSION + 6.0); // -184.5mm
-FAIRING_REAR_Y   = FAIRING_DOVE_Y0; // -121.0mm (flush with Chassis front wall — ZERO top deck overlap!)
+FAIRING_REAR_Y   = BOWTIE_SEAM_Y; // -121.0mm (flush seam with Chassis front wall!)
 
 // ============================================================================
-// 1. MKIII v2.4 ZERO-HARDWARE DOVETAIL YARN CARRIER FAIRING (ZERO SUPPORTS!)
+// 1. MKIII v3.1 SOLID DOUBLE-FEMALE BOWTIE FAIRING + 6-AXIS CAPTIVE FEEDER TUNNEL
 // ============================================================================
 module mk3YarnCarrierFairing() {
-    clr = tolSnug; // v2.9: 0.10mm perpendicular snug fit (zero wobble on calibrated printers!)
     difference() {
         union() {
             // (a) Monolithic Horizontal Front Apron spanning Y in [-184.5, -121.0], Z in [5.0, 10.5]
-            //     Solid floor under Z=10.5 acts as hard upward knitting stop against Chassis tenons!
             translate([CAM_PLATE_WIDTH / 2, (FAIRING_FRONT_Y + FAIRING_REAR_Y) / 2, FAIRING_APRON_Z0])
             chamferBox(
                 w = CAM_PLATE_WIDTH,
@@ -55,19 +53,18 @@ module mk3YarnCarrierFairing() {
                 cTop = 0.6
             );
 
-            // (b) Twin Heavy-Duty Vertical Dovetail Receiver Towers at X = 36 & X = 146 (Z = 5.0 .. 23.0)
-            //     With sleek 45-deg self-supporting front buttress sloping cleanly into apron!
+            // (b) Twin SOLID Heavy-Duty Bowtie Receiver Towers at X = 36 & X = 146 (Z = 5.0 .. 23.0)
+            //     100% solid enclosed walls (>= 4.5mm side, 5.0mm front, 5.5mm floor — ZERO kerfs!)
             for (dx = FAIRING_DOVE_XS) {
                 hull() {
-                    translate([dx, -128.25, FAIRING_APRON_Z0])
-                    chamferBox(w = 29.0, d = 14.5, h = FAIRING_DOVE_Z1 - FAIRING_APRON_Z0, r = 2.5, cBot = 0, cTop = 0.8);
-                    translate([dx, -141.0, FAIRING_APRON_Z0])
-                    chamferBox(w = 29.0, d = 10.0, h = FAIRING_APRON_H, r = 2.5, cBot = 0, cTop = 0.5);
+                    translate([dx, -126.75, FAIRING_APRON_Z0])
+                    chamferBox(w = 29.0, d = 11.5, h = BOWTIE_Z1 - FAIRING_APRON_Z0, r = 2.5, cBot = 0, cTop = 0.6);
+                    translate([dx, -140.5, FAIRING_APRON_Z0])
+                    chamferBox(w = 29.0, d = 9.0, h = FAIRING_APRON_H, r = 2.5, cBot = 0, cTop = 0.5);
                 }
             }
 
-            // (c) Sculpted 45-deg Center Yarn-Guide Saddle (X = 48..134, rises Y=-131 -> -121 to Z=20.0)
-            //     Stiffens full width between towers while sitting 3.0mm BELOW Spiral Wire Guide crest!
+            // (c) Sculpted 45-deg Center Yarn-Guide Saddle (X = 48..134, Z = 5..20)
             hull() {
                 translate([MK3_CX, -123.0, FAIRING_APRON_Z0])
                 chamferBox(w = 100.0, d = 4.0, h = 15.0, r = 1.5, cBot = 0, cTop = 0.6);
@@ -75,78 +72,62 @@ module mk3YarnCarrierFairing() {
                 chamferBox(w = 100.0, d = 5.0, h = FAIRING_APRON_H, r = 1.5, cBot = 0, cTop = 0.4);
             }
 
-            // (d) Outer Left & Right 45-deg Stiffening Wing Ramps (X = 0..24 and X = 158..182)
+            // (d) Solid Top Retaining Roof over the 6-Axis Captive Feeder Tunnel (Z = 5.0 .. 14.2, Y = -149.8 .. -121.0)
+            translate([MK3_CX, (-149.8 + FAIRING_REAR_Y) / 2, FAIRING_APRON_Z0])
+            chamferBox(w = 30.0, d = FAIRING_REAR_Y - (-149.8), h = 9.2, r = 2.2, cBot = 0, cTop = 0.8);
+
+            // (e) Outer Left & Right 45-deg Stiffening Wing Ramps (X = 0..27 and X = 155..182)
             for (wx = [13.5, CAM_PLATE_WIDTH - 13.5]) {
                 hull() {
                     translate([wx, -123.5, FAIRING_APRON_Z0])
-                    chamferBox(w = 27.0, d = 5.0, h = FAIRING_DOVE_Z1 - FAIRING_APRON_Z0, r = 2.5, cBot = 0, cTop = 0.8);
+                    chamferBox(w = 27.0, d = 5.0, h = BOWTIE_Z1 - FAIRING_APRON_Z0, r = 2.5, cBot = 0, cTop = 0.6);
                     translate([wx, -135.0, FAIRING_APRON_Z0])
                     chamferBox(w = 27.0, d = 6.0, h = FAIRING_APRON_H, r = 2.5, cBot = 0, cTop = 0.5);
                 }
             }
         }
 
-        // --- 1. Twin Open-Top Vertical Female Dovetail Mortises (Z = 10.5 .. 23.5, SOLID Z=10.5 FLOOR!) ---
+        // --- 1. v3.1 TWIN SOLID DOUBLE-FEMALE BOWTIE HALF-SOCKETS (Y = -121.0..-127.5, Z = 10.5..23.0) ---
         for (dx = FAIRING_DOVE_XS) {
-            translate([dx, 0, 0]) {
-                // v2.9: Shared fairingDovetailProfile2D(tolSnug) -> 100% parallel flanks, exact 0.10mm gap!
-                translate([0, 0, FAIRING_DOVE_Z0])
-                linear_extrude(FAIRING_DOVE_Z1 - FAIRING_DOVE_Z0 + 2.0)
-                union() {
-                    fairingDovetailProfile2D(clr);
-                    // Clean straight rear exit past Y = -121.0 (does NOT distort the 15.3° flanks!)
-                    translate([0, FAIRING_DOVE_Y0 + 1.1])
-                    square([FAIRING_DOVE_W_ROOT + 2 * clr / cos(15.3), 2.2], center = true);
-                }
+            translate([dx, BOWTIE_SEAM_Y, 0]) {
+                // Nominal female half-bowtie mortise (mated to B04-shrunk Pin -> 0.04mm/side snug fit!)
+                translate([0, 0, BOWTIE_Z0])
+                linear_extrude(BOWTIE_Z1 - BOWTIE_Z0 + 2.0)
+                fairingBowtie2D(0);
 
-                // Integral Compliant PLA Snap-Detent Spring Leaf (8.0mm wide x 1.8mm thick x 11.8mm tall!)
-                // (a) Open-front relief bay cutting ALL THE WAY OUT past Y=-150 (ZERO front membrane!)
-                //     Leaves exact 1.8mm elastic leaf wall (Y = -133.90 .. -132.10)!
-                translate([0, -142.90, FAIRING_DOVE_Z0 + 0.5])
-                chamferBox(w = 10.4, d = 18.0, h = FAIRING_DOVE_Z1 - FAIRING_DOVE_Z0 + 2.0, r = 0.6, cBot = 0, cTop = 0);
-
-                // (b) Perfectly symmetric twin 1.2mm flexure slits cutting COMPLETELY THROUGH the 1.8mm leaf!
-                //     Spans Y = -136.0 .. -131.0 (overlaps both open front bay & dovetail pocket -> ZERO sealing skin!)
-                for (sx = [-4.6, 4.6]) {
-                    translate([sx - 0.6, -136.0, FAIRING_DOVE_Z0 + 0.7])
-                    cube([1.2, 5.0, FAIRING_DOVE_Z1 - FAIRING_DOVE_Z0 + 1.5], center = false);
-                }
+                // 0.45mm x 45-deg top-mouth lead-in chamfer at Z = 23.0
+                fairingBowtieBevel(BOWTIE_Z1 - 0.45, BOWTIE_Z1 + 0.05, 0, 0.45);
             }
         }
 
-        // --- 2. Wide Central Yarn-Visibility Window (strictly Y <= -150.5 -> 100% preserves 45° Feeder Dovetail!) ---
+        // --- 2. Wide Central Yarn-Visibility Window (Y <= -150.5) ---
         hull() {
             translate([MK3_CX, -168.5, FAIRING_APRON_Z0 - 2])
-            cylinder(h = 26, r = 18.0, $fn = 48); // Rear edge = -168.5 + 18.0 = -150.5mm!
+            cylinder(h = 26, r = 18.0, $fn = 48);
             translate([MK3_CX, FAIRING_FRONT_Y - 4.0, FAIRING_APRON_Z0 - 2])
             cylinder(h = 26, r = 34.0, $fn = 48);
         }
 
-        // --- 3. INTEGRATED 45-DEG DOVETAIL RECEIVER + ZERO-HARDWARE SNAP POCKET FOR FEEDER INSERT ---
-        //     v2.9: Exact parallel slope ([±10.5 @ Z=5.0] -> [±6.8 @ Z=10.5]) with vertical relief extensions -> 0.000mm^3 clash!
-        translate([MK3_CX, -141.5, FAIRING_APRON_Z0])
+        // --- 3. 6-AXIS CAPTIVE REAR-LOADING B04 (0.04mm) 45-DEG FEEDER TUNNEL ---
+        translate([MK3_CX, FAIRING_REAR_Y + 1.0, FEEDER_DOVE_Z0])
         rotate([90, 0, 0])
-        linear_extrude(14.0)
-        polygon([
-            [-10.5, -0.3],
-            [ 10.5, -0.3],
-            [ 10.5,  0.0],
-            [  6.8,  FAIRING_APRON_H],
-            [  6.8,  FAIRING_APRON_H + 0.3],
-            [ -6.8,  FAIRING_APRON_H + 0.3],
-            [ -6.8,  FAIRING_APRON_H],
-            [-10.5,  0.0]
-        ]);
+        linear_extrude((FAIRING_REAR_Y + 1.0) - FEEDER_STOP_Y)
+        union() {
+            feederDoveXZ2D(expandX = tolFeeder, extBot = 0.4, extTop = 0.15);
+            // 45-deg internal ceiling bevel (narrows bridge span -> crisp 0-support bridge!)
+            polygon([
+                [-(FEEDER_W_TOP / 2 + tolFeeder),       FEEDER_DOVE_H + 0.12],
+                [ (FEEDER_W_TOP / 2 + tolFeeder),       FEEDER_DOVE_H + 0.12],
+                [ (FEEDER_W_TOP / 2 + tolFeeder - 1.6), FEEDER_DOVE_H + 1.72],
+                [-(FEEDER_W_TOP / 2 + tolFeeder - 1.6), FEEDER_DOVE_H + 1.72]
+            ]);
+        }
 
-        // Open-top cantilever channel for Feeder Insert's rear snap-latch arm (Z = 8.7 .. 10.7 -> 0° overhang!)
-        translate([MK3_CX, -136.5, FAIRING_APRON_Z0 + FAIRING_APRON_H - 1.8])
-        chamferBox(w = 9.6, d = 11.5, h = 2.5, r = 1.0, cBot = 0, cTop = 0);
+        // Front funnel pass-through neck slot (Y = -152.0 .. -148.0, width 15.45mm)
+        translate([MK3_CX, -150.0, FEEDER_DOVE_Z0 - 0.5])
+        chamferBox(w = FEEDER_W_BOT + 0.25, d = 4.6, h = 10.5, r = 0.8, cBot = 0, cTop = 0);
 
-        // Snap-catch window behind the 3.2mm catch bridge (Y = -138.3 .. -134.5) where barb clicks down!
-        translate([MK3_CX, -136.4, FAIRING_APRON_Z0 - 1.0])
-        chamferBox(w = 9.6, d = 3.8, h = FAIRING_APRON_H + 2.5, r = 0.8, cBot = 0, cTop = 0);
-
-        // --- 4. 4x M3x12 Mounting Bolts for Replaceable Stripper Plate Halves (kept bolted!) ---
+        // --- 4. 4x M3x12 Mounting Bolts for Replaceable Stripper Plate Halves ---
         for (p = STRIPPER_BOLTS) {
             translate([p[0], p[1], FAIRING_APRON_Z0 - 2])
             cylinder(h = FAIRING_APRON_H + 4, d = M3_CLEAR, $fn = 28);
@@ -154,21 +135,164 @@ module mk3YarnCarrierFairing() {
             cylinder(h = M3_HEAD_H + 1.0, d = M3_HEAD_DIAM, $fn = 28);
         }
     }
+}
 
-    // Add integral 45-deg Snap-Detent Nubs on the inside of both compliant vertical leaves (Z = 16.5)!
-    for (dx = FAIRING_DOVE_XS) {
-        translate([dx, FAIRING_DOVE_Y0 - FAIRING_DOVE_DEPTH - clr, FAIRING_SNAP_Z])
-        rotate([0, 90, 0])
-        linear_extrude(7.4, center = true)
-        polygon([[-1.1, -0.4], [1.1, -0.4], [0, 0.80]]);
+// ============================================================================
+// 2A. SHARED INTEGRAL VERTICAL BOWTIE LOCKING PIN (B04 = 0.04mm/side SNUG FIT!)
+// ============================================================================
+// Clears Chassis's 1.0mm upside-down floor bevel (Z=10.5..11.5) & Fairing's solid Z=10.5 floor
+// by +0.15mm vertically and +0.20mm radially via a 1.2mm x 45° concave-preserving bottom bevel!
+module _verticalBowtiePin(dx, topZ = MK3_DECK_Z1 + 0.20) {
+    pinZ0 = BOWTIE_Z0 + 0.15; // 10.65mm
+    pinZ1 = pinZ0 + 1.20;     // 11.85mm
+    translate([dx, BOWTIE_SEAM_Y, 0]) {
+        fairingBowtieBevel(pinZ0, pinZ1 + 0.02, -tolFeeder - 1.20, -tolFeeder);
+        translate([0, 0, pinZ1])
+        linear_extrude(topZ - pinZ1)
+        fairingBowtie2D(-tolFeeder);
     }
 }
 
 // ============================================================================
-// 2A. OPTION A: REAR OVER-DIAL BRIDGE HANDLE (4x M3x16, SIDE-PRINTED ZERO SUPPORTS!)
+// 2B. OPTION A (RECOMMENDED): FRONT SPLIT HANDLES AS INTEGRAL BOWTIE LOCK PINS
 // ============================================================================
-// Clean flat outer mounting feet (X=6..28 & X=154..176) + inner bridge feet (X=38..56 & X=126..144)
-// so ALL 4 M3x16 bolts seat cleanly on flat 6.0mm pads without ever clipping the arch!
+// Drops straight down from above to lock Chassis <-> Fairing simultaneously!
+// Prints UPSIDE-DOWN flat on Z_world = 45.0mm grip top (all flares <= 41° -> ZERO SUPPORTS!).
+// Includes 1x optional M3x16 vertical lift-lock bolt at [36/146, -109.0] into Front Rail nut trap.
+HANDLE_FRONT_TOP_Z = 45.0;
+
+module mk3CarriageHandleFrontSplitSide(side = "left") {
+    dx    = FAIRING_DOVE_XS[0]; // 36.0mm (mirrored to 146.0mm for right!)
+    baseZ = MK3_DECK_Z1 + 0.02; // 23.02mm (+0.02mm clean seating clearance -> 0.000 mm^3 overlap!)
+    seatZ = 25.6;               // M3x16 head seat -> bolt ends Z=9.6 (100% nut, +1.05mm above rail!)
+    topZ  = HANDLE_FRONT_TOP_Z; // 45.0mm
+
+    module saddleFootprint2D() {
+        union() {
+            // Wide seam-bridging saddle over Bowtie joint (X = 14..58, Y = -129.0..-113.0)
+            translate([dx, BOWTIE_SEAM_Y])
+            roundedRect2D(44.0, 16.0, r = 4.0);
+            // Rear M3x16 lift-lock ear centered directly over Front Rail nut trap [36, -109.0]
+            hull() {
+                translate([dx, BOWTIE_SEAM_Y + 4.0]) circle(d = 14.0, $fn = 28);
+                translate([dx, BOWTIE_LOCK_BOLT_Y])  circle(d = 11.6, $fn = 28);
+            }
+        }
+    }
+
+    module gripTop2D(shrink = 0) {
+        translate([dx, -121.25])
+        roundedRect2D(42.0 - 2 * shrink, 13.5 - 2 * shrink, r = max(1.0, 5.0 - shrink));
+    }
+
+    module leftHandlePin() {
+        difference() {
+            union() {
+                // 1. Integral 12.35mm-tall Vertical Bowtie Locking Pin (Z = 10.65 .. 23.20)
+                _verticalBowtiePin(dx, topZ = baseZ + 0.30);
+
+                // 2. Solid Seam-Bridging Saddle Base (Z = 23.02 .. 27.5)
+                translate([0, 0, baseZ])
+                linear_extrude(27.5 - baseZ)
+                saddleFootprint2D();
+
+                // 3. Smooth 41°-Max Zero-Support Loft from Saddle (Z=27.5) to Ergonomic Grip (Z=40.5)
+                hull() {
+                    translate([0, 0, 27.4])
+                    linear_extrude(0.15) saddleFootprint2D();
+                    translate([0, 0, 40.5])
+                    linear_extrude(0.15) gripTop2D(0);
+                }
+
+                // 4. Ergonomic Palm Grip Crest (Z = 40.5 .. 45.0, elephant-foot bevel at Z=45.0!)
+                hull() {
+                    translate([0, 0, 40.5])
+                    linear_extrude(topZ - 40.5 - 0.6) gripTop2D(0);
+                    translate([0, 0, topZ - 0.05])
+                    linear_extrude(0.05) gripTop2D(0.5);
+                }
+            }
+
+            // Optional vertical M3x16 lift-lock bore + wrench-access tunnel at [dx, -109.0]
+            // (0.20mm sacrificial bridge at Z = 25.4..25.6 -> 100% ZERO supports upside-down!)
+            translate([dx, BOWTIE_LOCK_BOLT_Y, seatZ])
+            cylinder(h = topZ - seatZ + 2.0, d = M3_HEAD_DIAM + 0.6, $fn = 28);
+            translate([dx, BOWTIE_LOCK_BOLT_Y, baseZ - 1.0])
+            cylinder(h = (seatZ - layerHeight) - (baseZ - 1.0), d = M3_CLEAR, $fn = 24);
+        }
+    }
+
+    if (side == "left") {
+        leftHandlePin();
+    } else {
+        translate([CAM_PLATE_WIDTH, 0, 0])
+        mirror([1, 0, 0])
+        leftHandlePin();
+    }
+}
+
+module mk3CarriageHandleFrontSplit() {
+    mk3CarriageHandleFrontSplitSide("left");
+    mk3CarriageHandleFrontSplitSide("right");
+}
+
+// ============================================================================
+// 2C. FLUSH BOWTIE LOCK CAPS PAIR (FOR REAR OVER-DIAL BRIDGE HANDLE USERS!)
+// ============================================================================
+// Sleek 2.6mm low-profile flush keys locking Fairing <-> Chassis when using the Rear Arch Handle!
+BOWTIE_CAP_TOP_Z = MK3_DECK_Z1 + 2.62; // 25.62mm
+
+module mk3BowtieLockCapSide(side = "left") {
+    dx    = FAIRING_DOVE_XS[0]; // 36.0mm (mirrored to 146.0mm for right!)
+    baseZ = MK3_DECK_Z1 + 0.02; // 23.02mm
+    topZ  = BOWTIE_CAP_TOP_Z;   // 25.62mm
+
+    module capPlate2D(shrink = 0) {
+        offset(delta = -shrink)
+        union() {
+            translate([dx, BOWTIE_SEAM_Y])
+            roundedRect2D(24.0, 15.0, r = 3.0);
+            hull() {
+                translate([dx, BOWTIE_SEAM_Y + 3.5]) circle(d = 12.6, $fn = 28);
+                translate([dx, BOWTIE_LOCK_BOLT_Y])  circle(d = 11.6, $fn = 28);
+            }
+        }
+    }
+
+    module leftCap() {
+        difference() {
+            union() {
+                _verticalBowtiePin(dx, topZ = baseZ + 0.30);
+                hull() {
+                    translate([0, 0, baseZ])
+                    linear_extrude(topZ - baseZ - 0.45) capPlate2D(0);
+                    translate([0, 0, topZ - 0.05])
+                    linear_extrude(0.05) capPlate2D(0.45);
+                }
+            }
+            // Optional M3x16 vertical lift-lock bore (head seats flush on topZ=25.62 -> ends Z=9.62!)
+            translate([dx, BOWTIE_LOCK_BOLT_Y, baseZ - 1.0])
+            cylinder(h = topZ - baseZ + 2.0, d = M3_CLEAR, $fn = 24);
+        }
+    }
+
+    if (side == "left") {
+        leftCap();
+    } else {
+        translate([CAM_PLATE_WIDTH, 0, 0])
+        mirror([1, 0, 0])
+        leftCap();
+    }
+}
+
+module mk3BowtieLockCaps() {
+    mk3BowtieLockCapSide("left");
+    mk3BowtieLockCapSide("right");
+}
+
+// ============================================================================
+// 2D. OPTION B: REAR OVER-DIAL BRIDGE HANDLE (4x M3x16, PAIR WITH BOWTIE CAPS!)
+// ============================================================================
 module mk3CarriageHandleRear() {
     baseZ  = MK3_DECK_Z1; // 23.0mm
     archY  = -12.5;
@@ -181,13 +305,11 @@ module mk3CarriageHandleRear() {
         rotate([90, 0, 0])
         chamferExtrude(h = depthY, cBot = 1.0, cTop = 1.0, steps = 2)
         union() {
-            // Flat 6.0mm horizontal mounting wings spanning both outer & inner rear bolts!
             offset(r = 2.0) offset(delta = -2.0)
             polygon([[7.0, baseZ], [56.0, baseZ], [56.0, baseZ + 6.5], [7.0, baseZ + 6.5]]);
             offset(r = 2.0) offset(delta = -2.0)
             polygon([[126.0, baseZ], [175.0, baseZ], [175.0, baseZ + 6.5], [126.0, baseZ + 6.5]]);
 
-            // Clean sculpted central bridge arch rising ONLY between X = 24 .. 158 (leaves X=16 & 166 100% open!)
             difference() {
                 offset(r = 3.5) offset(delta = -3.5)
                 polygon([
@@ -198,7 +320,6 @@ module mk3CarriageHandleRear() {
                     [ 36.0, topZ],
                     [ 26.0, baseZ + 12.0]
                 ]);
-                // Central Dial clearance window (X = 55..127, Z <= 47.5)
                 offset(r = 4.5) offset(delta = -4.5)
                 polygon([
                     [ 55.0, baseZ - 3.0],
@@ -206,7 +327,6 @@ module mk3CarriageHandleRear() {
                     [134.0, topZ - 12.0],
                     [ 48.0, topZ - 12.0]
                 ]);
-                // Inner bolt wrench-access windows directly above X=46 & X=136 (flat 6.0mm seat!)
                 for (bx = [46.0, 136.0]) {
                     offset(r = 2.5) offset(delta = -2.5)
                     polygon([
@@ -219,7 +339,6 @@ module mk3CarriageHandleRear() {
             }
         }
 
-        // 4x M3x16 clean through-bores (ONLY 6.5mm long through flat feet -> tiny overhang!)
         for (p = HANDLE_REAR_BOLTS) {
             translate([p[0], 0, baseZ - 1.0])
             cylinder(h = 10.0, d = M3_CLEAR, $fn = 20);
@@ -227,69 +346,6 @@ module mk3CarriageHandleRear() {
     }
 }
 
-// ============================================================================
-// 2B. OPTION B: FRONT SPLIT TWIN-WING HANDLES (4x M3x16, SIDE-PRINTED ZERO SUPPORTS!)
-// ============================================================================
-// Clean flat 6.0mm outer/inner bolt ears at X=14, 56 & X=126, 168 with sculpted ergonomic finger loop!
-module mk3CarriageHandleFrontSplitSide(side = "left") {
-    baseZ  = MK3_DECK_Z1; // 23.0mm
-    archY  = -115.0;      // v2.7: Spans Y in [-121.0, -109.0] (12.0mm deep -> 2.95mm walls around M3!)
-    depthY = 12.0;
-    topZ   = 46.5;        // Sleek 23.5mm rise with comfortable ergonomic grip loop!
-
-    module leftWing() {
-        translate([0, archY, 0])
-        difference() {
-            translate([0, depthY / 2, 0])
-            rotate([90, 0, 0])
-            chamferExtrude(h = depthY, cBot = 0.9, cTop = 0.9, steps = 2)
-            union() {
-                // Full flat 6.0mm mounting flange covering BOTH bolts (X = 6 .. 64 -> ZERO clipped corners!)
-                offset(r = 2.0) offset(delta = -2.0)
-                polygon([[6.0, baseZ], [64.0, baseZ], [64.0, baseZ + 6.0], [6.0, baseZ + 6.0]]);
-
-                // Sculpted ergonomic grip arch rising cleanly between the two bolts (X = 19 .. 51)!
-                difference() {
-                    offset(r = 3.0) offset(delta = -3.0)
-                    polygon([
-                        [19.0, baseZ],
-                        [51.0, baseZ],
-                        [54.0, topZ],
-                        [16.0, topZ]
-                    ]);
-                    offset(r = 2.5) offset(delta = -2.5)
-                    polygon([
-                        [25.5, baseZ + 6.0],
-                        [44.5, baseZ + 6.0],
-                        [45.5, topZ - 9.5],
-                        [24.5, topZ - 9.5]
-                    ]);
-                }
-            }
-
-            // 2x M3x16 clean through-bores right on the open flat 6.0mm mounting ears ([14,-116.5] & [56,-116.5])!
-            for (bx = [HANDLE_FRONT_BOLTS[0][0], HANDLE_FRONT_BOLTS[1][0]]) {
-                translate([bx, HANDLE_FRONT_BOLTS[0][1] - archY, baseZ - 1.0])
-                cylinder(h = 12.0, d = M3_CLEAR, $fn = 20);
-            }
-        }
-    }
-
-    if (side == "left") {
-        leftWing();
-    } else {
-        translate([CAM_PLATE_WIDTH, 0, 0])
-        mirror([1, 0, 0])
-        leftWing();
-    }
-}
-
-module mk3CarriageHandleFrontSplit() {
-    mk3CarriageHandleFrontSplitSide("left");
-    mk3CarriageHandleFrontSplitSide("right");
-}
-
-// Legacy alias points to Rear Over-Dial Bridge Handle so older scripts compile cleanly
 module mk3CarriageHandle() {
     mk3CarriageHandleRear();
 }
@@ -298,28 +354,20 @@ module mk3CarriageHandle() {
 // 3. VISUAL PREVIEW HELPER ONLY: SPIRAL STEEL WIRE YARN GUIDE (NOT AN STL!)
 // ============================================================================
 module mk3PreviewSpiralWireGuide() {
-    // M3x10 stainless SHCS clamping bolt head at YARN_GUIDE_BOLT = [91.0, -117.5, 23.0]
     color("#94a3b8")
     translate([YARN_GUIDE_BOLT[0], YARN_GUIDE_BOLT[1], MK3_DECK_Z1])
     cylinder(h = 3.0, d = 5.5, $fn = 20);
 
-    // Bent Ø1.2mm spring steel wire matching user's real installation (photo-2.jpg):
-    // Clamped under M3 screw -> exits REARWARD (+Y, toward Tension Dial) -> rises steeply upward
-    // and forms a 2.8-turn conical pigtail whose WIDE OPEN MOUTH faces +Y (toward Tension Dial / Yarn Mast)!
-    // Stays strictly Y <= -94.0 so it clears TUCK LiftCap (Y = -82.2 +/- 8.0) by >= 4mm even when lifted!
     color("#cbd5e1")
     union() {
-        // Clamping loop tail sitting inside rear-exit (+Y) anti-rotation groove
         hull() {
             translate([YARN_GUIDE_BOLT[0] - 2.8, YARN_GUIDE_BOLT[1] - 0.8, MK3_DECK_Z1 + 0.5]) sphere(d = 1.2, $fn = 10);
             translate([YARN_GUIDE_BOLT[0] - 2.8, YARN_GUIDE_BOLT[1] + 5.2, MK3_DECK_Z1 + 0.8]) sphere(d = 1.2, $fn = 10);
         }
-        // Stem rising steeply upward & slightly rearward (+Y) toward spiral base
         hull() {
             translate([YARN_GUIDE_BOLT[0] - 2.8, YARN_GUIDE_BOLT[1] + 5.2, MK3_DECK_Z1 + 0.8]) sphere(d = 1.2, $fn = 10);
             translate([YARN_GUIDE_BOLT[0] + 4.2, YARN_GUIDE_BOLT[1] + 9.0, MK3_DECK_Z1 + 11.5]) sphere(d = 1.2, $fn = 10);
         }
-        // 2.8-turn conical helical pigtail expanding UP (+Z) and REARWARD (+Y, opening facing Tension Dial!)
         nPts = 42;
         for (i = [0 : nPts - 1]) {
             t0 = i / nPts;
@@ -328,7 +376,6 @@ module mk3PreviewSpiralWireGuide() {
             a1 = t1 * 360 * 2.8;
             r0 = 4.2 + t0 * 5.0;
             r1 = 4.2 + t1 * 5.0;
-            // Helix axis leans toward +Y (+35° from vertical), opening directly toward Tension Dial (+Y) with +8mm TUCK clearance!
             p0 = [
                 YARN_GUIDE_BOLT[0] + r0 * cos(a0),
                 YARN_GUIDE_BOLT[1] + 9.0 + t0 * 8.5 + r0 * sin(a0) * 0.50,
@@ -361,26 +408,42 @@ if (partMode == "fairing_print") {
     translate([0, 12.5, 0])
     mk3CarriageHandleRear();
 } else if (partMode == "handle_front_split_print") {
-    // Lay BOTH left & right wing handles flat on Y-side face at Z=0 on one plate -> ZERO supports!
-    translate([-35.0, -35.0, 12.0 / 2])
-    rotate([-90, 0, 0])
-    translate([0, 115.0, 0])
+    // Print BOTH Handle-Pins UPSIDE-DOWN flat on Z_world = 45.0mm grip top -> <= 41° flares, ZERO supports!
+    translate([-28.0, 0, HANDLE_FRONT_TOP_Z])
+    rotate([180, 0, 0])
+    translate([-FAIRING_DOVE_XS[0], -BOWTIE_SEAM_Y, 0])
     mk3CarriageHandleFrontSplitSide("left");
 
-    translate([-115.0, -35.0, 12.0 / 2])
-    rotate([-90, 0, 0])
-    translate([0, 115.0, 0])
+    translate([ 28.0, 0, HANDLE_FRONT_TOP_Z])
+    rotate([180, 0, 0])
+    translate([-FAIRING_DOVE_XS[1], -BOWTIE_SEAM_Y, 0])
     mk3CarriageHandleFrontSplitSide("right");
+} else if (partMode == "bowtie_caps_print") {
+    // Print BOTH Flush Bowtie Lock Caps UPSIDE-DOWN flat on Z_world = 25.62mm -> 0° overhang, ZERO supports!
+    translate([-18.0, 0, BOWTIE_CAP_TOP_Z])
+    rotate([180, 0, 0])
+    translate([-FAIRING_DOVE_XS[0], -BOWTIE_SEAM_Y, 0])
+    mk3BowtieLockCapSide("left");
+
+    translate([ 18.0, 0, BOWTIE_CAP_TOP_Z])
+    rotate([180, 0, 0])
+    translate([-FAIRING_DOVE_XS[1], -BOWTIE_SEAM_Y, 0])
+    mk3BowtieLockCapSide("right");
 } else if (partMode == "all_print") {
     translate([-MK3_CX, 150.0, -FAIRING_APRON_Z0])
     mk3YarnCarrierFairing();
 
-    translate([-MK3_CX, -60.0, 12.0 / 2])
-    rotate([-90, 0, 0])
-    translate([0, 12.5, 0])
-    mk3CarriageHandleRear();
+    translate([-28.0, -56.0, HANDLE_FRONT_TOP_Z])
+    rotate([180, 0, 0])
+    translate([-FAIRING_DOVE_XS[0], -BOWTIE_SEAM_Y, 0])
+    mk3CarriageHandleFrontSplitSide("left");
+
+    translate([ 28.0, -56.0, HANDLE_FRONT_TOP_Z])
+    rotate([180, 0, 0])
+    translate([-FAIRING_DOVE_XS[1], -BOWTIE_SEAM_Y, 0])
+    mk3CarriageHandleFrontSplitSide("right");
 } else if (partMode == "assembled") {
     color("#475569") mk3YarnCarrierFairing();
-    color("#0ea5e9") mk3CarriageHandleRear();
+    color("#0ea5e9") mk3CarriageHandleFrontSplit();
     mk3PreviewSpiralWireGuide();
 }

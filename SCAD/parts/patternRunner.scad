@@ -582,62 +582,96 @@ module prPreviewRubberBand(repeatN = 8, triggered = false) {
 }
 
 // ============================================================================
-// 7. 45° LOFTED ZERO-SUPPORT PALM GRIP COVER — THREE EDITIONS: "spring" | "band" | "dual"
+// 7. v4.0 ZERO-SUPPORT ERGONOMIC OPEN-TUNNEL BRIDGE HANDLE — "spring" | "band" | "dual"
 // ============================================================================
-// Prints UPSIDE-DOWN (Z = 38.0 flat on bed): 116x64mm flat base sloping OUT at 38.7° to 128x80mm -> 0° SUPPORTS!
+// Eliminates the bulky smooth palm dome (PatternRunner Body already has a 5.4mm sealed top deck!).
+// Converts the cover into a true 4-finger pass-through ergonomic bridge handle (82x24mm grip bar,
+// 19mm open finger tunnel above Z=22.0 deck) with two 44.4° splayed A-frame legs anchoring all 4
+// M3 bolts, the Pen-Spring Stop Block, the Ø6mm Rubber-Band Anchor Post, and the 3s Swap Window!
+// Prints UPSIDE-DOWN (Z = 50.0 flat grip crest on build plate): ALL leg flares <= 44.4° -> ZERO SUPPORTS!
+PR_HANDLE_H = 28.0; // Z = 22.0 .. 50.0 (matches MkIII Carriage Rear Handle crest Z = 51.0!)
+
 module patternRunnerGripCover(mode = "band") {
     useSpring = (mode == "spring" || mode == "dual");
     useBand   = (mode == "band"   || mode == "dual");
-    baseZ     = PR_DECK_Z1; // 22.0
-    coverH    = 16.0;       // Z = 22.0 .. 38.0
-    coverW    = 128.0;      // X = 3 .. 131
-    coverCX   = 67.0;
+    baseZ     = PR_DECK_Z1;           // 22.0
+    topZ      = baseZ + PR_HANDLE_H;  // 50.0
+    flangeH   = 4.5;                  // Z = 22.0 .. 26.5 slim mounting feet
+    barZ0     = topZ - 9.0;           // 41.0 -> 19.0mm open finger clearance above deck!
+    footCY    = -69.0;                // Exact midpoint of PR_GRIP_BOLTS (-39.5 & -98.5)!
+    footD     = 74.0;                 // Y = -106.0 .. -32.0 (>= 4.2mm wall outside all 4 bolts!)
+    barD      = 24.0;                 // Y = -81.0 .. -57.0 comfortable 24mm rounded grip bar
+    barX0     = 26.0;
+    barX1     = 108.0;
+    barCX     = (barX0 + barX1) / 2;  // 67.0
+    barLen    = barX1 - barX0;        // 82.0mm
 
     difference() {
         union() {
-            // (a) Lower Perimeter Mounting Flange (Z = 22.0 .. 28.0, 128 x 80mm -> >=2.4mm wall around all 4 bolts!)
-            translate([coverCX, PR_CY, baseZ])
-            chamferBox(w = coverW, d = 80.0, h = 6.0, r = 4.0, cBot = 0.4, cTop = 0);
+            // (a) Left Functional Return-Bay Foot (X = 3..25, Y = -106..-32, Z = 22.0..26.5)
+            //     Seals Return Bay, holds 2x Left M3 bolts, Spring Stop Block & Rubber-Band Anchor Post!
+            translate([14.0, footCY, baseZ])
+            chamferBox(w = 22.0, d = footD, h = flangeH, r = 4.0, cBot = 0.4, cTop = 0);
 
-            // (b) Smooth Self-Supporting Lofted Palm Dome (Z = 28.0 .. 38.0: 128x80 -> 116x70mm -> >=2.6mm on all 4 bolts!)
+            // (b) Right Anchor Foot (X = 109..131, Y = -106..-32, Z = 22.0..26.5)
+            //     Holds 2x Right M3 bolts; leaves center X = 25..109 completely open for fingers!
+            translate([120.0, footCY, baseZ])
+            chamferBox(w = 22.0, d = footD, h = flangeH, r = 4.0, cBot = 0.4, cTop = 0);
+
+            // (c) Ergonomic Open-Tunnel Bridge Grip Bar (X = 26..108, Y = -81..-57, Z = 41.0..50.0)
+            //     Flat Z=50.0 top prints directly on build plate (Z0=0.00); 45° lower bevels comfort fingers!
+            translate([barCX, footCY, barZ0])
+            chamferBox(w = barLen, d = barD, h = topZ - barZ0, r = 4.0, cBot = 2.0, cTop = elephantChamfer);
+
+            // (d) Left 44° Splayed A-Frame Leg (connects grip bar left end to Left Foot -> ZERO supports!)
             hull() {
-                translate([coverCX, PR_CY, baseZ + 5.8])
-                chamferBox(w = coverW, d = 80.0, h = 0.4, r = 4.0, cBot = 0, cTop = 0);
-                translate([coverCX, PR_CY, baseZ + coverH - 0.4])
-                chamferBox(w = 116.0, d = 70.0, h = 0.4, r = 4.5, cBot = 0, cTop = 0);
+                translate([14.0, footCY, baseZ + flangeH - 0.4])
+                chamferBox(w = 22.0, d = footD, h = 0.5, r = 4.0, cBot = 0, cTop = 0);
+                translate([barX0 + 7.5, footCY, topZ - 0.6])
+                chamferBox(w = 15.0, d = barD, h = 0.6, r = 4.0, cBot = 0, cTop = elephantChamfer);
+            }
+
+            // (e) Right 44° Splayed A-Frame Leg (mirror of Left Leg -> ZERO supports!)
+            hull() {
+                translate([120.0, footCY, baseZ + flangeH - 0.4])
+                chamferBox(w = 22.0, d = footD, h = 0.5, r = 4.0, cBot = 0, cTop = 0);
+                translate([barX1 - 7.5, footCY, topZ - 0.6])
+                chamferBox(w = 15.0, d = barD, h = 0.6, r = 4.0, cBot = 0, cTop = elephantChamfer);
             }
         }
 
-        // (c) 4x M3x16 Cap-Head Counterbores with 45° Self-Supporting Conical Transitions!
+        // (f) 4x M3 Cap-Head Counterbores with 45° Self-Supporting Conical Transitions!
+        //     Works cleanly with M3x10, M3x12, OR M3x16 bolts (bolt seat at Z = 25.2 -> 3.2mm solid PLA!)
         for (p = PR_GRIP_BOLTS) {
-            translate([p[0], p[1], baseZ - 1])
-            cylinder(h = coverH + 2, d = M3_CLEAR, $fn = 24);
+            translate([p[0], p[1], baseZ - 1.0])
+            cylinder(h = PR_HANDLE_H + 2.0, d = M3_CLEAR, $fn = 24);
             translate([p[0], p[1], 0])
-            prSelfSupportingCounterbore(M3_HEAD_DIAM + 0.5, M3_CLEAR, baseZ + 3.2, baseZ + coverH + 1.0, taperDir = -1);
+            prSelfSupportingCounterbore(M3_HEAD_DIAM + 0.6, M3_CLEAR, baseZ + 3.2, topZ + 1.0, taperDir = -1);
         }
 
-        // (d) Top 3-Second Quick-Swap Window over Return Tail (X=16.5, w=9.0 -> left edge X=12.0 >= 3.0mm from dome rim X=9.0!)
+        // (g) Vertical 3-Second Rubber-Band Quick-Swap Chute through Left Shoulder (X=11..21, Y=-74..-60)
+        //     Vertical walls through 45° slope = 0° overhang! Clears Band Post root fillet (-58.0) by +2.0mm!
         if (useBand) {
-            translate([PR_TAIL_X + 2.5, -66.0, baseZ - 1.0])
-            chamferBox(w = 9.0, d = 13.0, h = coverH + 2.0, r = 2.5, cBot = 0, cTop = 0);
+            translate([16.0, -67.0, baseZ - 1.0])
+            chamferBox(w = 10.0, d = 14.0, h = PR_HANDLE_H + 2.0, r = 2.5, cBot = 0, cTop = 0);
         }
 
-        // (e) Embossed Direction Arrow + Edition Title on Handle Top (Z = 38.0)
-        lbl = (mode == "spring") ? "PatternRunner v3.9 (SPRING) ->"
-            : ((mode == "band")  ? "PatternRunner v3.9 (BAND) ->"
-                                 : "PatternRunner v3.9 (DUAL) ->");
-        translate([coverCX + 8.0, PR_CY + 14.0, baseZ + coverH - 0.65])
+        // (h) Crisp Embossed Direction Arrow + Edition Title on Handle Crest (Z = 50.0, bed face!)
+        lbl = (mode == "spring") ? "PatternRunner v4 (SPR) ->"
+            : ((mode == "band")  ? "PatternRunner v4 (BND) ->"
+                                 : "PatternRunner v4 ->");
+        translate([barCX, footCY, topZ - 0.65])
         linear_extrude(1.0)
-        text(lbl, size = 3.6, halign = "center", font = "Liberation Sans:style=Bold");
+        text(lbl, size = 4.2, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
     }
 
-    // (f) PEN-SPRING EDITION: Stout Stop Block + 45° Root Gusset + Zero-Overhang Captive 5.2mm U-Cradle!
+    // (i) PEN-SPRING EDITION: Stout Stop Block + 45° Root Gusset + Zero-Overhang Captive 5.2mm U-Cradle!
     if (useSpring) {
         difference() {
             union() {
                 translate([PR_SPRING_X, PR_SPRING_STOP_Y - 2.8, PR_CPL_Z0 + 0.4])
                 chamferBox(w = 9.4, d = 6.0, h = baseZ - PR_CPL_Z0 + 0.6, r = 1.0, cBot = 0.3, cTop = 0);
-                // 45° root fillet flange into Grip Cover underside (prints UP cleanly when inverted!)
+                // 45° root fillet flange into Left Foot underside (prints UP cleanly when inverted!)
                 hull() {
                     translate([PR_SPRING_X, PR_SPRING_STOP_Y - 2.8, baseZ - 0.1])
                     cube([12.0, 9.0, 0.5], center = true);
@@ -651,7 +685,7 @@ module patternRunnerGripCover(mode = "band") {
         }
     }
 
-    // (g) RUBBER-BAND EDITION: Heavy-Duty Ø6.0mm Anchor Post + Ø9.0mm 45° Root Fillet (3.5x stronger!)
+    // (j) RUBBER-BAND EDITION: Heavy-Duty Ø6.0mm Anchor Post + Ø9.0mm 45° Root Fillet (3.5x stronger!)
     if (useBand) {
         translate([PR_BAND_POST_X, PR_BAND_POST_Y, PR_CPL_Z0 + 0.4])
         union() {
@@ -659,7 +693,7 @@ module patternRunnerGripCover(mode = "band") {
             cylinder(h = 1.4, d1 = 7.4, d2 = 6.0, $fn = 24);
             // Stout Ø6.0mm shaft
             translate([0, 0, 1.3]) cylinder(h = baseZ - PR_CPL_Z0 - 0.5, d = 6.0, $fn = 24);
-            // Generous Ø9.0mm x 2.0mm 45° root fillet at Grip Cover base (Z = 20.0..22.5 -> 63 mm^2 Z-bond!)
+            // Generous Ø9.0mm x 2.0mm 45° root fillet at Left Foot base (Z = 20.0..22.5 -> 63 mm^2 Z-bond!)
             translate([0, 0, baseZ - PR_CPL_Z0 - 2.4])
             cylinder(h = 2.2, d1 = 6.0, d2 = 9.0, $fn = 24);
         }
@@ -753,15 +787,15 @@ if (partMode == "body_print") {
     translate([-58.0, -PR_P1[1], -PR_LEV_Z0])
     patternCamBar(rn, false);
 } else if (partMode == "grip_spring_print") {
-    translate([-67.0, -PR_CY, PR_DECK_Z1 + 16.0])
+    translate([-67.0, -69.0, PR_DECK_Z1 + PR_HANDLE_H])
     rotate([180, 0, 0])
     patternRunnerGripCover("spring");
 } else if (partMode == "grip_band_print") {
-    translate([-67.0, -PR_CY, PR_DECK_Z1 + 16.0])
+    translate([-67.0, -69.0, PR_DECK_Z1 + PR_HANDLE_H])
     rotate([180, 0, 0])
     patternRunnerGripCover("band");
 } else if (partMode == "grip_dual_print") {
-    translate([-67.0, -PR_CY, PR_DECK_Z1 + 16.0])
+    translate([-67.0, -69.0, PR_DECK_Z1 + PR_HANDLE_H])
     rotate([180, 0, 0])
     patternRunnerGripCover("dual");
 } else if (partMode == "e_booster_print") {
